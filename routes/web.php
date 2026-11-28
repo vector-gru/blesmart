@@ -1,7 +1,78 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// ── Public ───────────────────────────────────────────────────────────────────
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/product/{product}', [ProductController::class, 'show'])->name('product.show');
+Route::get('/about-delivery', [PageController::class, 'delivery'])->name('about-delivery');
+Route::get('/privacy-terms', [PageController::class, 'privacyTerms'])->name('privacy-terms');
+
+// ── Guest-only (login / register) ────────────────────────────────────────────
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'show'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
+    Route::get('/register', [RegisterController::class, 'show'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register'])->name('register.submit');
+});
+
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
+
+// ── Cart ─────────────────────────────────────────────────────────────────────
+
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+    Route::delete('/cart/remove/{itemId}', [CartController::class, 'remove'])->name('cart.remove');
+    Route::patch('/cart/update/{itemId}', [CartController::class, 'updateQuantity'])->name('cart.update');
+    Route::get('/cart/data', [CartController::class, 'getData'])->name('cart.data');
+    Route::post('/cart/save-for-later/{itemId}', [CartController::class, 'saveForLater'])->name('cart.save-for-later');
+
+    // ── Wishlist ─────────────────────────────────────────────────────────────
+    Route::post('/wishlist/add', [WishlistController::class, 'add'])->name('wishlist.add');
+    Route::delete('/wishlist/remove/{itemId}', [WishlistController::class, 'remove'])->name('wishlist.remove');
+    Route::post('/wishlist/move-to-cart/{itemId}', [WishlistController::class, 'moveToCart'])->name('wishlist.move-to-cart');
+
+    // ── Orders ───────────────────────────────────────────────────────────────
+    Route::post('/order/process', [OrderController::class, 'process'])->name('order.process');
+});
+
+// ── Admin ─────────────────────────────────────────────────────────────────────
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Products
+    Route::resource('products', AdminProductController::class)
+         ->only(['index', 'store', 'edit', 'update', 'destroy'])
+         ->names('products');
+    Route::delete('products/{product}/images/{image}', [AdminProductController::class, 'deleteImage'])
+         ->name('products.delete-image');
+    Route::delete('products/{product}/sizes/{size}', [AdminProductController::class, 'deleteSize'])
+         ->name('products.delete-size');
+
+    // Orders
+    Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
+
+    // Users
+    Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('users.update-status');
+    Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
 });

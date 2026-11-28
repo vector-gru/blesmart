@@ -28,6 +28,21 @@ class ProductImage extends Model
         ];
     }
 
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /**
+     * Returns a web-accessible URL for this image, handling both legacy
+     * "assets/uploads/..." paths and new Storage "products/..." paths.
+     */
+    public function getUrlAttribute(): string
+    {
+        if (str_starts_with($this->image_path, 'assets/')) {
+            return asset($this->image_path);
+        }
+
+        return asset('storage/' . $this->image_path);
+    }
+
     // ── Relationships ────────────────────────────────────────────────────────
 
     public function product(): BelongsTo
