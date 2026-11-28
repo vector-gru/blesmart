@@ -40,4 +40,16 @@ class Cart extends Model
     {
         return $this->quantity * ($this->product?->item_price ?? 0);
     }
+
+    /**
+     * Single source-of-truth for a user's cart subtotal.
+     * Used by CartController::index(), CartController::updateQuantity(),
+     * and OrderController::process() so the three sites can never drift.
+     */
+    public static function totalFor(int $userId): float
+    {
+        return (float) self::where('cart.user_id', $userId)
+            ->join('product', 'cart.item_id', '=', 'product.item_id')
+            ->sum(\Illuminate\Support\Facades\DB::raw('cart.quantity * product.item_price'));
+    }
 }

@@ -173,11 +173,13 @@ class ProductController extends Controller
 
     private function deleteImageFile(ProductImage $image): void
     {
-        // Handle both new storage paths and legacy assets/ paths
         if (str_starts_with($image->image_path, 'assets/')) {
-            $legacyPath = public_path($image->image_path);
-            if (file_exists($legacyPath)) {
-                unlink($legacyPath);
+            // Legacy path: guard against directory traversal before calling unlink()
+            $resolved = realpath(public_path($image->image_path));
+            $allowed  = realpath(public_path('assets'));
+
+            if ($resolved && $allowed && str_starts_with($resolved, $allowed)) {
+                unlink($resolved);
             }
         } else {
             Storage::disk('public')->delete($image->image_path);

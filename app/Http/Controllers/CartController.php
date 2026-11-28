@@ -37,7 +37,7 @@ class CartController extends Controller
         $newArrivalProducts = Product::newArrival()->with('images')->latest('item_register')->get();
         $fairlyUsedProducts = Product::fairlyUsed()->with('images')->latest('item_register')->get();
 
-        $cartTotal = $cartItems->sum(fn ($item) => ($item->product?->item_price ?? 0) * $item->quantity);
+        $cartTotal = auth()->check() ? Cart::totalFor(auth()->id()) : 0.0;
 
         return view('cart.index', compact(
             'cartItems',
@@ -127,9 +127,7 @@ class CartController extends Controller
         $cartItem->refresh();
         $product   = $cartItem->product;
         $itemTotal = $product->item_price * $cartItem->quantity;
-        $cartTotal = Cart::where('user_id', auth()->id())
-            ->join('product', 'cart.item_id', '=', 'product.item_id')
-            ->sum(DB::raw('cart.quantity * product.item_price'));
+        $cartTotal = Cart::totalFor(auth()->id());
 
         return response()->json([
             'success'        => true,

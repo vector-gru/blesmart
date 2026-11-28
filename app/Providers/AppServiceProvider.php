@@ -14,10 +14,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Share cart/wishlist counts and item ID arrays with every view so
-        // the header badges and product card buttons work without each
-        // controller needing to pass them manually.
-        View::composer('*', function ($view) {
+        // Scope to layouts only — using '*' fires on every @include / partial
+        // and would run 2 DB queries per sub-view for authenticated users.
+        View::composer('layouts.*', function ($view) {
             $cartCount       = 0;
             $cartItemIds     = [];
             $wishlistCount   = 0;

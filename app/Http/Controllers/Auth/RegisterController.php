@@ -32,6 +32,8 @@ class RegisterController extends Controller
         ]);
 
         $user = User::create($validated);
+        // is_active is not mass-assignable; activate new accounts explicitly
+        $user->forceFill(['is_active' => true])->save();
 
         event(new Registered($user));
 

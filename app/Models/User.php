@@ -18,8 +18,8 @@ class User extends Authenticatable
         'phone_number',
         'first_name',
         'last_name',
-        // is_admin intentionally omitted — use forceFill() or factory states
-        'is_active',
+        // is_admin and is_active intentionally omitted — set via forceFill()
+        // to prevent privilege escalation or account restoration via mass assignment
     ];
 
     protected $hidden = [

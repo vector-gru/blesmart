@@ -27,7 +27,7 @@ class UserController extends Controller
             return back()->with('error', 'You cannot change your own status.');
         }
 
-        $user->update(['is_active' => ! $user->is_active]);
+        $user->forceFill(['is_active' => ! $user->is_active])->save();
 
         return back()->with('message', 'User status updated.');
     }

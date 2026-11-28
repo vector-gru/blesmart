@@ -10,7 +10,7 @@ class Order extends Model
 {
     protected $fillable = [
         'order_number',
-        'user_id',
+        'user_id',       // nullable after migration 2025_01_02_000001
         'total_amount',
         'currency',
         'status',
