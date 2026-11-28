@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'BLe-Smart Shop — Home')
+@section('title', 'Blesmart — Home')
 
 @section('content')
 

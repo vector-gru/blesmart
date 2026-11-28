@@ -1,5 +1,5 @@
 /**
- * BLe-Smart Shop — Main JS Entry
+ * Blesmart — Main JS Entry
  *
  * Bootstrap 5 is imported here and exported to window so that
  * inline scripts (e.g. `new bootstrap.Modal(...)`) work without

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Create Account — BLe-Smart Shop')
+@section('title', 'Create Account — Blesmart')
 
 @section('content')
 <div class="auth-container" style="max-width:520px;margin:50px auto;padding:30px;background:#fff;border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,.15);border:1px solid #e0e0e0;">

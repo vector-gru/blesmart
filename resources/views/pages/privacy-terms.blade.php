@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Privacy Policy & Terms — BLe-Smart Shop')
+@section('title', 'Privacy Policy & Terms — Blesmart')
 
 @push('styles')
 <style>

@@ -1,5 +1,5 @@
 ---
-# cPanel Git deployment for BLe-Smart Shop (Laravel)
+# cPanel Git deployment for Blesmart (Laravel)
 #
 # IMPORTANT — Before first deploy, configure the domain document root in cPanel:
 #   Domains → Edit → Document Root → /home/hemijadf/blesmart/public

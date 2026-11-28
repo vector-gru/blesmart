@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'About Us & Delivery — BLe-Smart Shop')
+@section('title', 'About Us & Delivery — Blesmart')
 
 @push('styles')
 <style>
@@ -48,8 +48,8 @@
         <section class="section-padding">
             <div class="container">
                 <div class="col-lg-8 mx-auto text-center">
-                    <h1 class="section-title">About BLe-Smart Shop</h1>
-                    <p class="lead mb-4">Welcome to BLe-Smart Shop, your premier online shopping destination in Bafoussam, Cameroon.</p>
+                    <h1 class="section-title">About Blesmart</h1>
+                    <p class="lead mb-4">Welcome to Blesmart, your premier online shopping destination in Bafoussam, Cameroon.</p>
 
                     <div class="row mt-5">
                         <div class="col-md-6 mb-4 text-center">

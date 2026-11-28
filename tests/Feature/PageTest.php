@@ -14,7 +14,7 @@ class PageTest extends TestCase
         $this->get(route('about-delivery'))
             ->assertOk()
             ->assertViewIs('pages.about-delivery')
-            ->assertSee('About BLe-Smart Shop');
+            ->assertSee('About Blesmart');
     }
 
     public function test_privacy_terms_page_loads(): void

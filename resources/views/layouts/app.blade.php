@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'BLe-Smart Shop')</title>
+    <title>@yield('title', 'Blesmart')</title>
 
     {{-- Vite: Bootstrap 5 CSS + Font Awesome + Owl Carousel CSS + custom styles + Bootstrap JS --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -48,9 +48,9 @@
         {{-- ── Primary Navigation ──────────────────────────────────────── --}}
         <nav class="navbar navbar-expand-lg navbar-dark color-second-bg">
             <a href="{{ route('home') }}">
-                <img src="{{ asset('assets/blLogo3.png') }}" style="width:50px;" alt="BLe-Smart logo">
+                <img src="{{ asset('assets/blLogo3.png') }}" style="width:50px;" alt="Blesmart logo">
             </a>
-            <a class="navbar-brand" href="{{ route('home') }}">BLe-Smart Shop</a>
+            <a class="navbar-brand" href="{{ route('home') }}">Blesmart</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                 aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -109,7 +109,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-3 col-12">
-                    <h4 class="font-rubik font-size-20">BLe-Smart Shop</h4>
+                    <h4 class="font-rubik font-size-20">Blesmart</h4>
                     <p class="font-size-14 font-rale text-white-50">
                         Bafoussam, (+237) 678 50 95 20 / 650 15 41 83 / 683 70 41 82
                     </p>

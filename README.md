@@ -1,6 +1,6 @@
-# BLe-Smart Shop
+# Blesmart
 
-An e-commerce platform for BLe-Smart, based in Bafoussam, Cameroon.
+An e-commerce platform for Blesmart, based in Bafoussam, Cameroon.
 Built with **Laravel 12**, Bootstrap 5, and MySQL.
 
 ---

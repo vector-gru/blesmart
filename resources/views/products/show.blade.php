@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $product->item_name . ' — BLe-Smart Shop')
+@section('title', $product->item_name . ' — Blesmart')
 
 @section('content')
 
