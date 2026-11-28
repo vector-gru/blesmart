@@ -1,4 +1,32 @@
+---
+# cPanel Git deployment for BLe-Smart Shop (Laravel)
+#
+# IMPORTANT — Before first deploy, configure the domain document root in cPanel:
+#   Domains → Edit → Document Root → /home/hemijadf/blesmart/public
+#
+# The full project lives at ~/blesmart/ (above public_html).
+# Only the public/ subdirectory is exposed to the web.
+
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/hemijadf/public_html/
-    - /bin/cp -R * $DEPLOYPATH
+    - export PROJECTROOT=/home/hemijadf/blesmart
+
+    # 1. Sync files into the project directory
+    - /bin/mkdir -p $PROJECTROOT
+    - /bin/cp -Rp . $PROJECTROOT/
+
+    # 2. Install PHP dependencies (production, no dev packages)
+    - cd $PROJECTROOT && php8.2 /usr/local/bin/composer install --no-dev --optimize-autoloader --no-interaction
+
+    # 3. Build front-end assets
+    - cd $PROJECTROOT && npm ci --omit=dev
+    - cd $PROJECTROOT && npm run build
+
+    # 4. Laravel production optimizations
+    - cd $PROJECTROOT && php8.2 artisan config:cache
+    - cd $PROJECTROOT && php8.2 artisan route:cache
+    - cd $PROJECTROOT && php8.2 artisan view:cache
+    - cd $PROJECTROOT && php8.2 artisan storage:link
+
+    # 5. Secure storage and cache directories
+    - /bin/chmod -R 755 $PROJECTROOT/storage $PROJECTROOT/bootstrap/cache

@@ -1,59 +1,126 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# BLe-Smart Shop
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+An e-commerce platform for BLe-Smart, based in Bafoussam, Cameroon.
+Built with **Laravel 12**, Bootstrap 5, and MySQL.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tech Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Layer      | Technology                              |
+| ---------- | --------------------------------------- |
+| Framework  | Laravel 12 (PHP 8.2)                    |
+| Database   | MySQL 8 (Eloquent ORM)                  |
+| CSS        | Bootstrap 5.1.3 · Font Awesome 5 (Vite) |
+| JS         | jQuery 3.6 · Owl Carousel · Bootstrap 5 |
+| Build tool | Vite 7                                  |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Features
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- Product catalogue with categories: Top Sale, Special Price, New Arrivals, Fairly Used
+- Multi-image product gallery with size options
+- Shopping cart with quantity management (AJAX)
+- Wishlist with save-for-later and move-to-cart
+- WhatsApp-based order confirmation flow
+- User registration and login (session auth)
+- Admin panel: products CRUD, orders management, user management
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Local Setup
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+# 1. Clone and install
+git clone <repo-url> blesmart
+cd blesmart
+composer install
+npm install
 
-### Premium Partners
+# 2. Environment
+cp .env.example .env
+php artisan key:generate
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+# 3. Configure database in .env
+# DB_HOST / DB_DATABASE / DB_USERNAME / DB_PASSWORD
 
-## Contributing
+# 4. Run migrations (creates all tables)
+php artisan migrate
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 5. Seed a default admin account (admin / password)
+php artisan db:seed
 
-## Code of Conduct
+# 6. Create storage symlink
+php artisan storage:link
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# 7. Build front-end assets
+npm run build          # production
+npm run dev            # Vite HMR for development
 
-## Security Vulnerabilities
+# 8. Serve
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Production Deployment (cPanel / Hostinger)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. In cPanel → **Domains**, set the document root to:
+    ```
+    /home/hemijadf/blesmart/public
+    ```
+2. Push to the connected Git repository — the `.cpanel.yml` auto-deploy script will:
+    - Copy files to `~/blesmart/`
+    - Run `composer install --no-dev`
+    - Build assets with Vite
+    - Cache config, routes, and views
+
+3. Set the following in `~/blesmart/.env` on the server:
+    ```
+    APP_ENV=production
+    APP_DEBUG=false
+    APP_URL=https://yourdomain.com
+    ```
+
+---
+
+## Directory Structure
+
+```
+blesmart/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/      # Route controllers
+│   │   └── Middleware/       # AdminMiddleware
+│   ├── Models/               # Eloquent models
+│   └── Providers/            # AppServiceProvider (view composer)
+├── database/
+│   ├── migrations/           # 8 migration files (full schema)
+│   └── seeders/              # Admin user seeder
+├── public/                   # Web root (document root points here)
+│   ├── assets/               # Banners, logos, placeholder images
+│   ├── build/                # Vite-compiled CSS + JS (auto-generated)
+│   └── storage -> ../storage/app/public
+├── resources/
+│   ├── css/app.css           # Bootstrap + Font Awesome + custom styles
+│   ├── js/app.js             # Bootstrap JS entry
+│   └── views/                # Blade templates
+│       ├── layouts/          # app.blade.php, admin.blade.php
+│       ├── home/             # Home page (5 product sections)
+│       ├── products/         # Product detail page
+│       ├── cart/             # Cart + wishlist + orders
+│       ├── auth/             # Login, register
+│       ├── pages/            # About/delivery, privacy/terms
+│       ├── admin/            # Dashboard, products, orders, users
+│       └── partials/         # Reusable product card
+└── routes/web.php            # 35 routes
+```
+
+---
+
+## Admin Access
+
+Default seeded admin: **username:** `admin` **password:** `password`
+
+> Change the password immediately after first login.
