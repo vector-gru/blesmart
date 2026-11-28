@@ -83,6 +83,9 @@ class ProductController extends Controller
 
     public function deleteImage(Product $product, ProductImage $image): RedirectResponse
     {
+        // Verify the image belongs to this product (IDOR guard)
+        abort_if($image->item_id !== $product->item_id, 403, 'Image does not belong to this product.');
+
         $this->deleteImageFile($image);
         $image->delete();
 
@@ -91,6 +94,9 @@ class ProductController extends Controller
 
     public function deleteSize(Product $product, ProductSize $size): RedirectResponse
     {
+        // Verify the size belongs to this product (IDOR guard)
+        abort_if($size->item_id !== $product->item_id, 403, 'Size does not belong to this product.');
+
         $size->delete();
 
         return back()->with('message', 'Size deleted.');
@@ -112,6 +118,8 @@ class ProductController extends Controller
             'is_special_price' => ['boolean'],
             'is_new_arrival'   => ['boolean'],
             'is_fairly_used'   => ['boolean'],
+            'product_images'   => ['nullable', 'array'],
+            'product_images.*' => ['image', 'mimes:jpeg,jpg,png,gif,webp', 'max:5120'], // 5 MB
         ]);
     }
 

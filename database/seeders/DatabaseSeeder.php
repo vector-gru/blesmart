@@ -20,9 +20,8 @@ class DatabaseSeeder extends Seeder
                 'first_name'   => 'Admin',
                 'last_name'    => 'User',
                 'phone_number' => '+237678509520',
-                'is_admin'     => true,
                 'is_active'    => true,
             ]
-        );
+        )->forceFill(['is_admin' => true])->save();
     }
 }

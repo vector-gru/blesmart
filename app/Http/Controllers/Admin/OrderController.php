@@ -19,8 +19,8 @@ class OrderController extends Controller
             ->get();
 
         return view('admin.orders.index', [
-            'orders'           => $orders,
-            'whatsappNumber'   => self::WHATSAPP_NUMBER,
+            'orders'         => $orders,
+            'whatsappNumber' => env('SHOP_WHATSAPP_NUMBER', self::WHATSAPP_NUMBER),
         ]);
     }
 

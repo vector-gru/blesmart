@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Product extends Model
 {
+    use HasFactory;
     // Match the existing DB table name and primary key
     protected $table      = 'product';
     protected $primaryKey = 'item_id';
@@ -52,11 +55,10 @@ class Product extends Model
         return $this->hasMany(ProductImage::class, 'item_id', 'item_id');
     }
 
-    public function primaryImage(): HasMany
+    public function primaryImage(): HasOne
     {
-        return $this->hasMany(ProductImage::class, 'item_id', 'item_id')
-                    ->where('is_primary', true)
-                    ->orderBy('sort_order');
+        return $this->hasOne(ProductImage::class, 'item_id', 'item_id')
+                    ->where('is_primary', true);
     }
 
     public function sizes(): HasMany

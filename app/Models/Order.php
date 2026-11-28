@@ -60,14 +60,20 @@ class Order extends Model
     {
         $characters = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-        do {
-            $random      = '';
+        // Retry up to 10 times; the unique DB constraint provides
+        // the final guarantee against race-condition collisions.
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $random = '';
             for ($i = 0; $i < 4; $i++) {
                 $random .= $characters[random_int(0, strlen($characters) - 1)];
             }
             $orderNumber = 'BL-' . date('Ymd') . '-' . $random;
-        } while (self::where('order_number', $orderNumber)->exists());
 
-        return $orderNumber;
+            if (! self::where('order_number', $orderNumber)->exists()) {
+                return $orderNumber;
+            }
+        }
+
+        throw new \RuntimeException('Could not generate a unique order number after 10 attempts.');
     }
 }

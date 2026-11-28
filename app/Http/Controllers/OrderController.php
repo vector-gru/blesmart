@@ -5,13 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
-    // WhatsApp number for order notifications
-    private const WHATSAPP_NUMBER = '+237678509520';
+    // WhatsApp number for order notifications (set SHOP_WHATSAPP_NUMBER in .env)
+    private function whatsappNumber(): string
+    {
+        return env('SHOP_WHATSAPP_NUMBER', '+237678509520');
+    }
 
     public function process(): JsonResponse
     {
@@ -24,8 +28,8 @@ class OrderController extends Controller
             return response()->json(['error' => 'Your cart is empty.'], 422);
         }
 
-        $currency    = $cartItems->first()->product->currency ?? 'XAF';
-        $totalAmount = $cartItems->sum(fn ($i) => $i->product->item_price * $i->quantity);
+        $currency    = $cartItems->first()?->product?->currency ?? 'XAF';
+        $totalAmount = $cartItems->sum(fn ($i) => ($i->product?->item_price ?? 0) * $i->quantity);
 
         $order = DB::transaction(function () use ($user, $cartItems, $totalAmount, $currency) {
             $order = Order::create([
@@ -37,6 +41,18 @@ class OrderController extends Controller
             ]);
 
             foreach ($cartItems as $item) {
+                // Verify and decrement stock inside the transaction
+                $product = Product::lockForUpdate()->find($item->item_id);
+
+                if (! $product || $product->stock_quantity < $item->quantity) {
+                    throw new \Exception(
+                        ($product?->item_name ?? 'A product') .
+                        " only has {$product?->stock_quantity} unit(s) in stock."
+                    );
+                }
+
+                $product->decrement('stock_quantity', $item->quantity);
+
                 OrderItem::create([
                     'order_id' => $order->id,
                     'item_id'  => $item->item_id,
@@ -52,8 +68,8 @@ class OrderController extends Controller
 
         // Build WhatsApp message
         $itemsText = $cartItems->map(fn ($i) =>
-            "- {$i->product->item_name} (Qty: {$i->quantity}) - {$currency} " .
-            number_format($i->product->item_price * $i->quantity, 2)
+            '- ' . ($i->product?->item_name ?? '(item)') . " (Qty: {$i->quantity}) - {$currency} " .
+            number_format(($i->product?->item_price ?? 0) * $i->quantity, 2)
         )->join("\n");
 
         $message  = "New Order #{$order->order_number}\n\n";
@@ -62,12 +78,14 @@ class OrderController extends Controller
         $message .= "Items:\n{$itemsText}\n\n";
         $message .= "Total: {$currency} " . number_format($totalAmount, 2);
 
+        $whatsappNumber = $this->whatsappNumber();
+
         return response()->json([
-            'success'       => true,
-            'order_number'  => $order->order_number,
-            'message'       => $message,
-            'whatsapp_number' => self::WHATSAPP_NUMBER,
-            'whatsapp_url'  => 'https://wa.me/' . self::WHATSAPP_NUMBER . '?text=' . urlencode($message),
+            'success'          => true,
+            'order_number'     => $order->order_number,
+            'message'          => $message,
+            'whatsapp_number'  => $whatsappNumber,
+            'whatsapp_url'     => 'https://wa.me/' . $whatsappNumber . '?text=' . urlencode($message),
         ]);
     }
 }

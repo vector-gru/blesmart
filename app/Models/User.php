@@ -18,7 +18,7 @@ class User extends Authenticatable
         'phone_number',
         'first_name',
         'last_name',
-        'is_admin',
+        // is_admin intentionally omitted — use forceFill() or factory states
         'is_active',
     ];
 

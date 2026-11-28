@@ -23,6 +23,13 @@ class LoginController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            if (! Auth::user()->is_active) {
+                Auth::logout();
+                return back()
+                    ->withInput($request->only('username'))
+                    ->withErrors(['username' => 'Your account has been deactivated. Please contact support.']);
+            }
+
             $request->session()->regenerate();
 
             return redirect()->intended(route('home'));

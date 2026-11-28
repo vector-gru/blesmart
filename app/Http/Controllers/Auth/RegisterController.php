@@ -25,7 +25,7 @@ class RegisterController extends Controller
             'username'     => ['required', 'string', 'max:255', 'unique:users'],
             'email'        => ['required', 'email', 'max:255', 'unique:users'],
             'phone_number' => ['required', 'regex:/^[0-9+\-\s()]{8,20}$/'],
-            'password'     => ['required', 'string', 'min:6', 'confirmed'],
+            'password'     => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'phone_number.regex' => 'Invalid phone number format.',
             'password.confirmed' => 'Passwords do not match.',

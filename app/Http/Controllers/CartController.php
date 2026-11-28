@@ -37,7 +37,7 @@ class CartController extends Controller
         $newArrivalProducts = Product::newArrival()->with('images')->latest('item_register')->get();
         $fairlyUsedProducts = Product::fairlyUsed()->with('images')->latest('item_register')->get();
 
-        $cartTotal = $cartItems->sum(fn ($item) => $item->product->item_price * $item->quantity);
+        $cartTotal = $cartItems->sum(fn ($item) => ($item->product?->item_price ?? 0) * $item->quantity);
 
         return view('cart.index', compact(
             'cartItems',
@@ -53,8 +53,26 @@ class CartController extends Controller
     {
         $request->validate(['item_id' => ['required', 'integer', 'exists:product,item_id']]);
 
-        $userId = auth()->id();
-        $itemId = (int) $request->item_id;
+        $userId  = auth()->id();
+        $itemId  = (int) $request->item_id;
+        $product = Product::findOrFail($itemId);
+
+        // Block out-of-stock additions
+        if (! $product->is_in_stock) {
+            return response()->json(['success' => false, 'message' => 'This product is out of stock.'], 422);
+        }
+
+        // Prevent mixing currencies in one cart
+        $existingCurrency = Cart::where('user_id', $userId)
+            ->join('product', 'cart.item_id', '=', 'product.item_id')
+            ->value('product.currency');
+
+        if ($existingCurrency && $existingCurrency !== $product->currency) {
+            return response()->json([
+                'success' => false,
+                'message' => "Cannot mix {$existingCurrency} and {$product->currency} items in the same cart.",
+            ], 422);
+        }
 
         $existing = Cart::where('user_id', $userId)->where('item_id', $itemId)->first();
 
