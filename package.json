@@ -7,10 +7,14 @@
         "dev": "vite"
     },
     "devDependencies": {
+        "@fortawesome/fontawesome-free": "^5.15.4",
+        "@popperjs/core": "^2.11.8",
         "@tailwindcss/vite": "^4.0.0",
         "axios": "^1.11.0",
+        "bootstrap": "^5.1.3",
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^2.0.0",
+        "owl.carousel": "^2.3.4",
         "tailwindcss": "^4.0.0",
         "vite": "^7.0.7"
     }

@@ -1,11 +1,213 @@
-@import 'tailwindcss';
+/* ── External: Google Fonts ──────────────────────────────────────────── */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+Thambi+2&family=Raleway&family=Rubik&display=swap");
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+/* ── npm packages ────────────────────────────────────────────────────── */
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+@import "owl.carousel/dist/assets/owl.carousel.min.css";
+@import "owl.carousel/dist/assets/owl.theme.default.min.css";
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* ── Global resets ───────────────────────────────────────────────────── */
+button,
+button:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* ── Typography helpers ──────────────────────────────────────────────── */
+.font-baloo {
+    font-family: "Baloo Thambi 2", cursive;
+}
+.font-rale {
+    font-family: "Raleway", sans-serif;
+}
+.font-rubik {
+    font-family: "Rubik", sans-serif;
+}
+
+.font-size-12 {
+    font-size: 12px;
+}
+.font-size-14 {
+    font-size: 14px;
+}
+.font-size-16 {
+    font-size: 16px;
+}
+.font-size-20 {
+    font-size: 20px;
+}
+
+/* ── Brand colour palette ────────────────────────────────────────────── */
+.color-primary {
+    color: #003859;
+}
+.color-primary-bg {
+    background: #003859;
+}
+.color-second {
+    color: #00a5c4;
+}
+.color-second-bg {
+    background: #00a5c4;
+}
+.color-yellow {
+    color: #ffd289;
+}
+.color-yellow-bg {
+    background: #ffd289;
+}
+
+/* ── Banner carousel ─────────────────────────────────────────────────── */
+#banner-area .owl-carousel .item {
+    position: relative;
+    overflow: hidden;
+}
+#banner-area .owl-carousel .item img {
+    width: 100%;
+    height: auto;
+    transition: transform 0.5s ease;
+}
+#banner-area .owl-carousel .item:hover img {
+    transform: scale(1.05);
+}
+#banner-area .owl-nav button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.7) !important;
+    width: 40px;
+    height: 40px;
+    border-radius: 50% !important;
+    transition: all 0.3s ease;
+}
+#banner-area .owl-nav button:hover {
+    background: rgba(255, 255, 255, 0.9) !important;
+}
+#banner-area .owl-nav button.owl-prev {
+    left: 20px;
+}
+#banner-area .owl-nav button.owl-next {
+    right: 20px;
+}
+#banner-area .owl-dots {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    text-align: center;
+}
+#banner-area .owl-dots button.owl-dot {
+    width: 12px;
+    height: 12px;
+    margin: 0 5px;
+    background: rgba(255, 255, 255, 0.5) !important;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+#banner-area .owl-dots button.owl-dot.active {
+    background: #fff !important;
+    transform: scale(1.2);
+}
+#banner-area .owl-carousel .owl-item {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+#banner-area .owl-carousel .owl-item.active {
+    opacity: 1;
+}
+
+/* ── Top Sale carousel ───────────────────────────────────────────────── */
+#top-sale .owl-carousel .item .product a {
+    overflow: hidden;
+}
+#top-sale .owl-carousel .item .product img {
+    transition: transform 0.5s ease;
+}
+#top-sale .owl-carousel .item .product img:hover {
+    transform: scale(1.1);
+}
+#top-sale .owl-carousel .owl-nav button {
+    position: absolute;
+    top: 30%;
+    outline: none;
+}
+#top-sale .owl-carousel .owl-nav button.owl-prev {
+    left: 0;
+}
+#top-sale .owl-carousel .owl-nav button.owl-prev span,
+#top-sale .owl-carousel .owl-nav button.owl-next span {
+    font-size: 35px;
+    color: #003859;
+    padding: 0 1rem;
+}
+#top-sale .owl-carousel .owl-nav button.owl-prev span {
+    margin-left: -4rem;
+}
+#top-sale .owl-carousel .owl-nav button.owl-next {
+    right: 0;
+}
+#top-sale .owl-carousel .owl-nav button.owl-next span {
+    margin-right: -4rem;
+}
+
+/* ── Special Price isotope grid ──────────────────────────────────────── */
+#special-price .grid .grid-item {
+    margin-right: 1.2rem;
+    margin-top: 1rem;
+}
+#special-price #filters button {
+    padding: 6px 16px;
+    margin: 0 4px 8px;
+    border: 1px solid #dee2e6;
+    border-radius: 20px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+#special-price #filters button.is-checked,
+#special-price #filters button:hover {
+    background: #003859;
+    color: #fff;
+    border-color: #003859;
+}
+
+/* ── Fairly Used carousel ────────────────────────────────────────────── */
+#fairly-used .owl-carousel .item .product a {
+    display: block;
+    padding: 8px;
+    background-color: #fff;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #e0e0e0;
+}
+#fairly-used .owl-carousel .item .product img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* ── Product card shared styles ──────────────────────────────────────── */
+.product {
+    text-align: center;
+}
+.product img {
+    max-height: 180px;
+    object-fit: contain;
+}
+
+/* ── Admin sidebar ───────────────────────────────────────────────────── */
+.admin-sidebar {
+    min-height: 100vh;
+    background: #343a40;
+    color: #fff;
+}
+.admin-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.8);
+}
+.admin-sidebar .nav-link:hover {
+    color: #fff;
+}
+.admin-sidebar .nav-link.active {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
 }
