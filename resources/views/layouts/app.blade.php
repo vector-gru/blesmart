@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'BLe-Smart Shop')</title>
+
+    {{-- Bootstrap 5 --}}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    {{-- Owl Carousel --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css">
+    {{-- Font Awesome 5 --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css">
+    {{-- Custom styles --}}
+    <link rel="stylesheet" href="{{ asset('style.css') }}">
+
+    @stack('styles')
+</head>
+<body>
+
+{{-- ── Top Strip ─────────────────────────────────────────────────── --}}
+<header id="header">
+    <div class="strip d-flex justify-content-between px-4 py-1 bg-light">
+        <p class="font-rale font-size-12 text-black-50 m-0">
+            Bafoussam, (+237) 678 50 95 20 / 650 15 41 83 / 683 70 41 82
+        </p>
+        <div class="font-rale font-size-14">
+            @auth
+                <span class="px-3 border-right text-dark">
+                    Welcome, {{ auth()->user()->username }}
+                </span>
+                @if(auth()->user()->is_admin)
+                    <a href="{{ route('admin.dashboard') }}" class="px-3 border-right text-dark">
+                        <i class="fas fa-cog"></i> Admin Panel
+                    </a>
+                @endif
+                <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-link px-3 border-right text-dark p-0">Logout</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}" class="px-3 border-right text-dark">Login</a>
+                <a href="{{ route('register') }}" class="px-3 border-right text-dark">Sign Up</a>
+            @endauth
+            <a href="{{ route('cart.index') }}" class="px-3 border-right text-dark">
+                Wishlist (<span class="wishlist-count">{{ $wishlistCount }}</span>)
+            </a>
+        </div>
+    </div>
+
+    {{-- ── Primary Navigation ──────────────────────────────────────── --}}
+    <nav class="navbar navbar-expand-lg navbar-dark color-second-bg">
+        <a href="{{ route('home') }}">
+            <img src="{{ asset('assets/blLogo3.png') }}" style="width:50px;" alt="BLe-Smart logo">
+        </a>
+        <a class="navbar-brand" href="{{ route('home') }}">BLe-Smart Shop</a>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav m-auto font-rubik">
+                <li class="nav-item {{ request()->routeIs('home') ? 'active' : '' }}">
+                    <a class="nav-link" href="{{ route('home') }}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Products <i class="fas fa-chevron-down"></i></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Category <i class="fas fa-chevron-down"></i></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Coming Soon</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Blog</a>
+                </li>
+            </ul>
+            <a href="{{ route('cart.index') }}" class="py-2 rounded-pill color-primary-bg">
+                <span class="font-size-16 px-2 text-white"><i class="fas fa-shopping-cart"></i></span>
+                <span class="px-3 py-2 rounded-pill text-dark bg-light cart-count">{{ $cartCount }}</span>
+            </a>
+        </div>
+    </nav>
+</header>
+
+{{-- ── Flash messages ──────────────────────────────────────────────── --}}
+@if(session('message') || session('error'))
+    <div class="container mt-2">
+        @if(session('message'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('message') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+        @if(session('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
+    </div>
+@endif
+
+{{-- ── Main content ────────────────────────────────────────────────── --}}
+<main id="main-site">
+    @yield('content')
+</main>
+
+{{-- ── Footer ──────────────────────────────────────────────────────── --}}
+<footer id="footer" class="bg-dark text-white py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3 col-12">
+                <h4 class="font-rubik font-size-20">BLe-Smart Shop</h4>
+                <p class="font-size-14 font-rale text-white-50">
+                    Bafoussam, (+237) 678 50 95 20 / 650 15 41 83 / 683 70 41 82
+                </p>
+            </div>
+            <div class="col-lg-4 col-12">
+                <h4 class="font-rubik font-size-20">Newsletter</h4>
+                <form class="row g-2">
+                    <div class="col-8">
+                        <input type="email" class="form-control" placeholder="Email *">
+                    </div>
+                    <div class="col-4">
+                        <button type="submit" class="btn btn-primary w-100">Subscribe</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-2 col-12">
+                <h4 class="font-rubik font-size-20">Information</h4>
+                <div class="d-flex flex-column">
+                    <a href="{{ route('about-delivery') }}" class="font-rale font-size-14 text-white-50 pb-1">About Us</a>
+                    <a href="{{ route('about-delivery') }}#delivery" class="font-rale font-size-14 text-white-50 pb-1">Delivery Information</a>
+                    <a href="{{ route('privacy-terms') }}" class="font-rale font-size-14 text-white-50 pb-1">Privacy Policy</a>
+                    <a href="{{ route('privacy-terms') }}#terms" class="font-rale font-size-14 text-white-50 pb-1">Terms & Conditions</a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-12">
+                <h4 class="font-rubik font-size-20">Account</h4>
+                <div class="d-flex flex-column">
+                    <a href="{{ route('login') }}" class="font-rale font-size-14 text-white-50 pb-1">My Account</a>
+                    <a href="{{ route('cart.index') }}" class="font-rale font-size-14 text-white-50 pb-1">Order History</a>
+                    <a href="{{ route('cart.index') }}" class="font-rale font-size-14 text-white-50 pb-1">Wish List</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+<div class="copyright text-center bg-dark text-white py-2">
+    <p class="font-rale font-size-14 mb-0">
+        &copy; Copyrights {{ date('Y') }}. Design By
+        <a href="#" class="color-second">B&amp;L Technologies</a>
+    </p>
+</div>
+
+{{-- ── Scripts ─────────────────────────────────────────────────────── --}}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.isotope/3.0.6/isotope.pkgd.min.js"></script>
+<script src="{{ asset('js/cart.js') }}"></script>
+<script src="{{ asset('js/app.js') }}"></script>
+
+{{-- Global JS config --}}
+<script>
+    window.App = {
+        csrfToken:    '{{ csrf_token() }}',
+        cartAddUrl:   '{{ route('cart.add') }}',
+        wishlistAddUrl: '{{ route('wishlist.add') }}',
+        cartDataUrl:  '{{ route('cart.data') }}',
+        orderProcessUrl: '{{ route('order.process') }}',
+        isLoggedIn:   {{ auth()->check() ? 'true' : 'false' }},
+        loginUrl:     '{{ route('login') }}',
+    };
+</script>
+
+@stack('scripts')
+</body>
+</html>
