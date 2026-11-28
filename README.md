@@ -1,119 +1,59 @@
-# BL E-Shopping
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-A modern e-commerce web application built with PHP, MySQL, and JavaScript. This project provides a complete shopping experience with features including user authentication, product browsing, shopping cart, wishlist, and order management.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-## Features
+## About Laravel
 
-- User Authentication (Register/Login)
-- Product Catalog
-- Shopping Cart Management
-- Wishlist Functionality
-- Order Processing
-- Responsive Design
-- User Profile Management
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-## Prerequisites
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-Before you begin, ensure you have the following installed:
-- PHP 7.4 or higher
-- MySQL 5.7 or higher
-- Apache/Nginx web server
-- XAMPP (recommended for easy setup)
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-## Installation Steps
+## Learning Laravel
 
-1. **Clone the Repository**
-   ```bash
-   git clone git@github.com:vector-gru/bl-eshopping.git
-   cd bl-eshopping
-   ```
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
 
-2. **Database Setup**
-   - Start your MySQL server (if using XAMPP, start Apache and MySQL from XAMPP Control Panel)
-   - Navigate to `http://localhost/phpmyadmin`
-   - Create a new database named `eshop` (or use the provided init_db.php script)
-   - The database will be automatically initialized with the required tables when you run the application
+If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-3. **Configuration**
-   - The project uses default database credentials:
-     - Host: localhost
-     - Username: root
-     - Password: (empty)
-     - Database: eshop
-   - If you need to modify these settings, update them in:
-     - `database/db_connect.php`
-     - `database/init_db.php`
+## Laravel Sponsors
 
-4. **Project Setup**
-   - Place the project in your web server's document root:
-     - For XAMPP: `/Applications/XAMPP/xamppfiles/htdocs/projects/bl-eshopping`
-     - For other servers: configure according to your setup
-   - Ensure the web server has read/write permissions for the project directory
+We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
 
-5. **Initialize Database**
-   - Visit `http://localhost/projects/bl-eshopping/database/init_db.php` in your browser
-   - This will create all necessary database tables
-   - You should see success messages for each table creation
+### Premium Partners
 
-6. **Access the Application**
-   - Open your web browser and navigate to:
-     `http://localhost/projects/bl-eshopping`
-   - The application should now be running
-
-## Project Structure
-
-```
-bl-eshopping/
-├── assets/              # Static assets (CSS, JS, images)
-├── auth/               # Authentication related files
-├── database/           # Database connection and models
-│   ├── DBController.php
-│   ├── init_db.php     # Database initialization
-│   ├── Cart.php
-│   ├── Product.php
-│   └── Wishlist.php
-├── Template/           # Template files and AJAX handlers
-├── index.php          # Main entry point
-├── header.php         # Common header
-├── footer.php         # Common footer
-└── functions.php      # Common functions
-```
-
-## Development
-
-- The project uses a modular structure with separate files for different functionalities
-- Database operations are handled through PDO for secure database interactions
-- AJAX is used for dynamic cart and wishlist operations
-- Session-based authentication is implemented for user management
-
-## Troubleshooting
-
-If you encounter any issues:
-
-1. **Database Connection Issues**
-   - Verify MySQL is running
-   - Check database credentials in `database/db_connect.php`
-   - Ensure the `eshop` database exists
-
-2. **Permission Issues**
-   - Ensure proper file permissions (typically 755 for directories, 644 for files)
-   - Check web server user has access to the project directory
-
-3. **Session Issues**
-   - Verify PHP session is working
-   - Check session storage directory permissions
-
-## Security Notes
-
-- The project uses PDO with prepared statements for database operations
-- Passwords are hashed before storage
-- Input validation is implemented for user data
-- Session management includes security measures
+- **[Vehikl](https://vehikl.com)**
+- **[Tighten Co.](https://tighten.co)**
+- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
+- **[64 Robots](https://64robots.com)**
+- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
+- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
+- **[Redberry](https://redberry.international/laravel-development)**
+- **[Active Logic](https://activelogic.com)**
 
 ## Contributing
 
-Feel free to submit issues and enhancement requests!
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+
+## Code of Conduct
+
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+
+## Security Vulnerabilities
+
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details. 
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
