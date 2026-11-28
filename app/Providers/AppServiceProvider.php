@@ -14,25 +14,40 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Scope to layouts only — using '*' fires on every @include / partial
-        // and would run 2 DB queries per sub-view for authenticated users.
-        View::composer('layouts.*', function ($view) {
-            $cartCount       = 0;
-            $cartItemIds     = [];
-            $wishlistCount   = 0;
-            $wishlistItemIds = [];
+        // Register on '*' so partials (@include) also receive the variables.
+        // A layouts-only scope was tried but broke product card partials because
+        // Blade captures child sections before the layout composer fires.
+        //
+        // To avoid running 2 DB queries per partial render, results are cached
+        // in the app container for the lifetime of the current request.
+        // The container is freshly booted for every HTTP request (via public/index.php)
+        // and for every test method (Laravel TestCase calls createApplication() in setUp).
+        View::composer('*', function ($view) {
+            $cacheKey = '_blesmart.view_cart_data';
 
-            if (Auth::check()) {
-                $cartItems       = Cart::where('user_id', Auth::id())->get(['item_id', 'quantity']);
-                $cartCount       = $cartItems->sum('quantity');
-                $cartItemIds     = $cartItems->pluck('item_id')->toArray();
+            if (! app()->bound($cacheKey)) {
+                $cartCount       = 0;
+                $cartItemIds     = [];
+                $wishlistCount   = 0;
+                $wishlistItemIds = [];
 
-                $wishlistItems   = Wishlist::where('user_id', Auth::id())->get(['item_id']);
-                $wishlistCount   = $wishlistItems->count();
-                $wishlistItemIds = $wishlistItems->pluck('item_id')->toArray();
+                if (Auth::check()) {
+                    $cartItems       = Cart::where('user_id', Auth::id())->get(['item_id', 'quantity']);
+                    $cartCount       = $cartItems->sum('quantity');
+                    $cartItemIds     = $cartItems->pluck('item_id')->toArray();
+
+                    $wishlistItems   = Wishlist::where('user_id', Auth::id())->get(['item_id']);
+                    $wishlistCount   = $wishlistItems->count();
+                    $wishlistItemIds = $wishlistItems->pluck('item_id')->toArray();
+                }
+
+                app()->instance(
+                    $cacheKey,
+                    compact('cartCount', 'cartItemIds', 'wishlistCount', 'wishlistItemIds')
+                );
             }
 
-            $view->with(compact('cartCount', 'cartItemIds', 'wishlistCount', 'wishlistItemIds'));
+            $view->with(app($cacheKey));
         });
     }
 }
