@@ -33,6 +33,6 @@ class PageController extends Controller
 
         return redirect()
             ->route('admin.pages.index')
-            ->with('message', ""{$sitePage->title}" updated successfully.");
+            ->with('message', "'{$sitePage->title}' updated successfully.");
     }
 }
