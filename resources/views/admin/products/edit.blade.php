@@ -116,7 +116,11 @@
                 <div class="card-body">
                     <div class="d-flex flex-wrap gap-3">
                         @foreach($product->images->sortByDesc('is_primary') as $image)
-                            <div class="text-center" id="img-wrap-{{ $image->id }}" style="width:120px;">
+                            {{-- Store the PATCH URL + image id on the wrapper div so JS
+                            can rebuild Set Primary buttons after a swap --}}
+                            <div class="text-center" id="img-wrap-{{ $image->id }}" style="width:120px;"
+                                data-set-primary-url="{{ route('admin.products.set-primary-image', [$product, $image]) }}"
+                                data-image-id="{{ $image->id }}">
                                 <div class="position-relative mb-1">
                                     <img src="{{ $image->url }}" class="rounded" style="width:110px;height:110px;object-fit:cover;"
                                         alt="Product image">
@@ -209,32 +213,45 @@
 
 @push('scripts')
     <script>
-        var sizeIndex = 1;
+        // ── Add Size row ──────────────────────────────────────────────────────
         document.getElementById('add-size-row').addEventListener('click', function () {
-            // Derive the next index from how many .size-row elements are currently
-            // in the container — reliable even after rows are removed.
             var container = document.getElementById('new-sizes-container');
             var idx = container.querySelectorAll('.size-row').length;
-
             var row = document.createElement('div');
             row.className = 'row size-row mb-2 align-items-center';
             row.innerHTML =
-                '<div class="col-md-5"><input type="text" class="form-control" name="sizes[' + idx + '][name]"  placeholder="Size name (e.g. Storage)"></div>' +
+                '<div class="col-md-5"><input type="text" class="form-control" name="sizes[' + idx + '][name]" placeholder="Size name (e.g. Storage)"></div>' +
                 '<div class="col-md-5"><input type="text" class="form-control" name="sizes[' + idx + '][value]" placeholder="Size value (e.g. 128GB)"></div>' +
                 '<div class="col-md-2"><button type="button" class="btn btn-outline-danger w-100 remove-size-row"><i class="fas fa-times"></i></button></div>';
-
             container.appendChild(row);
-            row.querySelector('input').focus();   // move cursor into the new row
+            row.querySelector('input').focus();
             row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
 
+        // ── Remove new size row ───────────────────────────────────────────────
         document.addEventListener('click', function (e) {
             if (e.target.closest('.remove-size-row')) {
                 e.target.closest('.size-row').remove();
             }
         });
 
-        // ── AJAX delete image (no nested form needed) ─────────────────────
+        // ── Upload preview ────────────────────────────────────────────────────
+        document.getElementById('edit-images-input').addEventListener('change', function () {
+            var grid = document.getElementById('edit-preview-grid');
+            grid.innerHTML = '';
+            Array.from(this.files).forEach(function (file) {
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    var item = document.createElement('div');
+                    item.className = 'upload-preview-item';
+                    item.innerHTML = '<img src="' + ev.target.result + '" alt="preview">';
+                    grid.appendChild(item);
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        // ── AJAX delete image ─────────────────────────────────────────────────
         document.addEventListener('click', function (e) {
             var btn = e.target.closest('.delete-image-btn');
             if (!btn) return;
@@ -252,7 +269,7 @@
                 });
         });
 
-        // ── AJAX delete existing size ─────────────────────────────────────
+        // ── AJAX delete existing size ─────────────────────────────────────────
         document.addEventListener('click', function (e) {
             var btn = e.target.closest('.delete-size-btn');
             if (!btn) return;
@@ -270,52 +287,76 @@
                 });
         });
 
-        // ── Upload preview ────────────────────────────────────────────────        document.getElementById('edit-images-input').addEventListener('change', function () {
-        var grid = document.getElementById('edit-preview-grid');
-        grid.innerHTML = '';
-        Array.from(this.files).forEach(function (file) {
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                var item = document.createElement('div');
-                item.className = 'upload-preview-item';
-                item.innerHTML = '<img src="' + e.target.result + '" alt="preview">';
-                grid.appendChild(item);
-            };
-            reader.readAsDataURL(file);
-        });
-                    });
-
-        // ── Set primary image (AJAX) ──────────────────────────────────────
+        // ── Set primary image ─────────────────────────────────────────────────
         document.addEventListener('click', function (e) {
             var btn = e.target.closest('.set-primary-btn');
             if (!btn) return;
-            var url = btn.dataset.url, csrf = btn.dataset.csrf;
+
+            var url = btn.dataset.url;
+            var csrf = btn.dataset.csrf;
+
+            btn.disabled = true;
+            btn.textContent = 'Saving…';
+
             fetch(url, {
                 method: 'PATCH',
-                headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }
+                headers: {
+                    'X-CSRF-TOKEN': csrf,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
             })
-                .then(function (r) { return r.json(); })
+                .then(function (r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                })
                 .then(function (data) {
-                    if (data.success) {
-                        // Remove all primary badges and re-enable all set-primary buttons
-                        document.querySelectorAll('[id^="img-wrap-"]').forEach(function (wrap) {
-                            var badge = wrap.querySelector('.badge');
-                            if (badge) badge.remove();
-                            var sb = wrap.querySelector('.set-primary-btn');
-                            if (sb) { sb.textContent = 'Set Primary'; sb.disabled = false; }
-                        });
-                        // Mark selected as primary
-                        var wrap = document.getElementById('img-wrap-' + data.image_id);
-                        if (wrap) {
+                    if (!data.success) throw new Error('Server returned success:false');
+
+                    var newId = data.image_id;
+
+                    // Full DOM rebuild — clears all badges/buttons, re-adds correctly
+                    document.querySelectorAll('[id^="img-wrap-"]').forEach(function (wrap) {
+                        var wId = parseInt(wrap.dataset.imageId);
+
+                        // Remove old Primary badge
+                        wrap.querySelectorAll('.badge.bg-success').forEach(function (b) { b.remove(); });
+
+                        // Remove old Set Primary button
+                        wrap.querySelectorAll('.set-primary-btn').forEach(function (b) { b.remove(); });
+
+                        var col = wrap.querySelector('.d-flex.flex-column');
+                        if (!col) return;
+
+                        if (wId === newId) {
+                            // Add Primary badge to new primary
                             var imgDiv = wrap.querySelector('.position-relative');
                             var badge = document.createElement('span');
                             badge.className = 'badge bg-success position-absolute top-0 start-0';
                             badge.style.fontSize = '10px';
                             badge.textContent = 'Primary';
                             imgDiv.appendChild(badge);
-                            btn.remove();
+                        } else {
+                            // Add Set Primary button to every other image
+                            var nb = document.createElement('button');
+                            nb.type = 'button';
+                            nb.className = 'btn btn-outline-success set-primary-btn';
+                            nb.style = 'font-size:11px;padding:2px 6px;';
+                            nb.textContent = 'Set Primary';
+                            nb.dataset.url = wrap.dataset.setPrimaryUrl;
+                            nb.dataset.imageId = wrap.dataset.imageId;
+                            nb.dataset.csrf = csrf;
+                            col.prepend(nb);
                         }
-                    }
+                    });
+
+                    alert('Primary image updated successfully!');
+                })
+                .catch(function (err) {
+                    btn.disabled = false;
+                    btn.textContent = 'Set Primary';
+                    alert('Could not update primary image — ' + err.message);
+                    console.error('Set primary error:', err);
                 });
         });
     </script>
