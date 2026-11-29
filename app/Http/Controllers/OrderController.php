@@ -13,6 +13,16 @@ use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
+    public function myOrders(): View
+    {
+        $orders = Order::where('user_id', auth()->id())
+            ->with('items.product')
+            ->latest()
+            ->paginate(10);
+
+        return view('orders.my-orders', compact('orders'));
+    }
+
     public function confirmed(string $orderNumber): View|\Illuminate\Http\RedirectResponse
     {
         $order = Order::where('order_number', $orderNumber)

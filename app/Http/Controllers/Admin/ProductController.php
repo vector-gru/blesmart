@@ -14,12 +14,34 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $products = Product::withCount(['images', 'sizes'])
+        $query = Product::withCount(['images', 'sizes'])
             ->with('images')
-            ->latest('item_register')
-            ->paginate(20);
+            ->latest('item_register');
+
+        if ($request->filled('q')) {
+            $q = $request->q;
+            $query->where(function ($sq) use ($q) {
+                $sq->where('item_name', 'like', "%{$q}%")
+                   ->orWhere('item_brand', 'like', "%{$q}%");
+            });
+        }
+
+        if ($request->filled('category')) {
+            $col = match ($request->category) {
+                'top_sale'      => 'is_top_sale',
+                'special_price' => 'is_special_price',
+                'new_arrival'   => 'is_new_arrival',
+                'fairly_used'   => 'is_fairly_used',
+                default         => null,
+            };
+            if ($col) {
+                $query->where($col, true);
+            }
+        }
+
+        $products = $query->paginate(20)->withQueryString();
 
         return view('admin.products.index', compact('products'));
     }

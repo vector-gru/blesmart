@@ -11,12 +11,14 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 // ── Public ───────────────────────────────────────────────────────────────────
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/product/{product}', [ProductController::class, 'show'])->name('product.show');
 Route::get('/about-delivery', [PageController::class, 'delivery'])->name('about-delivery');
 Route::get('/privacy-terms', [PageController::class, 'privacyTerms'])->name('privacy-terms');
@@ -49,6 +51,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/wishlist/move-to-cart/{itemId}', [WishlistController::class, 'moveToCart'])->name('wishlist.move-to-cart');
 
     // ── Orders ───────────────────────────────────────────────────────────────
+    Route::get('/my-orders', [OrderController::class, 'myOrders'])->name('orders.my');
     Route::post('/order/process', [OrderController::class, 'process'])->name('order.process');
     Route::get('/order/confirmed/{orderNumber}', [OrderController::class, 'confirmed'])->name('order.confirmed');
 });

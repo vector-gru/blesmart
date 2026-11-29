@@ -3,9 +3,36 @@
 @section('title', 'Manage Orders')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>Manage Orders</h2>
     </div>
+
+    {{-- Search & Filter --}}
+    <form method="GET" action="{{ route('admin.orders.index') }}" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="search" name="q" class="form-control" placeholder="Order number or customer username…"
+                    value="{{ request('q') }}">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                @foreach(['pending', 'processing', 'completed', 'cancelled'] as $status)
+                    <option value="{{ $status }}" {{ request('status') === $status ? 'selected' : '' }}>
+                        {{ ucfirst($status) }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary flex-fill">Filter</button>
+            @if(request()->hasAny(['q', 'status']))
+                <a href="{{ route('admin.orders.index') }}" class="btn btn-outline-secondary">Clear</a>
+            @endif
+        </div>
+    </form>
 
     <div class="card">
         <div class="card-body table-responsive">

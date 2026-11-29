@@ -3,12 +3,40 @@
 @section('title', 'Manage Products')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>Manage Products</h2>
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal">
             <i class="fas fa-plus me-1"></i> Add Product
         </button>
     </div>
+
+    {{-- Search & Filter --}}
+    <form method="GET" action="{{ route('admin.products.index') }}" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="search" name="q" class="form-control" placeholder="Search by name or brand…"
+                    value="{{ request('q') }}">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <select name="category" class="form-select">
+                <option value="">All Categories</option>
+                <option value="top_sale" {{ request('category') === 'top_sale' ? 'selected' : '' }}>Top Sale</option>
+                <option value="special_price" {{ request('category') === 'special_price' ? 'selected' : '' }}>Special Price
+                </option>
+                <option value="new_arrival" {{ request('category') === 'new_arrival' ? 'selected' : '' }}>New Arrivals
+                </option>
+                <option value="fairly_used" {{ request('category') === 'fairly_used' ? 'selected' : '' }}>Fairly Used</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary flex-fill">Filter</button>
+            @if(request()->hasAny(['q', 'category']))
+                <a href="{{ route('admin.products.index') }}" class="btn btn-outline-secondary">Clear</a>
+            @endif
+        </div>
+    </form>
 
     <div class="card">
         <div class="card-body table-responsive">

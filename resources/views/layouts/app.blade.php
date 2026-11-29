@@ -56,23 +56,47 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav m-auto font-rubik">
+                <ul class="navbar-nav me-auto font-rubik">
                     <li class="nav-item {{ request()->routeIs('home') ? 'active' : '' }}">
                         <a class="nav-link" href="{{ route('home') }}">Home</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Products <i class="fas fa-chevron-down"></i></a>
+                    <li class="nav-item {{ request()->routeIs('shop.*') ? 'active' : '' }}">
+                        <a class="nav-link" href="{{ route('shop.index') }}">Shop</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Category <i class="fas fa-chevron-down"></i></a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            Category
+                        </a>
+                        <ul class="dropdown-menu">
+                            @foreach(\App\Http\Controllers\ShopController::CATEGORY_LABELS as $key => $label)
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('shop.index', ['category' => $key]) }}">
+                                        {{ $label }}
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Coming Soon</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Blog</a>
-                    </li>
+                    @auth
+                        <li class="nav-item {{ request()->routeIs('orders.my') ? 'active' : '' }}">
+                            <a class="nav-link" href="{{ route('orders.my') }}">My Orders</a>
+                        </li>
+                    @endauth
                 </ul>
+
+                {{-- Search --}}
+                <form action="{{ route('shop.index') }}" method="GET" class="d-flex me-2 my-1">
+                    <div class="input-group input-group-sm">
+                        <input type="search" name="q" class="form-control" placeholder="Search products…"
+                            value="{{ request()->routeIs('shop.*') ? request('q') : '' }}"
+                            style="min-width:140px; max-width:200px;">
+                        <button type="submit" class="btn btn-light border" title="Search">
+                            <i class="fas fa-search text-dark"></i>
+                        </button>
+                    </div>
+                </form>
+
+                {{-- Cart --}}
                 <a href="{{ route('cart.index') }}" class="py-2 rounded-pill color-primary-bg">
                     <span class="font-size-16 px-2 text-white"><i class="fas fa-shopping-cart"></i></span>
                     <span class="px-3 py-2 rounded-pill text-dark bg-light cart-count">{{ $cartCount }}</span>
