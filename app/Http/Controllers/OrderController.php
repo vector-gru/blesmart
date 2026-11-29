@@ -8,10 +8,25 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\View\View;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
+    public function confirmed(string $orderNumber): View|\Illuminate\Http\RedirectResponse
+    {
+        $order = Order::where('order_number', $orderNumber)
+            ->where('user_id', auth()->id())
+            ->with('items.product')
+            ->first();
+
+        if (! $order) {
+            return redirect()->route('home');
+        }
+
+        return view('orders.confirmed', compact('order'));
+    }
+
     public function process(): JsonResponse
     {
         $user      = auth()->user();

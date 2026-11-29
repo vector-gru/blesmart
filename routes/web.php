@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
 
     // ── Orders ───────────────────────────────────────────────────────────────
     Route::post('/order/process', [OrderController::class, 'process'])->name('order.process');
+    Route::get('/order/confirmed/{orderNumber}', [OrderController::class, 'confirmed'])->name('order.confirmed');
 });
 
 // ── Admin ─────────────────────────────────────────────────────────────────────

@@ -19,7 +19,7 @@ class ProductController extends Controller
         $products = Product::withCount(['images', 'sizes'])
             ->with('images')
             ->latest('item_register')
-            ->get();
+            ->paginate(20);
 
         return view('admin.products.index', compact('products'));
     }

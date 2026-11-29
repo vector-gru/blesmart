@@ -158,6 +158,17 @@
         </p>
     </div>
 
+    {{-- ── Toast stack ─────────────────────────────────────────────────────── --}}
+    <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+    {{-- ── Floating WhatsApp button ────────────────────────────────────────── --}}
+    <a class="wa-float"
+        href="https://wa.me/{{ ltrim(env('SHOP_WHATSAPP_NUMBER', '+237678509520'), '+') }}?text={{ urlencode('Hello Blesmart, I\'d like to enquire about your products.') }}"
+        target="_blank" rel="noopener" title="Chat with us on WhatsApp" aria-label="WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+        <span class="wa-label d-none d-sm-inline">Chat with us</span>
+    </a>
+
     {{-- ── Scripts ─────────────────────────────────────────────────────── --}}
     {{-- jQuery must be a synchronous CDN script so inline
     <script> blocks
@@ -170,14 +181,35 @@
 
     {{-- Global JS config --}}
     <script>
-        window.App = {
-            csrfToken: '{{ csrf_token() }}',
-        cartAddUrl: '{{ route('cart.add') }}',
-        wishlistAddUrl: '{{ route('wishlist.add') }}',
-        cartDataUrl: '{{ route('cart.data') }}',
-        orderProcessUrl: '{{ route('order.process') }}',
-        isLoggedIn:   {{ auth()->check() ? 'true' : 'false' }},
-        loginUrl: '{{ route('login') }}',
+            window.App = {
+                csrfToken:        '{{ csrf_token() }}',
+            cartAddUrl:       '{{ route('cart.add') }}',
+            wishlistAddUrl:   '{{ route('wishlist.add') }}',
+            cartDataUrl:      '{{ route('cart.data') }}',
+            orderProcessUrl:  '{{ route('order.process') }}',
+            isLoggedIn:       {{ auth()->check() ? 'true' : 'false' }},
+            loginUrl:         '{{ route('login') }}',
+            whatsappNumber:   '{{ env('SHOP_WHATSAPP_NUMBER', '+237678509520') }}',
+        };
+
+            /* ── Global toast utility ─────────────────────────────────────── */
+            window.showToast = function (message, type) {
+                type = type || 'success';
+            var icons  = {success: 'check-circle', error: 'times-circle', info: 'info-circle', warning: 'exclamation-triangle' };
+            var colors = {success: 'bg-success',   error: 'bg-danger',    info: 'bg-info',     warning: 'bg-warning text-dark' };
+            var id     = 'toast-' + Date.now();
+            var html   =
+            '<div id="' + id + '" class="toast align-items-center text-white ' + (colors[type] || 'bg-success') + ' border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true">' +
+                '  <div class="d-flex">' +
+                    '    <div class="toast-body"><i class="fas fa-' + (icons[type] || 'check-circle') + ' me-2"></i>' + message + '</div>' +
+                    '    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>' +
+                    '  </div>' +
+                '</div>';
+            document.getElementById('toast-stack').insertAdjacentHTML('beforeend', html);
+            var el    = document.getElementById(id);
+            var toast = new bootstrap.Toast(el, {delay: 3500 });
+            toast.show();
+            el.addEventListener('hidden.bs.toast', function () {el.remove(); });
         };
     </script>
 

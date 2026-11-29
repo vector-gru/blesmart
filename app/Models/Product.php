@@ -118,6 +118,13 @@ class Product extends Model
         return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' XAF';
     }
 
+    public function getFormattedSavingsAttribute(): string
+    {
+        $formatted = number_format($this->savings_amount, 2);
+
+        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' XAF';
+    }
+
     public function getFormattedOldPriceAttribute(): ?string
     {
         if (! $this->old_price) {

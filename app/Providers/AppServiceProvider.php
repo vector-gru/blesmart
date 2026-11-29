@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Cart;
 use App\Models\Wishlist;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -14,6 +15,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Use Bootstrap 5 pagination links throughout the app
+        Paginator::useBootstrapFive();
+
         // Register on '*' so partials (@include) also receive the variables.
         // A layouts-only scope was tried but broke product card partials because
         // Blade captures child sections before the layout composer fires.

@@ -4,330 +4,333 @@
 
 @section('content')
 
-{{-- ── Product Detail ───────────────────────────────────────────────── --}}
-<section id="product" class="py-3">
-    <div class="container">
-        <div class="row">
+    {{-- ── Product Detail ───────────────────────────────────────────────── --}}
+    <section id="product" class="py-3">
+        <div class="container">
+            <div class="row">
 
-            {{-- Images --}}
-            <div class="col-sm-6">
-                @php
-                    $primaryImage = $product->images->where('is_primary', true)->first()
-                        ?? $product->images->first();
-                @endphp
-                <div class="main-image-container mb-3">
-                    <img src="{{ $primaryImage?->url ?? asset('assets/products/1.png') }}"
-                         alt="{{ $product->item_name }}"
-                         class="img-fluid" id="main-product-image">
-                </div>
-
-                @if($product->images->count() > 1)
-                    <div class="d-flex flex-wrap gap-2 mb-3">
-                        @foreach($product->images as $image)
-                            <img src="{{ $image->url }}"
-                                 alt="{{ $product->item_name }}"
-                                 class="img-thumbnail product-thumbnail"
-                                 style="width:80px;height:80px;object-fit:cover;cursor:pointer;"
-                                 onclick="document.getElementById('main-product-image').src='{{ $image->url }}'">
-                        @endforeach
+                {{-- Images --}}
+                <div class="col-sm-6">
+                    @php
+                        $primaryImage = $product->images->where('is_primary', true)->first()
+                            ?? $product->images->first();
+                    @endphp
+                    <div class="main-image-container mb-3">
+                        <img src="{{ $primaryImage?->url ?? asset('assets/products/1.png') }}"
+                            alt="{{ $product->item_name }}" class="img-fluid" id="main-product-image">
                     </div>
-                @endif
 
-                <div class="row pt-4 font-size-16 font-baloo">
-                    <div class="col-md-4 mb-2">
-                        @guest
-                            <a href="{{ route('login') }}" class="btn btn-danger w-100">
-                                <i class="fas fa-bolt"></i> Proceed to Buy
-                            </a>
-                        @else
-                            <button type="button" class="btn btn-danger w-100" id="proceed-to-buy-btn"
-                                    data-item-id="{{ $product->item_id }}">
-                                <i class="fas fa-bolt"></i> Proceed to Buy
-                            </button>
-                        @endguest
-                    </div>
-                    <div class="col-md-4 mb-2">
-                        @guest
-                            <a href="{{ route('login') }}" class="btn btn-warning w-100">
-                                <i class="fas fa-cart-plus"></i> Add to Cart
-                            </a>
-                        @else
-                            @if(in_array($product->item_id, $cartItemIds))
-                                <button disabled class="btn btn-success w-100">
-                                    <i class="fas fa-shopping-cart"></i> In Cart
-                                </button>
-                            @else
-                                <button type="button" class="btn btn-warning w-100 add-to-cart-btn"
-                                        data-item-id="{{ $product->item_id }}"
-                                        data-url="{{ route('cart.add') }}">
-                                    <i class="fas fa-cart-plus"></i> Add to Cart
-                                </button>
-                            @endif
-                        @endguest
-                    </div>
-                    <div class="col-md-4 mb-2">
-                        @guest
-                            <a href="{{ route('login') }}" class="btn btn-info w-100">
-                                <i class="far fa-heart"></i> Wishlist
-                            </a>
-                        @else
-                            @if(in_array($product->item_id, $wishlistItemIds))
-                                <button disabled class="btn btn-success w-100">
-                                    <i class="fas fa-heart"></i> In Wishlist
-                                </button>
-                            @else
-                                <button type="button" class="btn btn-info w-100 add-to-wishlist-btn"
-                                        data-item-id="{{ $product->item_id }}"
-                                        data-url="{{ route('wishlist.add') }}">
-                                    <i class="far fa-heart"></i> Add to Wishlist
-                                </button>
-                            @endif
-                        @endguest
-                    </div>
-                </div>
-            </div>
-
-            {{-- Details --}}
-            <div class="col-sm-6 py-5">
-                <h5 class="font-baloo font-size-20">{{ $product->item_name }}</h5>
-                <small class="text-muted">{{ $product->item_brand }}</small>
-
-                <div class="d-flex mt-1">
-                    <div class="rating text-warning font-size-12">
-                        <i class="fas fa-star"></i><i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i><i class="fas fa-star"></i>
-                        <i class="far fa-star"></i>
-                    </div>
-                </div>
-                <hr class="m-0">
-
-                <table class="my-3">
-                    @if($product->old_price && $product->old_price > $product->item_price)
-                        <tr class="font-rale font-size-14">
-                            <td class="pe-3">M.R.P:</td>
-                            <td><strike>{{ $product->formatted_old_price }}</strike></td>
-                        </tr>
-                    @endif
-                    <tr class="font-rale font-size-14">
-                        <td class="pe-3">Deal Price:</td>
-                        <td class="font-size-20 text-danger">{{ $product->formatted_price }}</td>
-                    </tr>
-                    @if($product->savings_amount > 0)
-                        <tr class="font-rale font-size-14">
-                            <td class="pe-3">You Save:</td>
-                            <td class="text-danger">{{ $product->savings_percentage }}% off</td>
-                        </tr>
-                    @endif
-                </table>
-
-                <div class="mb-3">
-                    @if($product->is_in_stock)
-                        <span class="badge bg-success">In Stock ({{ $product->stock_quantity }} available)</span>
-                    @else
-                        <span class="badge bg-danger">Out of Stock</span>
-                    @endif
-                </div>
-
-                <div id="policy">
-                    <div class="d-flex gap-4">
-                        <div class="text-center">
-                            <div class="font-size-20 my-2 color-second">
-                                <span class="fas fa-retweet border p-3 rounded-pill"></span>
-                            </div>
-                            <small class="font-rale font-size-12">10 Days<br>Replacement</small>
-                        </div>
-                        <div class="text-center">
-                            <div class="font-size-20 my-2 color-second">
-                                <span class="fas fa-truck border p-3 rounded-pill"></span>
-                            </div>
-                            <small class="font-rale font-size-12">Nationwide<br>Delivery</small>
-                        </div>
-                        <div class="text-center">
-                            <div class="font-size-20 my-2 color-second">
-                                <span class="fas fa-check-double border p-3 rounded-pill"></span>
-                            </div>
-                            <small class="font-rale font-size-12">Quality<br>Assured</small>
-                        </div>
-                    </div>
-                </div>
-                <hr>
-
-                @if($product->sizes->isNotEmpty())
-                    <div class="size my-3">
-                        <h6 class="font-baloo">Size:</h6>
-                        <div class="d-flex flex-wrap gap-2">
-                            @foreach($product->sizes as $size)
-                                <div class="border p-2 rounded font-rubik">
-                                    <span class="font-size-14">{{ $size->size_name }}: {{ $size->size_value }}</span>
-                                </div>
+                    @if($product->images->count() > 1)
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            @foreach($product->images as $image)
+                                <img src="{{ $image->url }}" alt="{{ $product->item_name }}" class="img-thumbnail product-thumbnail"
+                                    style="width:80px;height:80px;object-fit:cover;cursor:pointer;"
+                                    onclick="document.getElementById('main-product-image').src='{{ $image->url }}'">
                             @endforeach
                         </div>
+                    @endif
+
+                    <div class="row pt-4 font-size-16 font-baloo">
+                        <div class="col-md-4 mb-2">
+                            @guest
+                                <a href="{{ route('login') }}" class="btn btn-danger w-100">
+                                    <i class="fas fa-bolt"></i> Proceed to Buy
+                                </a>
+                            @else
+                                <button type="button" class="btn btn-danger w-100" id="proceed-to-buy-btn"
+                                    data-item-id="{{ $product->item_id }}">
+                                    <i class="fas fa-bolt"></i> Proceed to Buy
+                                </button>
+                            @endguest
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            @guest
+                                <a href="{{ route('login') }}" class="btn btn-warning w-100">
+                                    <i class="fas fa-cart-plus"></i> Add to Cart
+                                </a>
+                            @else
+                                @if(in_array($product->item_id, $cartItemIds))
+                                    <button disabled class="btn btn-success w-100">
+                                        <i class="fas fa-shopping-cart"></i> In Cart
+                                    </button>
+                                @else
+                                    <button type="button" class="btn btn-warning w-100 add-to-cart-btn"
+                                        data-item-id="{{ $product->item_id }}" data-url="{{ route('cart.add') }}">
+                                        <i class="fas fa-cart-plus"></i> Add to Cart
+                                    </button>
+                                @endif
+                            @endguest
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            @guest
+                                <a href="{{ route('login') }}" class="btn btn-info w-100">
+                                    <i class="far fa-heart"></i> Wishlist
+                                </a>
+                            @else
+                                @if(in_array($product->item_id, $wishlistItemIds))
+                                    <button disabled class="btn btn-success w-100">
+                                        <i class="fas fa-heart"></i> In Wishlist
+                                    </button>
+                                @else
+                                    <button type="button" class="btn btn-info w-100 add-to-wishlist-btn"
+                                        data-item-id="{{ $product->item_id }}" data-url="{{ route('wishlist.add') }}">
+                                        <i class="far fa-heart"></i> Add to Wishlist
+                                    </button>
+                                @endif
+                            @endguest
+                        </div>
                     </div>
-                @endif
-            </div>
+                </div>
 
-            {{-- Description --}}
-            <div class="col-12 mt-3">
-                <h6 class="font-rubik">Product Description</h6>
-                <hr>
-                @if($product->item_description)
-                    <p class="font-rale font-size-14">{!! nl2br(e($product->item_description)) !!}</p>
-                @else
-                    <p class="text-muted font-size-14">No description available.</p>
-                @endif
-            </div>
-        </div>
-    </div>
-</section>
+                {{-- Details --}}
+                <div class="col-sm-6 py-5">
+                    <h5 class="font-baloo font-size-20">{{ $product->item_name }}</h5>
+                    <small class="text-muted">{{ $product->item_brand }}</small>
 
-{{-- ── Related products ─────────────────────────────────────────────── --}}
-@if($relatedProducts->isNotEmpty())
-    <section id="top-sale" class="mt-4">
-        <div class="container py-3">
-            <h4 class="font-rubik font-size-20">You May Also Like</h4>
-            <hr>
-            <div class="owl-carousel owl-theme" id="related-carousel">
-                @foreach($relatedProducts as $product)
-                    @include('partials._product-card', compact('product'))
-                @endforeach
+                    <div class="d-flex mt-1">
+                        <div class="rating text-warning font-size-12">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            <i class="far fa-star"></i>
+                        </div>
+                    </div>
+                    <hr class="m-0">
+
+                    <table class="my-3">
+                        @if($product->old_price && $product->old_price > $product->item_price)
+                            <tr class="font-rale font-size-14">
+                                <td class="pe-3">M.R.P:</td>
+                                <td><strike>{{ $product->formatted_old_price }}</strike></td>
+                            </tr>
+                        @endif
+                        <tr class="font-rale font-size-14">
+                            <td class="pe-3">Deal Price:</td>
+                            <td class="font-size-20 text-danger">{{ $product->formatted_price }}</td>
+                        </tr>
+                        @if($product->savings_amount > 0)
+                            <tr class="font-rale font-size-14">
+                                <td class="pe-3">You Save:</td>
+                                <td class="text-danger">{{ $product->savings_percentage }}% off</td>
+                            </tr>
+                        @endif
+                    </table>
+
+                    <div class="mb-3">
+                        @if($product->is_in_stock)
+                            <span class="badge bg-success">In Stock ({{ $product->stock_quantity }} available)</span>
+                        @else
+                            <span class="badge bg-danger">Out of Stock</span>
+                        @endif
+                    </div>
+
+                    <div id="policy">
+                        <div class="d-flex gap-4">
+                            <div class="text-center">
+                                <div class="font-size-20 my-2 color-second">
+                                    <span class="fas fa-retweet border p-3 rounded-pill"></span>
+                                </div>
+                                <small class="font-rale font-size-12">10 Days<br>Replacement</small>
+                            </div>
+                            <div class="text-center">
+                                <div class="font-size-20 my-2 color-second">
+                                    <span class="fas fa-truck border p-3 rounded-pill"></span>
+                                </div>
+                                <small class="font-rale font-size-12">Nationwide<br>Delivery</small>
+                            </div>
+                            <div class="text-center">
+                                <div class="font-size-20 my-2 color-second">
+                                    <span class="fas fa-check-double border p-3 rounded-pill"></span>
+                                </div>
+                                <small class="font-rale font-size-12">Quality<br>Assured</small>
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+
+                    @if($product->sizes->isNotEmpty())
+                        <div class="size my-3">
+                            <h6 class="font-baloo">Size:</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach($product->sizes as $size)
+                                    <div class="border p-2 rounded font-rubik">
+                                        <span class="font-size-14">{{ $size->size_name }}: {{ $size->size_value }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                {{-- Description --}}
+                <div class="col-12 mt-3">
+                    <h6 class="font-rubik">Product Description</h6>
+                    <hr>
+                    @if($product->item_description)
+                        <p class="font-rale font-size-14">{!! nl2br(e($product->item_description)) !!}</p>
+                    @else
+                        <p class="text-muted font-size-14">No description available.</p>
+                    @endif
+                </div>
             </div>
         </div>
     </section>
-@endif
 
-{{-- ── Order confirmation modal ─────────────────────────────────────── --}}
-@auth
-<div class="modal fade" id="orderConfirmationModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Confirm Your Order</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    {{-- ── Related products ─────────────────────────────────────────────── --}}
+    @if($relatedProducts->isNotEmpty())
+        <section id="top-sale" class="mt-4">
+            <div class="container py-3">
+                <h4 class="font-rubik font-size-20">You May Also Like</h4>
+                <hr>
+                <div class="owl-carousel owl-theme" id="related-carousel">
+                    @foreach($relatedProducts as $product)
+                        @include('partials._product-card', compact('product'))
+                    @endforeach
+                </div>
             </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-md-8">
-                        <h6>Order Summary</h6>
-                        <div id="order-items-summary"><p class="text-muted">Loading...</p></div>
+        </section>
+    @endif
+
+    {{-- ── Order confirmation modal ─────────────────────────────────────── --}}
+    @auth
+        <div class="modal fade" id="orderConfirmationModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirm Your Order</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
-                    <div class="col-md-4">
-                        <div class="card bg-light">
-                            <div class="card-body">
-                                <h6>Order Details</h6>
-                                <div id="order-details-summary"></div>
-                                <hr>
-                                <button type="button" class="btn btn-success w-100 mb-2" id="confirm-order-btn">
-                                    <i class="fas fa-check me-1"></i> Confirm Order
-                                </button>
-                                <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">
-                                    Cancel
-                                </button>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h6>Order Summary</h6>
+                                <div id="order-items-summary">
+                                    <p class="text-muted">Loading...</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6>Order Details</h6>
+                                        <div id="order-details-summary"></div>
+                                        <hr>
+                                        <button type="button" class="btn btn-success w-100 mb-2" id="confirm-order-btn">
+                                            <i class="fas fa-check me-1"></i> Confirm Order
+                                        </button>
+                                        <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-@endauth
+    @endauth
 
 @endsection
 
 @push('scripts')
-<script>
-$(document).ready(function () {
-    // Related products carousel
-    $('#related-carousel').owlCarousel({
-        loop: true, nav: false, dots: true,
-        responsive: { 0:{items:1}, 600:{items:3}, 1000:{items:5} }
-    });
-
-    // Add to cart
-    $(document).on('click', '.add-to-cart-btn', function () {
-        var btn = $(this), itemId = btn.data('item-id');
-        btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
-        $.post(window.App.cartAddUrl, { item_id: itemId, _token: window.App.csrfToken }, function (res) {
-            if (res.success) {
-                btn.removeClass('btn-warning').addClass('btn-success').html('<i class="fas fa-check"></i> In Cart');
-                $('.cart-count').text(parseInt($('.cart-count').text() || 0) + 1);
-            } else {
-                btn.prop('disabled', false).html('<i class="fas fa-cart-plus"></i> Add to Cart');
-            }
-        });
-    });
-
-    // Add to wishlist
-    $(document).on('click', '.add-to-wishlist-btn', function () {
-        var btn = $(this), itemId = btn.data('item-id');
-        btn.prop('disabled', true);
-        $.post(window.App.wishlistAddUrl, { item_id: itemId, _token: window.App.csrfToken }, function (res) {
-            if (res.success) {
-                btn.removeClass('btn-info').addClass('btn-success').html('<i class="fas fa-heart"></i> In Wishlist');
-                $('.wishlist-count').text(parseInt($('.wishlist-count').text() || 0) + 1);
-            } else {
-                btn.prop('disabled', false);
-            }
-        });
-    });
-
-    // Proceed to buy
-    $('#proceed-to-buy-btn').on('click', function () {
-        var itemId = $(this).data('item-id');
-        $.post(window.App.cartAddUrl, { item_id: itemId, _token: window.App.csrfToken }, function (res) {
-            if (res.success) {
-                loadOrderModal();
-                new bootstrap.Modal(document.getElementById('orderConfirmationModal')).show();
-            }
-        });
-    });
-
-    // Load order modal content
-    function loadOrderModal() {
-        $.get(window.App.cartDataUrl, function (data) {
-            if (!data.success) return;
-            var items = data.cart_items, html = '', total = 0, count = 0, currency = 'XAF';
-            items.forEach(function (i) {
-                var lt = parseFloat(i.item_price) * parseInt(i.quantity);
-                total += lt; count += parseInt(i.quantity); currency = i.currency || 'XAF';
-                html += '<div class="d-flex justify-content-between mb-2 pb-2 border-bottom"><div><strong>' +
-                    i.item_name + '</strong><br><small>Qty: ' + i.quantity + '</small></div>' +
-                    '<div class="text-end"><strong>' + currency + ' ' + lt.toFixed(2) + '</strong></div></div>';
+    <script>
+        $(document).ready(function () {
+            // Related products carousel
+            $('#related-carousel').owlCarousel({
+                loop: true, nav: false, dots: true,
+                responsive: { 0: { items: 1 }, 600: { items: 3 }, 1000: { items: 5 } }
             });
-            $('#order-items-summary').html(html || '<p class="text-muted">No items</p>');
-            $('#order-details-summary').html(
-                '<div class="d-flex justify-content-between"><span>Items (' + count + '):</span><span>' + currency + ' ' + total.toFixed(2) + '</span></div>' +
-                '<div class="d-flex justify-content-between"><span>Delivery:</span><span class="text-success">FREE</span></div>' +
-                '<hr><div class="d-flex justify-content-between fw-bold"><span>Total:</span><span>' + currency + ' ' + total.toFixed(2) + '</span></div>'
-            );
-        });
-    }
 
-    $('#orderConfirmationModal').on('show.bs.modal', loadOrderModal);
+            // Add to cart
+            $(document).on('click', '.add-to-cart-btn', function () {
+                var btn = $(this), itemId = btn.data('item-id');
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
+                $.post(window.App.cartAddUrl, { item_id: itemId, _token: window.App.csrfToken }, function (res) {
+                    if (res.success) {
+                        btn.removeClass('btn-warning').addClass('btn-success')
+                            .html('<i class="fas fa-check"></i> In Cart');
+                        $('.cart-count').text(parseInt($('.cart-count').text() || 0) + 1);
+                        window.showToast('Added to cart!', 'success');
+                    } else {
+                        btn.prop('disabled', false).html('<i class="fas fa-cart-plus"></i> Add to Cart');
+                        window.showToast(res.message || 'Could not add to cart.', 'error');
+                    }
+                });
+            });
 
-    // Confirm order
-    $(document).on('click', '#confirm-order-btn', function () {
-        var btn = $(this);
-        btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i> Processing...');
-        $.ajax({
-            url: window.App.orderProcessUrl, method: 'POST',
-            data: { _token: window.App.csrfToken },
-            success: function (res) {
-                if (res.success) {
-                    bootstrap.Modal.getInstance(document.getElementById('orderConfirmationModal')).hide();
-                    window.open(res.whatsapp_url, '_blank');
-                    window.location = '/';
-                } else {
-                    alert(res.error || 'Error processing order.');
-                    btn.prop('disabled', false).html('<i class="fas fa-check me-1"></i> Confirm Order');
-                }
-            },
-            error: function () {
-                alert('Something went wrong. Please try again.');
-                btn.prop('disabled', false).html('<i class="fas fa-check me-1"></i> Confirm Order');
+            // Add to wishlist
+            $(document).on('click', '.add-to-wishlist-btn', function () {
+                var btn = $(this), itemId = btn.data('item-id');
+                btn.prop('disabled', true);
+                $.post(window.App.wishlistAddUrl, { item_id: itemId, _token: window.App.csrfToken }, function (res) {
+                    if (res.success) {
+                        btn.removeClass('btn-info').addClass('btn-success')
+                            .html('<i class="fas fa-heart"></i> In Wishlist');
+                        $('.wishlist-count').text(parseInt($('.wishlist-count').text() || 0) + 1);
+                        window.showToast('Added to wishlist!', 'success');
+                    } else {
+                        btn.prop('disabled', false);
+                        window.showToast(res.message || 'Could not add to wishlist.', 'error');
+                    }
+                });
+            });
+
+            // Proceed to buy
+            $('#proceed-to-buy-btn').on('click', function () {
+                var itemId = $(this).data('item-id');
+                $.post(window.App.cartAddUrl, { item_id: itemId, _token: window.App.csrfToken }, function (res) {
+                    if (res.success) {
+                        loadOrderModal();
+                        new bootstrap.Modal(document.getElementById('orderConfirmationModal')).show();
+                    }
+                });
+            });
+
+            // Load order modal content
+            function loadOrderModal() {
+                $.get(window.App.cartDataUrl, function (data) {
+                    if (!data.success) return;
+                    var items = data.cart_items, html = '', total = 0, count = 0, currency = 'XAF';
+                    items.forEach(function (i) {
+                        var lt = parseFloat(i.item_price) * parseInt(i.quantity);
+                        total += lt; count += parseInt(i.quantity); currency = i.currency || 'XAF';
+                        html += '<div class="d-flex justify-content-between mb-2 pb-2 border-bottom"><div><strong>' +
+                            i.item_name + '</strong><br><small>Qty: ' + i.quantity + '</small></div>' +
+                            '<div class="text-end"><strong>' + currency + ' ' + lt.toFixed(2) + '</strong></div></div>';
+                    });
+                    $('#order-items-summary').html(html || '<p class="text-muted">No items</p>');
+                    $('#order-details-summary').html(
+                        '<div class="d-flex justify-content-between"><span>Items (' + count + '):</span><span>' + currency + ' ' + total.toFixed(2) + '</span></div>' +
+                        '<div class="d-flex justify-content-between"><span>Delivery:</span><span class="text-success">FREE</span></div>' +
+                        '<hr><div class="d-flex justify-content-between fw-bold"><span>Total:</span><span>' + currency + ' ' + total.toFixed(2) + '</span></div>'
+                    );
+                });
             }
+
+            $('#orderConfirmationModal').on('show.bs.modal', loadOrderModal);
+
+            // Confirm order
+            $(document).on('click', '#confirm-order-btn', function () {
+                var btn = $(this);
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i> Processing...');
+                $.ajax({
+                    url: window.App.orderProcessUrl, method: 'POST',
+                    data: { _token: window.App.csrfToken },
+                    success: function (res) {
+                        if (res.success) {
+                            bootstrap.Modal.getInstance(document.getElementById('orderConfirmationModal')).hide();
+                            window.open(res.whatsapp_url, '_blank');
+                            window.location = '/order/confirmed/' + res.order_number;
+                        } else {
+                            alert(res.error || 'Error processing order.');
+                            btn.prop('disabled', false).html('<i class="fas fa-check me-1"></i> Confirm Order');
+                        }
+                    },
+                    error: function () {
+                        alert('Something went wrong. Please try again.');
+                        btn.prop('disabled', false).html('<i class="fas fa-check me-1"></i> Confirm Order');
+                    }
+                });
+            });
         });
-    });
-});
-</script>
+    </script>
 @endpush
