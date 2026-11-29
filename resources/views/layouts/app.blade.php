@@ -47,16 +47,16 @@
 
         {{-- ── Primary Navigation ──────────────────────────────────────── --}}
         <nav class="navbar navbar-expand-lg navbar-dark color-second-bg">
-            <a href="{{ route('home') }}">
+            <a href="{{ route('home') }}" class="ms-3">
                 <img src="{{ asset('assets/blLogo3.png') }}" style="width:50px;" alt="Blesmart logo">
             </a>
-            <a class="navbar-brand" href="{{ route('home') }}">Blesmart</a>
+            <a class="navbar-brand ms-1" href="{{ route('home') }}">Blesmart</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                 aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto font-rubik">
+                <ul class="navbar-nav mx-auto font-rubik">
                     <li class="nav-item {{ request()->routeIs('home') ? 'active' : '' }}">
                         <a class="nav-link" href="{{ route('home') }}">Home</a>
                     </li>
