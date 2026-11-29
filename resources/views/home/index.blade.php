@@ -52,33 +52,36 @@
                         <div class="item py-2" style="width:200px;">
                             <div class="product font-rale">
                                 <a href="{{ route('product.show', $product->item_id) }}">
-                                    @if($product->primaryImagePath)
-                                        <img src="{{ $product->images->where('is_primary', true)->first()->url ?? asset('assets/products/1.png') }}"
-                                            alt="{{ $product->item_name }}" class="img-fluid">
-                                    @else
-                                        <img src="{{ asset('assets/products/1.png') }}" alt="{{ $product->item_name }}"
-                                            class="img-fluid">
-                                    @endif
+                                    <div class="product-img-wrap">
+                                        @if($product->primaryImagePath)
+                                            <img src="{{ $product->images->where('is_primary', true)->first()->url ?? asset('assets/products/1.png') }}"
+                                                alt="{{ $product->item_name }}">
+                                        @else
+                                            <img src="{{ asset('assets/products/1.png') }}" alt="{{ $product->item_name }}">
+                                        @endif
+                                    </div>
                                 </a>
-                                <div class="text-center">
-                                    <h6>{{ $product->item_name }}</h6>
-                                    <div class="price py-2">
+                                <div class="text-center mt-1 px-1">
+                                    <h6 class="product-name" title="{{ $product->item_name }}">{{ $product->item_name }}</h6>
+                                    <div class="price py-1">
                                         @if($product->old_price && $product->old_price > $product->item_price)
-                                            <span
-                                                class="text-muted text-decoration-line-through">{{ $product->formatted_old_price }}</span><br>
+                                            <div class="text-muted text-decoration-line-through" style="font-size:11px;">
+                                                {{ $product->formatted_old_price }}
+                                            </div>
                                         @endif
                                         <span class="text-danger fw-bold">{{ $product->formatted_price }}</span>
                                         @if($product->savings_amount > 0)
-                                            <br><small class="text-success">{{ $product->savings_percentage }}% off</small>
+                                            <div><small class="text-success">{{ $product->savings_percentage }}% off</small></div>
                                         @endif
                                     </div>
                                     @guest
-                                        <a href="{{ route('login') }}" class="btn btn-warning font-size-12">Add to Cart</a>
+                                        <a href="{{ route('login') }}" class="btn btn-warning btn-sm mt-1" style="font-size:12px;">Add to Cart</a>
                                     @else
                                         @if(in_array($product->item_id, $cartItemIds))
-                                            <button disabled class="btn btn-success font-size-12">In Cart</button>
+                                            <button disabled class="btn btn-success btn-sm mt-1" style="font-size:12px;">In Cart</button>
                                         @else
-                                            <button class="btn btn-warning font-size-12 add-to-cart-btn"
+                                            <button class="btn btn-warning btn-sm mt-1 add-to-cart-btn"
+                                                style="font-size:12px;"
                                                 data-item-id="{{ $product->item_id }}" data-url="{{ route('cart.add') }}">
                                                 Add to Cart
                                             </button>
