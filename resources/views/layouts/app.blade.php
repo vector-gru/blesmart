@@ -185,6 +185,11 @@
     {{-- ── Toast stack ─────────────────────────────────────────────────────── --}}
     <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
 
+    {{-- ── Back to top ──────────────────────────────────────────────────────── --}}
+    <button id="back-to-top" class="back-to-top" aria-label="Back to top" title="Back to top">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
     {{-- ── Floating WhatsApp button ────────────────────────────────────────── --}}
     <a class="wa-float"
         href="https://wa.me/{{ ltrim(env('SHOP_WHATSAPP_NUMBER', '+237678509520'), '+') }}?text={{ urlencode('Hello Blesmart, I\'d like to enquire about your products.') }}"
@@ -235,6 +240,17 @@
             toast.show();
             el.addEventListener('hidden.bs.toast', function () {el.remove(); });
         };
+            /* ── Back to top ─────────────────────────────────────────────── */
+            (function () {
+            var btn = document.getElementById('back-to-top');
+            if (!btn) return;
+            window.addEventListener('scroll', function () {
+                btn.classList.toggle('visible', window.scrollY > 300);
+            }, {passive: true });
+            btn.addEventListener('click', function () {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }());
     </script>
 
     @stack('scripts')
