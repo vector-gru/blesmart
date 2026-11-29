@@ -315,6 +315,51 @@
                 hdr.classList.toggle('scrolled', window.scrollY > 5);
             }, { passive: true });
         }());
+
+            /* ── Scroll reveal (IntersectionObserver) ────────────────────── */
+            (function () {
+            if (!window.IntersectionObserver) return; // graceful degradation
+
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+            // Sections — entire section blocks slide up as the user scrolls
+            document.querySelectorAll(
+                'section, .auth-container, .sub-total, .order-confirmed-icon'
+            ).forEach(function (el) {
+                // Don't apply to elements inside the sticky header
+                if (document.getElementById('header') &&
+                    document.getElementById('header').contains(el)) return;
+                el.classList.add('reveal');
+                observer.observe(el);
+            });
+
+            // Individual shop/cart grid items — stagger parent marks them
+            document.querySelectorAll('.row.g-3').forEach(function (parent) {
+                parent.classList.add('reveal-stagger');
+                parent.querySelectorAll('.col-6, .col-md-3, .col-md-4').forEach(function (col) {
+                    col.classList.add('reveal');
+                    observer.observe(col);
+                });
+            });
+        }());
+
+            /* ── Cart badge pulse (watches for text changes) ─────────────── */
+            (function () {
+            document.querySelectorAll('.cart-count').forEach(function (el) {
+                new MutationObserver(function () {
+                    el.classList.remove('pulse');
+                    void el.offsetWidth; // force reflow so animation restarts
+                    el.classList.add('pulse');
+                }).observe(el, { childList: true, characterData: true, subtree: true });
+            });
+        }());
     </script>
 
     @stack('scripts')
