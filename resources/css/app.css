@@ -450,3 +450,15 @@ button:focus {
     transform: translateY(0);
 }
 .back-to-top:hover { background: #00A5C4; }
+
+/* ── Sticky header ───────────────────────────────────────────────────── */
+#header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;      /* above Bootstrap modals (1050) is intentional; keep below them */
+    transition: box-shadow .25s ease;
+}
+/* Subtle shadow appears once the user has scrolled away from the top */
+#header.scrolled {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .18);
+}

@@ -15,9 +15,9 @@
 
 <body>
 
-    {{-- ── Top Strip ─────────────────────────────────────────────────── --}}
+    {{-- ── Top Strip (desktop ≥ lg only) ──────────────────────────────── --}}
     <header id="header">
-        <div class="strip d-flex justify-content-between px-4 py-1 bg-light">
+        <div class="strip d-none d-lg-flex justify-content-between px-4 py-1 bg-light">
             <p class="font-rale font-size-12 text-black-50 m-0">
                 Bafoussam, (+237) 678 50 95 20 / 650 15 41 83 / 683 70 41 82
             </p>
@@ -47,16 +47,27 @@
 
         {{-- ── Primary Navigation ──────────────────────────────────────── --}}
         <nav class="navbar navbar-expand-lg navbar-dark color-second-bg">
-            <a href="{{ route('home') }}" class="ms-4">
-                <img src="{{ asset('assets/blLogo3.png') }}" style="width:50px;" alt="Blesmart logo">
+
+            {{-- Logo + brand as ONE navbar-brand element so they stay together
+                 on mobile instead of splitting across justify-content: space-between --}}
+            <a class="navbar-brand d-flex align-items-center ms-2 ms-lg-4"
+               href="{{ route('home') }}">
+                <img src="{{ asset('assets/blLogo3.png') }}"
+                     style="width:38px;height:38px;object-fit:contain;"
+                     alt="Blesmart logo">
+                <span class="ms-1">Blesmart</span>
             </a>
-            <a class="navbar-brand ms-1" href="{{ route('home') }}">Blesmart</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+
+            <button class="navbar-toggler me-2" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false"
+                    aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
+
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav mx-auto font-rubik">
+
+                <ul class="navbar-nav mx-auto font-rubik ps-3 ps-lg-0">
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}"
                            href="{{ route('home') }}">Home</a>
@@ -92,11 +103,13 @@
                 </ul>
 
                 {{-- Search --}}
-                <form action="{{ route('shop.index') }}" method="GET" class="d-flex me-2 my-1">
+                <form action="{{ route('shop.index') }}" method="GET"
+                      class="d-flex px-3 px-lg-0 me-lg-2 my-1">
                     <div class="input-group input-group-sm">
-                        <input type="search" name="q" class="form-control" placeholder="Search products…"
-                            value="{{ request()->routeIs('shop.*') ? request('q') : '' }}"
-                            style="min-width:140px; max-width:200px;">
+                        <input type="search" name="q" class="form-control"
+                               placeholder="Search products…"
+                               value="{{ request()->routeIs('shop.*') ? request('q') : '' }}"
+                               style="min-width:140px; max-width:200px;">
                         <button type="submit" class="btn btn-light border" title="Search">
                             <i class="fas fa-search text-dark"></i>
                         </button>
@@ -104,10 +117,45 @@
                 </form>
 
                 {{-- Cart --}}
-                <a href="{{ route('cart.index') }}" class="py-2 rounded-pill color-primary-bg">
+                <a href="{{ route('cart.index') }}"
+                   class="py-2 mx-3 my-1 mx-lg-0 my-lg-0 rounded-pill color-primary-bg d-inline-flex align-items-center">
                     <span class="font-size-16 px-2 text-white"><i class="fas fa-shopping-cart"></i></span>
                     <span class="px-3 py-2 rounded-pill text-dark bg-light cart-count">{{ $cartCount }}</span>
                 </a>
+
+                {{-- ── Mobile-only: auth links shown in hamburger menu ───── --}}
+                <div class="d-lg-none border-top border-white border-opacity-25 mt-3 pt-3 px-3 pb-2">
+                    @auth
+                        <div class="text-white-50 small mb-2">
+                            Signed in as <strong class="text-white">{{ auth()->user()->username }}</strong>
+                        </div>
+                        @if(auth()->user()->is_admin)
+                            <a href="{{ route('admin.dashboard') }}"
+                               class="d-block text-white text-decoration-none py-1 mb-1">
+                                <i class="fas fa-cog me-2"></i>Admin Panel
+                            </a>
+                        @endif
+                        <a href="{{ route('cart.index') }}"
+                           class="d-block text-white text-decoration-none py-1 mb-2">
+                            <i class="fas fa-heart me-2"></i>Wishlist
+                            (<span class="wishlist-count">{{ $wishlistCount }}</span>)
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-outline-light w-100">
+                                Logout
+                            </button>
+                        </form>
+                    @else
+                        <div class="d-flex gap-2">
+                            <a href="{{ route('login') }}"
+                               class="btn btn-sm btn-light flex-fill">Login</a>
+                            <a href="{{ route('register') }}"
+                               class="btn btn-sm btn-outline-light flex-fill">Sign Up</a>
+                        </div>
+                    @endauth
+                </div>
+
             </div>
         </nav>
     </header>
@@ -257,6 +305,15 @@
             btn.addEventListener('click', function () {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
+        }());
+
+            /* ── Sticky header shadow ─────────────────────────────────────── */
+            (function () {
+            var hdr = document.getElementById('header');
+            if (!hdr) return;
+            window.addEventListener('scroll', function () {
+                hdr.classList.toggle('scrolled', window.scrollY > 5);
+            }, { passive: true });
         }());
     </script>
 
