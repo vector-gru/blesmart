@@ -115,10 +115,11 @@ class CartController extends Controller
                 $cartItem->delete();
 
                 return response()->json([
-                    'success'  => true,
-                    'removed'  => true,
-                    'quantity' => 0,
-                    'message'  => 'Item removed from cart.',
+                    'success'              => true,
+                    'removed'             => true,
+                    'quantity'            => 0,
+                    'cart_total_quantity' => Cart::where('user_id', auth()->id())->sum('quantity'),
+                    'message'             => 'Item removed from cart.',
                 ]);
             }
             $cartItem->decrement('quantity');
@@ -130,12 +131,13 @@ class CartController extends Controller
         $cartTotal = Cart::totalFor(auth()->id());
 
         return response()->json([
-            'success'        => true,
-            'quantity'       => $cartItem->quantity,
-            'item_total'     => $itemTotal,
-            'cart_total'     => $cartTotal,
-            'currency'       => $product->currency,
-            'savings_amount' => $product->savings_amount * $cartItem->quantity,
+            'success'              => true,
+            'quantity'             => $cartItem->quantity,
+            'item_total'           => $itemTotal,
+            'cart_total'           => $cartTotal,
+            'cart_total_quantity'  => Cart::where('user_id', auth()->id())->sum('quantity'),
+            'currency'             => $product->currency,
+            'savings_amount'       => $product->savings_amount * $cartItem->quantity,
         ]);
     }
 

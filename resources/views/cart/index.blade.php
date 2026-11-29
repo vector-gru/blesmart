@@ -37,7 +37,8 @@
                                                 <i class="fas fa-angle-up"></i>
                                             </button>
                                             <input type="text" class="qty_input border px-2 bg-light text-center"
-                                                style="width:48px;" disabled value="{{ $item->quantity }}">
+                                                style="width:48px;" disabled data-id="{{ $item->item_id }}"
+                                                value="{{ $item->quantity }}">
                                             <button class="qty-down border bg-light px-2" data-id="{{ $item->item_id }}"
                                                 data-url="{{ route('cart.update', $item->item_id) }}">
                                                 <i class="fas fa-angle-down"></i>
@@ -303,11 +304,16 @@
                 });
             });
 
-            // Recalculate total item count from DOM and sync both the
-            // subtotal label and the header cart-count badge
-            function syncItemCount() {
-                var totalQty = 0;
-                $('.qty_input').each(function () { totalQty += parseInt($(this).val()) || 0; });
+            // Recalculate total item count — prefer server-supplied value,
+            // fall back to summing DOM inputs when no server value is given.
+            function syncItemCount(serverTotal) {
+                var totalQty = serverTotal !== undefined
+                    ? serverTotal
+                    : (function () {
+                        var t = 0;
+                        $('.qty_input').each(function () { t += parseInt($(this).val()) || 0; });
+                        return t;
+                    }());
                 $('#cart-item-count').text(totalQty);
                 $('.cart-count').text(totalQty);
             }
@@ -324,7 +330,7 @@
                     data: { action: action, _token: CSRF },
                     success: function (res) {
                         if (res.removed) {
-                            $('#cart-item-' + itemId).fadeOut(300, function () { $(this).remove(); syncItemCount(); });
+                            $('#cart-item-' + itemId).fadeOut(300, function () { $(this).remove(); syncItemCount(res.cart_total_quantity); });
                             return;
                         }
                         $('.qty_input[data-id="' + itemId + '"]').val(res.quantity);
@@ -333,7 +339,7 @@
                         $('.item-total[data-id="' + itemId + '"]').find('div:last').text(formatted);
                         var totalFormatted = currency === 'USD' ? '$' + parseFloat(res.cart_total).toFixed(2) : 'XAF ' + parseFloat(res.cart_total).toFixed(2);
                         $('#cart-subtotal').text(totalFormatted);
-                        syncItemCount();
+                        syncItemCount(res.cart_total_quantity);
                     }
                 });
             });
