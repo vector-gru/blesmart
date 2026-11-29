@@ -47,9 +47,10 @@
                         <th>Image</th>
                         <th>Name</th>
                         <th>Brand</th>
+                        <th>Category</th>
                         <th>Price</th>
                         <th>Stock</th>
-                        <th>Categories</th>
+                        <th>Tags</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -71,6 +72,13 @@
                             </td>
                             <td>{{ $product->item_name }}</td>
                             <td>{{ $product->item_brand }}</td>
+                            <td>
+                                @if($product->category)
+                                    <span class="badge bg-info text-dark">{{ $product->category->name }}</span>
+                                @else
+                                    <span class="text-muted small">—</span>
+                                @endif
+                            </td>
                             <td>
                                 @if($product->old_price)
                                     <span class="text-muted text-decoration-line-through"
@@ -142,6 +150,15 @@
                                 <div class="mb-3">
                                     <label class="form-label">Brand *</label>
                                     <input type="text" class="form-control" name="item_brand" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Category</label>
+                                    <select name="category_id" class="form-select">
+                                        <option value="">— No Category —</option>
+                                        @foreach($categories as $cat)
+                                            <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                                        @endforeach
+                                    </select>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Price *</label>

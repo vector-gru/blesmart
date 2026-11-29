@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Product extends Model
 {
@@ -31,6 +32,7 @@ class Product extends Model
         'is_new_arrival',
         'is_fairly_used',
         'is_active',
+        'category_id',
     ];
 
     protected function casts(): array
@@ -49,6 +51,11 @@ class Product extends Model
     }
 
     // ── Relationships ────────────────────────────────────────────────────────
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(ProductCategory::class, 'category_id');
+    }
 
     public function images(): HasMany
     {

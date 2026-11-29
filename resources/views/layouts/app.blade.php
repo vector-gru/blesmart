@@ -68,13 +68,15 @@
                             Category
                         </a>
                         <ul class="dropdown-menu">
-                            @foreach(\App\Http\Controllers\ShopController::CATEGORY_LABELS as $key => $label)
+                            @forelse($navCategories as $cat)
                                 <li>
-                                    <a class="dropdown-item" href="{{ route('shop.index', ['category' => $key]) }}">
-                                        {{ $label }}
+                                    <a class="dropdown-item" href="{{ route('shop.index', ['cat' => $cat->slug]) }}">
+                                        {{ $cat->name }}
                                     </a>
                                 </li>
-                            @endforeach
+                            @empty
+                                <li><span class="dropdown-item text-muted">No categories yet</span></li>
+                            @endforelse
                         </ul>
                     </li>
                     @auth

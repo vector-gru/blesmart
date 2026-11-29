@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductCategory;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ShopController extends Controller
 {
-    // Maps URL-safe category keys → DB boolean columns
-    private const CATEGORIES = [
+    // Marketing-tag filter keys (home-page promotional sections)
+    private const TAG_COLUMNS = [
         'top_sale'      => 'is_top_sale',
         'special_price' => 'is_special_price',
         'new_arrival'   => 'is_new_arrival',
@@ -25,9 +26,9 @@ class ShopController extends Controller
 
     public function index(Request $request): View
     {
-        $query = Product::active()->with('images');
+        $query = Product::active()->with(['images', 'category']);
 
-        // Full-text search across name, brand and description
+        // Full-text search
         if ($request->filled('q')) {
             $q = $request->q;
             $query->where(function ($sq) use ($q) {
@@ -37,10 +38,18 @@ class ShopController extends Controller
             });
         }
 
-        // Category filter
-        $category = $request->get('category');
-        if ($category && isset(self::CATEGORIES[$category])) {
-            $query->where(self::CATEGORIES[$category], true);
+        // ── Product category filter (from DB) — ?cat=smartphones ──────────
+        $activeCat = null;
+        if ($request->filled('cat')) {
+            $activeCat = ProductCategory::where('slug', $request->cat)->first();
+            if ($activeCat) {
+                $query->where('category_id', $activeCat->id);
+            }
+        }
+
+        // ── Marketing-tag filter — ?tag=top_sale ──────────────────────────
+        if ($request->filled('tag') && isset(self::TAG_COLUMNS[$request->tag])) {
+            $query->where(self::TAG_COLUMNS[$request->tag], true);
         }
 
         // Brand filter
@@ -55,13 +64,10 @@ class ShopController extends Controller
             default      => $query->latest('item_register'),
         };
 
-        $products = $query->paginate(16)->withQueryString();
+        $products   = $query->paginate(16)->withQueryString();
+        $brands     = Product::active()->distinct()->orderBy('item_brand')->pluck('item_brand');
+        $categories = ProductCategory::ordered()->get();   // for the filter pills
 
-        $brands = Product::active()
-            ->distinct()
-            ->orderBy('item_brand')
-            ->pluck('item_brand');
-
-        return view('shop.index', compact('products', 'brands'));
+        return view('shop.index', compact('products', 'brands', 'categories', 'activeCat'));
     }
 }

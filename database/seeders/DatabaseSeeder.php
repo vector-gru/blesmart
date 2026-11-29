@@ -25,5 +25,8 @@ class DatabaseSeeder extends Seeder
 
         // Site pages (privacy, terms, about us, delivery info)
         $this->call(SitePagesSeeder::class);
+
+        // Product categories
+        $this->call(\Database\Seeders\ProductCategoriesSeeder::class);
     }
 }

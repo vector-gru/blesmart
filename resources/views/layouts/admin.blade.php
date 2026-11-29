@@ -44,6 +44,12 @@
                                 <i class="fas fa-users me-2"></i> Users
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"
+                                href="{{ route('admin.categories.index') }}">
+                                <i class="fas fa-tags me-2"></i> Categories
+                            </a>
+                        </li>
                         <li class="nav-item mt-4">
                             <a class="nav-link" href="{{ route('home') }}">
                                 <i class="fas fa-external-link-alt me-2"></i> View Store

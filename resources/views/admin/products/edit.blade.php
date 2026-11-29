@@ -33,6 +33,17 @@
                                 name="item_brand" value="{{ old('item_brand', $product->item_brand) }}" required>
                         </div>
                         <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            <select name="category_id" class="form-select">
+                                <option value="">— No Category —</option>
+                                @foreach($categories as $cat)
+                                    <option value="{{ $cat->id }}" {{ old('category_id', $product->category_id) == $cat->id ? 'selected' : '' }}>
+                                        {{ $cat->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="mb-3">
                             <label class="form-label">Price *</label>
                             <div class="input-group">
                                 <select class="form-select" name="currency" style="max-width:90px;">
@@ -123,13 +134,13 @@
                                             Set Primary
                                         </button>
                                     @endunless
-                                    <form method="POST" action="{{ route('admin.products.delete-image', [$product, $image]) }}"
-                                        onsubmit="return confirm('Delete this image?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-danger w-100" style="font-size:11px;padding:2px 6px;">
+                                    {{-- ⚠ No nested <form> here — AJAX delete avoids breaking the outer form --}}
+                                        <button type="button" class="btn btn-danger delete-image-btn"
+                                            style="font-size:11px;padding:2px 6px;"
+                                            data-url="{{ route('admin.products.delete-image', [$product, $image]) }}"
+                                            data-image-id="{{ $image->id }}" data-csrf="{{ csrf_token() }}">
                                             <i class="fas fa-trash"></i>
                                         </button>
-                                    </form>
                                 </div>
                             </div>
                         @endforeach
@@ -150,16 +161,16 @@
                 @if($product->sizes->isNotEmpty())
                     <h6 class="text-muted mb-2">Existing Sizes</h6>
                     @foreach($product->sizes as $size)
-                        <div class="d-flex align-items-center gap-2 mb-2">
+                        <div class="d-flex align-items-center gap-2 mb-2" id="size-row-{{ $size->id }}">
                             <span class="form-control-plaintext border rounded px-2 py-1 flex-grow-1">
                                 {{ $size->size_name }}: {{ $size->size_value }}
                             </span>
-                            <form method="POST" action="{{ route('admin.products.delete-size', [$product, $size]) }}">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                            {{-- ⚠ No nested <form> — AJAX delete --}}
+                                <button type="button" class="btn btn-sm btn-outline-danger delete-size-btn"
+                                    data-url="{{ route('admin.products.delete-size', [$product, $size]) }}"
+                                    data-size-id="{{ $size->id }}" data-csrf="{{ csrf_token() }}">
                                     <i class="fas fa-times"></i>
                                 </button>
-                            </form>
                         </div>
                     @endforeach
                     <hr>
@@ -215,21 +226,56 @@
             }
         });
 
-        // ── Upload preview ────────────────────────────────────────────────
-        document.getElementById('edit-images-input').addEventListener('change', function () {
-            var grid = document.getElementById('edit-preview-grid');
-            grid.innerHTML = '';
-            Array.from(this.files).forEach(function (file) {
-                var reader = new FileReader();
-                reader.onload = function (e) {
-                    var item = document.createElement('div');
-                    item.className = 'upload-preview-item';
-                    item.innerHTML = '<img src="' + e.target.result + '" alt="preview">';
-                    grid.appendChild(item);
-                };
-                reader.readAsDataURL(file);
-            });
+        // ── AJAX delete image (no nested form needed) ─────────────────────
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.delete-image-btn');
+            if (!btn) return;
+            if (!confirm('Delete this image?')) return;
+            fetch(btn.dataset.url, {
+                method: 'DELETE',
+                headers: { 'X-CSRF-TOKEN': btn.dataset.csrf, 'Accept': 'application/json' }
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data.success) {
+                        var wrap = document.getElementById('img-wrap-' + btn.dataset.imageId);
+                        if (wrap) wrap.remove();
+                    }
+                });
         });
+
+        // ── AJAX delete existing size ─────────────────────────────────────
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.delete-size-btn');
+            if (!btn) return;
+            if (!confirm('Delete this size?')) return;
+            fetch(btn.dataset.url, {
+                method: 'DELETE',
+                headers: { 'X-CSRF-TOKEN': btn.dataset.csrf, 'Accept': 'application/json' }
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data.success) {
+                        var row = document.getElementById('size-row-' + btn.dataset.sizeId);
+                        if (row) row.remove();
+                    }
+                });
+        });
+
+        // ── Upload preview ────────────────────────────────────────────────        document.getElementById('edit-images-input').addEventListener('change', function () {
+        var grid = document.getElementById('edit-preview-grid');
+        grid.innerHTML = '';
+        Array.from(this.files).forEach(function (file) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                var item = document.createElement('div');
+                item.className = 'upload-preview-item';
+                item.innerHTML = '<img src="' + e.target.result + '" alt="preview">';
+                grid.appendChild(item);
+            };
+            reader.readAsDataURL(file);
+        });
+                });
 
         // ── Set primary image (AJAX) ──────────────────────────────────────
         document.addEventListener('click', function (e) {

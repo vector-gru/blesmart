@@ -17,7 +17,7 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         $query = Product::withCount(['images', 'sizes'])
-            ->with('images')
+            ->with(['images', 'category'])
             ->latest('item_register');
 
         if ($request->filled('q')) {
@@ -43,7 +43,9 @@ class ProductController extends Controller
 
         $products = $query->paginate(20)->withQueryString();
 
-        return view('admin.products.index', compact('products'));
+        $categories = \App\Models\ProductCategory::ordered()->get();
+
+        return view('admin.products.index', compact('products', 'categories'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -64,8 +66,9 @@ class ProductController extends Controller
     public function edit(Product $product): View
     {
         $product->load(['images', 'sizes']);
+        $categories = \App\Models\ProductCategory::ordered()->get();
 
-        return view('admin.products.edit', compact('product'));
+        return view('admin.products.edit', compact('product', 'categories'));
     }
 
     public function update(Request $request, Product $product): RedirectResponse
@@ -127,7 +130,7 @@ class ProductController extends Controller
         ]);
     }
 
-    public function deleteImage(Product $product, ProductImage $image): RedirectResponse
+    public function deleteImage(Product $product, ProductImage $image): \Illuminate\Http\JsonResponse
     {
         // Verify the image belongs to this product (IDOR guard)
         abort_if($image->item_id !== $product->item_id, 403, 'Image does not belong to this product.');
@@ -135,17 +138,17 @@ class ProductController extends Controller
         $this->deleteImageFile($image);
         $image->delete();
 
-        return back()->with('message', 'Image deleted.');
+        return response()->json(['success' => true]);
     }
 
-    public function deleteSize(Product $product, ProductSize $size): RedirectResponse
+    public function deleteSize(Product $product, ProductSize $size): \Illuminate\Http\JsonResponse
     {
         // Verify the size belongs to this product (IDOR guard)
         abort_if($size->item_id !== $product->item_id, 403, 'Size does not belong to this product.');
 
         $size->delete();
 
-        return back()->with('message', 'Size deleted.');
+        return response()->json(['success' => true]);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
@@ -166,6 +169,7 @@ class ProductController extends Controller
             'is_fairly_used'   => ['boolean'],
             'product_images'   => ['nullable', 'array'],
             'product_images.*' => ['image', 'mimes:jpeg,jpg,png,gif,webp', 'max:5120'], // 5 MB
+            'category_id'      => ['nullable', 'integer', 'exists:product_categories,id'],
         ]);
     }
 

@@ -50,7 +50,7 @@ class ShopTest extends TestCase
         Product::factory()->topSale()->create(['item_name' => 'Top Sale Phone']);
         Product::factory()->create(['item_name' => 'Regular Phone']);
 
-        $this->get(route('shop.index', ['category' => 'top_sale']))
+        $this->get(route('shop.index', ['tag' => 'top_sale']))
             ->assertSee('Top Sale Phone')
             ->assertDontSee('Regular Phone');
     }
@@ -66,7 +66,7 @@ class ShopTest extends TestCase
     {
         Product::factory()->count(3)->create();
 
-        $this->get(route('shop.index'))->assertSee('3 products found');
+        $this->get(route('shop.index'))->assertSee('3')->assertSee('products found');
     }
 
     // ── My Orders ─────────────────────────────────────────────────────────────

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Cart;
+use App\Models\ProductCategory;
 use App\Models\Wishlist;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
@@ -51,7 +52,10 @@ class AppServiceProvider extends ServiceProvider
                 );
             }
 
-            $view->with(app($cacheKey));
+            // Always fetch fresh nav categories (small query, cached by DB)
+            $navCategories = ProductCategory::ordered()->get(['id', 'name', 'slug']);
+
+            $view->with(array_merge(app($cacheKey), compact('navCategories')));
         });
     }
 }
