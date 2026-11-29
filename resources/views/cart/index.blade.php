@@ -265,10 +265,11 @@
                     if (!data.success) return;
                     var items = data.cart_items, html = '', total = 0, count = 0, currency = 'XAF';
                     items.forEach(function (i) {
-                        var lt = parseFloat(i.item_price) * parseInt(i.quantity);
-                        total += lt; count += parseInt(i.quantity); currency = i.currency || 'XAF';
+                        var p = i.product || {};
+                        var lt = parseFloat(p.item_price || 0) * parseInt(i.quantity);
+                        total += lt; count += parseInt(i.quantity); currency = p.currency || 'XAF';
                         html += '<div class="d-flex justify-content-between mb-2 pb-2 border-bottom">' +
-                            '<div><strong>' + i.item_name + '</strong><br><small>Qty: ' + i.quantity + '</small></div>' +
+                            '<div><strong>' + (p.item_name || 'Unknown') + '</strong><br><small>Qty: ' + i.quantity + '</small></div>' +
                             '<div class="text-end"><strong>' + currency + ' ' + lt.toFixed(2) + '</strong></div></div>';
                     });
                     $('#order-items-summary').html(html || '<p class="text-muted">Cart is empty</p>');
