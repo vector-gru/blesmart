@@ -47,7 +47,7 @@
 
         {{-- ── Primary Navigation ──────────────────────────────────────── --}}
         <nav class="navbar navbar-expand-lg navbar-dark color-second-bg">
-            <a href="{{ route('home') }}" class="ms-3">
+            <a href="{{ route('home') }}" class="ms-4">
                 <img src="{{ asset('assets/blLogo3.png') }}" style="width:50px;" alt="Blesmart logo">
             </a>
             <a class="navbar-brand ms-1" href="{{ route('home') }}">Blesmart</a>
@@ -57,20 +57,24 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav mx-auto font-rubik">
-                    <li class="nav-item {{ request()->routeIs('home') ? 'active' : '' }}">
-                        <a class="nav-link" href="{{ route('home') }}">Home</a>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}"
+                           href="{{ route('home') }}">Home</a>
                     </li>
-                    <li class="nav-item {{ request()->routeIs('shop.*') ? 'active' : '' }}">
-                        <a class="nav-link" href="{{ route('shop.index') }}">Shop</a>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('shop.*') && !request()->has('cat') ? 'active' : '' }}"
+                           href="{{ route('shop.index') }}">Shop</a>
                     </li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                        <a class="nav-link dropdown-toggle {{ request()->routeIs('shop.*') && request()->has('cat') ? 'active' : '' }}"
+                           href="#" data-bs-toggle="dropdown" aria-expanded="false">
                             Category
                         </a>
                         <ul class="dropdown-menu">
                             @forelse($navCategories as $cat)
                                 <li>
-                                    <a class="dropdown-item" href="{{ route('shop.index', ['cat' => $cat->slug]) }}">
+                                    <a class="dropdown-item {{ request('cat') === $cat->slug ? 'active' : '' }}"
+                                       href="{{ route('shop.index', ['cat' => $cat->slug]) }}">
                                         {{ $cat->name }}
                                     </a>
                                 </li>
@@ -80,8 +84,9 @@
                         </ul>
                     </li>
                     @auth
-                        <li class="nav-item {{ request()->routeIs('orders.my') ? 'active' : '' }}">
-                            <a class="nav-link" href="{{ route('orders.my') }}">My Orders</a>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('orders.my') ? 'active' : '' }}"
+                               href="{{ route('orders.my') }}">My Orders</a>
                         </li>
                     @endauth
                 </ul>
