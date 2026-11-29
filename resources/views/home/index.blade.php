@@ -96,13 +96,41 @@
         </div>
     </section>
 
-    {{-- ── Banner Ads ───────────────────────────────────────────────────── --}}
-    <section id="banner_ads">
-        <div class="container py-5 text-center">
-            <img src="{{ asset('assets/banner1-cr-500x150.jpg') }}" alt="Promo banner 1" class="img-fluid me-2">
-            <img src="{{ asset('assets/banner2-cr-500x150.jpg') }}" alt="Promo banner 2" class="img-fluid">
+    {{-- ── Promo Banner Carousel ────────────────────────────────────────── --}}
+    @if($promoBanners->isNotEmpty())
+    <section id="promo-banner-section">
+        <div class="owl-carousel owl-theme" id="promo-banner-carousel">
+            @foreach($promoBanners as $banner)
+            <div class="promo-banner-slide"
+                 style="background:linear-gradient(135deg,{{ $banner->bg_from }} 0%,{{ $banner->bg_to }} 100%);">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="{{ $banner->image_url ? 'col-md-7' : 'col-12 text-center' }}">
+                            <div class="banner-content">
+                                <h2 class="banner-title font-baloo">{{ $banner->title }}</h2>
+                                @if($banner->subtitle)
+                                    <p class="banner-subtitle font-rale">{{ $banner->subtitle }}</p>
+                                @endif
+                                <a href="{{ $banner->link_url }}" class="banner-cta">
+                                    {{ $banner->cta_text }}
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                        @if($banner->image_url)
+                        <div class="col-md-5 d-none d-md-flex justify-content-end">
+                            <div class="banner-image">
+                                <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
+                            </div>
+                        </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            @endforeach
         </div>
     </section>
+    @endif
 
     {{-- ── New Arrivals ─────────────────────────────────────────────────── --}}
     <section id="new-phones">
@@ -147,6 +175,22 @@
             $('#banner-area .owl-carousel').owlCarousel({
                 loop: true, autoplay: true, autoplayTimeout: 4000,
                 nav: false, dots: true, items: 1
+            });
+
+            // Promo banner carousel (between Special Price and New Arrivals)
+            $('#promo-banner-carousel').owlCarousel({
+                loop:               true,
+                items:              1,
+                autoplay:           true,
+                autoplayTimeout:    5000,
+                autoplayHoverPause: true,
+                nav:                true,
+                dots:               true,
+                smartSpeed:         600,
+                navText: [
+                    '<i class="fas fa-chevron-left"></i>',
+                    '<i class="fas fa-chevron-right"></i>'
+                ]
             });
 
             const carouselOptions = {

@@ -28,5 +28,8 @@ class DatabaseSeeder extends Seeder
 
         // Product categories
         $this->call(\Database\Seeders\ProductCategoriesSeeder::class);
+
+        // Promo banners
+        $this->call(\Database\Seeders\PromoBannersSeeder::class);
     }
 }

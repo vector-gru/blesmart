@@ -613,3 +613,165 @@ section.in-view > .container > hr,
     width: 30px !important;
     height: 30px !important;
 }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+/* PROMO BANNER CAROUSEL                                                   */
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+#promo-banner-section { overflow: hidden; }
+
+.promo-banner-slide {
+    min-height: 220px;
+    display:    flex !important;
+    align-items: center;
+    padding:    2.5rem 0;
+    position:   relative;
+    overflow:   hidden;
+}
+
+/* Decorative circles for depth */
+.promo-banner-slide::before,
+.promo-banner-slide::after {
+    content:        '';
+    position:       absolute;
+    border-radius:  50%;
+    pointer-events: none;
+    background:     rgba(255,255,255,.07);
+}
+.promo-banner-slide::before {
+    width: 380px; height: 380px;
+    top: -120px; right: -60px;
+}
+.promo-banner-slide::after {
+    width: 220px; height: 220px;
+    bottom: -80px; left: 25%;
+    background: rgba(255,255,255,.04);
+}
+
+.banner-content { position: relative; z-index: 2; }
+
+.banner-title {
+    font-size:      2.1rem;
+    font-weight:    900;
+    color:          #fff;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    line-height:    1.2;
+    margin-bottom:  .5rem;
+    text-shadow:    0 2px 10px rgba(0,0,0,.25);
+}
+
+.banner-subtitle {
+    color:         rgba(255,255,255,.88);
+    font-size:     1rem;
+    margin-bottom: 1.6rem;
+}
+
+/* CTA button */
+.banner-cta {
+    display:         inline-flex;
+    align-items:     center;
+    gap:             .5rem;
+    background:      #fff;
+    color:           #333 !important;
+    font-weight:     700;
+    padding:         .65rem 1.8rem;
+    border-radius:   50px;
+    text-decoration: none !important;
+    transition:      transform .2s ease, box-shadow .2s ease;
+    animation:       banner-pulse 2.6s ease-in-out infinite;
+}
+.banner-cta:hover {
+    transform:  translateY(-2px) scale(1.04);
+    box-shadow: 0 6px 20px rgba(0,0,0,.2);
+}
+@keyframes banner-pulse {
+    0%,100% { box-shadow: 0 0 0 0   rgba(255,255,255,.55); }
+    50%      { box-shadow: 0 0 0 12px rgba(255,255,255,0); }
+}
+
+/* Hero image on the right */
+.banner-image {
+    position: relative; z-index: 2;
+    text-align: right;
+}
+.banner-image img {
+    max-height: 180px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,.3));
+}
+
+/* ── Slide entrance animations (triggered by .owl-item.active) ─────────── */
+.owl-item .banner-title,
+.owl-item .banner-subtitle,
+.owl-item .banner-cta,
+.owl-item .banner-image {
+    opacity: 0;
+}
+.owl-item.active .banner-title {
+    animation: banner-text-in .55s cubic-bezier(.22,1,.36,1) .05s forwards;
+}
+.owl-item.active .banner-subtitle {
+    animation: banner-text-in .55s cubic-bezier(.22,1,.36,1) .2s forwards;
+}
+.owl-item.active .banner-cta {
+    animation: banner-text-in .55s cubic-bezier(.22,1,.36,1) .35s forwards,
+               banner-pulse 2.6s ease-in-out .95s infinite;
+}
+.owl-item.active .banner-image {
+    animation: banner-img-in .65s cubic-bezier(.22,1,.36,1) .15s forwards;
+}
+@keyframes banner-text-in {
+    from { opacity: 0; transform: translateX(-34px); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes banner-img-in {
+    from { opacity: 0; transform: translateX(34px) scale(.95); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ── Owl nav / dots for the promo carousel ─────────────────────────────── */
+#promo-banner-section .owl-nav button.owl-prev,
+#promo-banner-section .owl-nav button.owl-next {
+    position:    absolute;
+    top:         50%;
+    transform:   translateY(-50%);
+    background:  rgba(255,255,255,.18) !important;
+    color:       #fff !important;
+    width:       44px;
+    height:      44px;
+    border-radius: 50% !important;
+    display:     flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size:   18px !important;
+    transition:  background .2s, transform .2s !important;
+    z-index:     10;
+}
+#promo-banner-section .owl-nav button.owl-prev { left:  14px; }
+#promo-banner-section .owl-nav button.owl-next { right: 14px; }
+#promo-banner-section .owl-nav button:hover {
+    background: rgba(255,255,255,.38) !important;
+    transform: translateY(-50%) scale(1.1) !important;
+}
+#promo-banner-section .owl-dots {
+    text-align: center;
+    padding: .6rem 0 .2rem;
+}
+#promo-banner-section .owl-dots button.owl-dot span {
+    background: rgba(0,56,89,.2) !important;
+    width: 10px; height: 10px;
+    transition: background .2s, transform .2s !important;
+}
+#promo-banner-section .owl-dots button.owl-dot.active span {
+    background: #003859 !important;
+    transform: scale(1.3);
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .promo-banner-slide { min-height: 160px; padding: 1.6rem 0; }
+    .banner-title  { font-size: 1.35rem; }
+    .banner-subtitle { font-size: .85rem; margin-bottom: 1.1rem; }
+    .banner-cta  { padding: .5rem 1.2rem; font-size: .85rem; }
+}

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\PromoBanner;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -14,11 +15,14 @@ class HomeController extends Controller
         $newArrivalProducts  = Product::newArrival()->with('images')->latest('item_register')->get();
         $fairlyUsedProducts  = Product::fairlyUsed()->with('images')->latest('item_register')->get();
 
+        $promoBanners = PromoBanner::active()->get();
+
         return view('home.index', compact(
             'topSaleProducts',
             'specialPriceProducts',
             'newArrivalProducts',
             'fairlyUsedProducts',
+            'promoBanners',
         ));
     }
 }
