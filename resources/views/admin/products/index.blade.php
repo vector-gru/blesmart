@@ -79,7 +79,10 @@
                                 <span class="text-danger fw-bold">{{ $product->formatted_price }}</span>
                             </td>
                             <td>
-                                <span class="badge bg-{{ $product->stock_quantity > 0 ? 'success' : 'danger' }}">
+                                <span class="badge bg-{{ $product->stock_quantity > 0 ? 'success' : 'danger' }} stock-badge"
+                                    title="Click to quick-edit stock"
+                                    data-url="{{ route('admin.products.update-stock', $product) }}"
+                                    data-csrf="{{ csrf_token() }}" data-current="{{ $product->stock_quantity }}">
                                     {{ $product->stock_quantity }}
                                 </span>
                             </td>
@@ -174,10 +177,11 @@
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label">Product Images *</label>
-                                    <input type="file" class="form-control" name="product_images[]" multiple
-                                        accept="image/*" required>
+                                    <input type="file" class="form-control" id="add-images-input" name="product_images[]"
+                                        multiple accept="image/*" required>
                                     <small class="text-muted">First image will be the primary. Supported: JPG, PNG,
                                         WebP.</small>
+                                    <div class="upload-preview-grid" id="add-preview-grid"></div>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">Description *</label>
@@ -195,3 +199,65 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        // ── Upload preview (Add Product modal) ────────────────────────────────
+        document.getElementById('add-images-input').addEventListener('change', function () {
+            var grid = document.getElementById('add-preview-grid');
+            grid.innerHTML = '';
+            Array.from(this.files).forEach(function (file) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var item = document.createElement('div');
+                    item.className = 'upload-preview-item';
+                    item.innerHTML = '<img src="' + e.target.result + '" alt="preview">';
+                    grid.appendChild(item);
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        // ── Inline stock quick-edit ────────────────────────────────────────────
+        document.querySelectorAll('.stock-badge').forEach(function (badge) {
+            badge.addEventListener('click', function () {
+                var url = this.dataset.url;
+                var csrf = this.dataset.csrf;
+                var current = this.dataset.current;
+                var cell = this.parentElement;
+
+                var input = document.createElement('input');
+                input.type = 'number'; input.min = '0'; input.value = current;
+                input.className = 'form-control stock-inline-input';
+
+                var save = function () {
+                    var qty = parseInt(input.value);
+                    if (isNaN(qty) || qty < 0) return;
+                    fetch(url, {
+                        method: 'PATCH',
+                        headers: { 'X-CSRF-TOKEN': csrf, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({ stock_quantity: qty })
+                    })
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) {
+                            if (data.success) {
+                                badge.textContent = data.stock_quantity;
+                                badge.dataset.current = data.stock_quantity;
+                                badge.className = 'badge ' + (data.stock_quantity > 0 ? 'bg-success' : 'bg-danger') + ' stock-badge';
+                                cell.innerHTML = '';
+                                cell.appendChild(badge);
+                                window.showToast('Stock updated.', 'success');
+                            }
+                        });
+                };
+
+                input.addEventListener('blur', save);
+                input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') { cell.innerHTML = ''; cell.appendChild(badge); } });
+
+                cell.innerHTML = '';
+                cell.appendChild(input);
+                input.focus(); input.select();
+            });
+        });
+    </script>
+@endpush

@@ -103,6 +103,30 @@ class ProductController extends Controller
                          ->with('message', 'Product deleted successfully.');
     }
 
+    public function setPrimaryImage(Product $product, ProductImage $image): \Illuminate\Http\JsonResponse
+    {
+        abort_if($image->item_id !== $product->item_id, 403);
+
+        DB::transaction(function () use ($product, $image) {
+            ProductImage::where('item_id', $product->item_id)->update(['is_primary' => false]);
+            $image->update(['is_primary' => true]);
+        });
+
+        return response()->json(['success' => true, 'image_id' => $image->id]);
+    }
+
+    public function updateStock(Request $request, Product $product): \Illuminate\Http\JsonResponse
+    {
+        $request->validate(['stock_quantity' => ['required', 'integer', 'min:0']]);
+
+        $product->update(['stock_quantity' => $request->stock_quantity]);
+
+        return response()->json([
+            'success'        => true,
+            'stock_quantity' => $product->stock_quantity,
+        ]);
+    }
+
     public function deleteImage(Product $product, ProductImage $image): RedirectResponse
     {
         // Verify the image belongs to this product (IDOR guard)

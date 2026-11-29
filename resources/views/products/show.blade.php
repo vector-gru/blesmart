@@ -12,20 +12,25 @@
                 {{-- Images --}}
                 <div class="col-sm-6">
                     @php
-                        $primaryImage = $product->images->where('is_primary', true)->first()
-                            ?? $product->images->first();
+                        $allImages = $product->images->sortByDesc('is_primary')->values();
+                        $primaryImage = $allImages->first();
+                        $imageUrls = $allImages->map(fn($i) => $i->url)->values()->toArray();
                     @endphp
-                    <div class="main-image-container mb-3">
+
+                    {{-- Main image — click opens lightbox --}}
+                    <div class="main-image-container mb-3 text-center">
                         <img src="{{ $primaryImage?->url ?? asset('assets/products/1.png') }}"
-                            alt="{{ $product->item_name }}" class="img-fluid" id="main-product-image">
+                            alt="{{ $product->item_name }}" class="img-fluid lightbox-trigger" id="main-product-image"
+                            style="max-height:320px; object-fit:contain; cursor:zoom-in;" data-index="0">
                     </div>
 
                     @if($product->images->count() > 1)
                         <div class="d-flex flex-wrap gap-2 mb-3">
-                            @foreach($product->images as $image)
-                                <img src="{{ $image->url }}" alt="{{ $product->item_name }}" class="img-thumbnail product-thumbnail"
-                                    style="width:80px;height:80px;object-fit:cover;cursor:pointer;"
-                                    onclick="document.getElementById('main-product-image').src='{{ $image->url }}'">
+                            @foreach($allImages as $idx => $image)
+                                <img src="{{ $image->url }}" alt="{{ $product->item_name }}"
+                                    class="img-thumbnail product-thumbnail lightbox-trigger"
+                                    style="width:72px;height:72px;object-fit:cover;cursor:zoom-in;" data-index="{{ $idx }}"
+                                    onclick="swapMain('{{ $image->url }}', {{ $idx }})">
                             @endforeach
                         </div>
                     @endif
@@ -79,6 +84,17 @@
                                 @endif
                             @endguest
                         </div>
+                    </div>
+
+                    {{-- WhatsApp share --}}
+                    @php
+                        $shareText = $product->item_name . ' — ' . $product->formatted_price . "\n" . route('product.show', $product->item_id);
+                    @endphp
+                    <div class="mt-3">
+                        <a href="https://wa.me/?text={{ urlencode($shareText) }}" target="_blank" rel="noopener"
+                            class="btn btn-outline-success btn-sm w-100">
+                            <i class="fab fa-whatsapp me-1"></i> Share on WhatsApp
+                        </a>
                     </div>
                 </div>
 
@@ -190,6 +206,23 @@
         </section>
     @endif
 
+    {{-- ── Lightbox modal ───────────────────────────────────────────────── --}}
+    <div class="modal fade" id="lightboxModal" tabindex="-1" aria-label="Image lightbox">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-body">
+                    <button class="lightbox-nav prev" id="lb-prev" aria-label="Previous"><i
+                            class="fas fa-chevron-left"></i></button>
+                    <img src="" alt="{{ $product->item_name }}" class="lightbox-img" id="lb-img">
+                    <button class="lightbox-nav next" id="lb-next" aria-label="Next"><i
+                            class="fas fa-chevron-right"></i></button>
+                    <div class="lightbox-counter" id="lb-counter"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- ── Order confirmation modal ─────────────────────────────────────── --}}
     @auth
         <div class="modal fade" id="orderConfirmationModal" tabindex="-1">
@@ -233,6 +266,45 @@
 
 @push('scripts')
     <script>
+        var _images = @json($imageUrls);
+        var _current = 0;
+
+        function swapMain(src, idx) {
+            document.getElementById('main-product-image').src = src;
+            _current = idx;
+        }
+
+        function openLightbox(idx) {
+            _current = idx;
+            updateLightbox();
+            new bootstrap.Modal(document.getElementById('lightboxModal')).show();
+        }
+
+        function updateLightbox() {
+            var src = _images[_current] || '{{ asset('assets/products/1.png') }}';
+            document.getElementById('lb-img').src = src;
+            document.getElementById('lb-counter').textContent = (_current + 1) + ' / ' + _images.length;
+            document.getElementById('lb-prev').style.display = _images.length > 1 ? 'flex' : 'none';
+            document.getElementById('lb-next').style.display = _images.length > 1 ? 'flex' : 'none';
+        }
+
+        document.getElementById('lb-prev').addEventListener('click', function () {
+            _current = (_current - 1 + _images.length) % _images.length;
+            updateLightbox();
+        });
+        document.getElementById('lb-next').addEventListener('click', function () {
+            _current = (_current + 1) % _images.length;
+            updateLightbox();
+        });
+        document.querySelectorAll('.lightbox-trigger').forEach(function (el) {
+            el.addEventListener('click', function () { openLightbox(parseInt(this.dataset.index) || 0); });
+        });
+        document.addEventListener('keydown', function (e) {
+            if (!document.getElementById('lightboxModal').classList.contains('show')) return;
+            if (e.key === 'ArrowLeft') { _current = (_current - 1 + _images.length) % _images.length; updateLightbox(); }
+            if (e.key === 'ArrowRight') { _current = (_current + 1) % _images.length; updateLightbox(); }
+        });
+
         $(document).ready(function () {
             // Related products carousel
             $('#related-carousel').owlCarousel({

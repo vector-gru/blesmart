@@ -80,13 +80,34 @@
                             <td>{{ $order->created_at->format('M d, Y H:i') }}</td>
                             <td>
                                 @php
-                                    $items = $order->items->map(fn($i) => $i->product->item_name . ' (Qty: ' . $i->quantity . ')')->join(', ');
-                                    $msg = "Order #{$order->order_number}\nCustomer: {$order->user->username}\nPhone: {$order->user->phone_number}\nItems: {$items}\nTotal: {$order->formatted_total}";
+                                    $items = $order->items->map(fn($i) => ($i->product?->item_name ?? '(deleted)') . ' (Qty: ' . $i->quantity . ')')->join(', ');
+                                    $msg = "Order #{$order->order_number}\nCustomer: " . ($order->user?->username ?? '(deleted)') . "\nPhone: " . ($order->user?->phone_number ?? '') . "\nItems: {$items}\nTotal: {$order->formatted_total}";
                                 @endphp
                                 <a href="https://wa.me/{{ $whatsappNumber }}?text={{ urlencode($msg) }}"
                                     class="btn btn-sm btn-success" target="_blank">
                                     <i class="fab fa-whatsapp"></i>
                                 </a>
+                                @php
+                                    $orderItemsJson = $order->items->map(function ($i) use ($order) {
+                                        return [
+                                            'name' => $i->product?->item_name ?? '(deleted)',
+                                            'qty' => $i->quantity,
+                                            'price' => number_format($i->price, 2),
+                                            'total' => number_format($i->price * $i->quantity, 2),
+                                            'currency' => $order->currency,
+                                        ];
+                                    });
+                                @endphp
+                                <button type="button" class="btn btn-sm btn-info view-order-btn ms-1"
+                                    data-order-number="{{ $order->order_number }}"
+                                    data-customer="{{ $order->user?->username ?? '(deleted)' }}"
+                                    data-email="{{ $order->user?->email ?? '' }}"
+                                    data-phone="{{ $order->user?->phone_number ?? '' }}"
+                                    data-total="{{ $order->formatted_total }}" data-status="{{ ucfirst($order->status) }}"
+                                    data-date="{{ $order->created_at->format('d M Y, H:i') }}"
+                                    data-items="{{ htmlspecialchars(json_encode($orderItemsJson), ENT_QUOTES) }}">
+                                    <i class="fas fa-eye"></i>
+                                </button>
                             </td>
                         </tr>
                     @empty
@@ -104,4 +125,77 @@
             {{ $orders->links() }}
         </div>
     @endif
+
+    {{-- Order Detail Modal --}}
+    <div class="modal fade" id="orderDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Order <span id="od-number"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6>Customer</h6>
+                            <p class="mb-0" id="od-customer"></p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <h6>Order Info</h6>
+                            <p class="mb-0"><small id="od-date" class="text-muted"></small></p>
+                            <span id="od-status" class="badge mt-1"></span>
+                        </div>
+                    </div>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Unit</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="od-items"></tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="3" class="text-end">Grand Total</td>
+                                <td class="text-end text-danger" id="od-total"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 @endsection
+
+@push('scripts')
+    <script>
+        document.querySelectorAll('.view-order-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var d = this.dataset;
+                document.getElementById('od-number').textContent = '#' + d.orderNumber;
+                document.getElementById('od-customer').innerHTML =
+                    '<strong>' + d.customer + '</strong><br><small>' + d.email + '</small><br><small>' + d.phone + '</small>';
+                document.getElementById('od-date').textContent = d.date;
+                document.getElementById('od-total').textContent = d.total;
+
+                var statusEl = document.getElementById('od-status');
+                statusEl.textContent = d.status;
+                statusEl.className = 'badge mt-1 bg-' + { Pending: 'warning', Processing: 'info', Completed: 'success', Cancelled: 'danger' }[d.status] || 'secondary';
+
+                var items = JSON.parse(d.items);
+                var rows = items.map(function (i) {
+                    return '<tr><td>' + i.name + '</td><td class="text-center">' + i.qty + '</td><td class="text-end">' + i.currency + ' ' + i.price + '</td><td class="text-end text-danger fw-semibold">' + i.currency + ' ' + i.total + '</td></tr>';
+                }).join('');
+                document.getElementById('od-items').innerHTML = rows;
+
+                new bootstrap.Modal(document.getElementById('orderDetailModal')).show();
+            });
+        });
+    </script>
+@endpush

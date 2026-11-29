@@ -70,6 +70,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
          ->name('products.delete-image');
     Route::delete('products/{product}/sizes/{size}', [AdminProductController::class, 'deleteSize'])
          ->name('products.delete-size');
+    Route::patch('products/{product}/images/{image}/primary', [AdminProductController::class, 'setPrimaryImage'])
+         ->name('products.set-primary-image');
+    Route::patch('products/{product}/stock', [AdminProductController::class, 'updateStock'])
+         ->name('products.update-stock');
 
     // Orders
     Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
@@ -79,4 +83,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
     Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('users.update-status');
     Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+    // Admin profile
+    Route::get('profile', [\App\Http\Controllers\Admin\ProfileController::class, 'show'])->name('profile');
+    Route::patch('profile', [\App\Http\Controllers\Admin\ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('profile/password', [\App\Http\Controllers\Admin\ProfileController::class, 'updatePassword'])->name('profile.password');
 });
