@@ -82,7 +82,8 @@
                             </h6>
                             <div class="border-top py-4">
                                 <h5 class="font-baloo font-size-20">
-                                    Subtotal ({{ $cartItems->count() }} item(s)):&nbsp;
+                                    Subtotal (<span id="cart-item-count">{{ $cartItems->sum('quantity') }}</span>
+                                    item(s)):&nbsp;
                                     <span class="text-danger" id="cart-subtotal">
                                         XAF {{ number_format($cartTotal, 2) }}
                                     </span>
@@ -302,6 +303,15 @@
                 });
             });
 
+            // Recalculate total item count from DOM and sync both the
+            // subtotal label and the header cart-count badge
+            function syncItemCount() {
+                var totalQty = 0;
+                $('.qty_input').each(function () { totalQty += parseInt($(this).val()) || 0; });
+                $('#cart-item-count').text(totalQty);
+                $('.cart-count').text(totalQty);
+            }
+
             // Cart quantity
             $(document).on('click', '.qty-up, .qty-down', function () {
                 var btn = $(this);
@@ -314,7 +324,7 @@
                     data: { action: action, _token: CSRF },
                     success: function (res) {
                         if (res.removed) {
-                            $('#cart-item-' + itemId).fadeOut(300, function () { $(this).remove(); });
+                            $('#cart-item-' + itemId).fadeOut(300, function () { $(this).remove(); syncItemCount(); });
                             return;
                         }
                         $('.qty_input[data-id="' + itemId + '"]').val(res.quantity);
@@ -323,6 +333,7 @@
                         $('.item-total[data-id="' + itemId + '"]').find('div:last').text(formatted);
                         var totalFormatted = currency === 'USD' ? '$' + parseFloat(res.cart_total).toFixed(2) : 'XAF ' + parseFloat(res.cart_total).toFixed(2);
                         $('#cart-subtotal').text(totalFormatted);
+                        syncItemCount();
                     }
                 });
             });

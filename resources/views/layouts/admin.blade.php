@@ -50,6 +50,12 @@
                             </a>
                         </li>
                         <li class="nav-item mt-1">
+                            <a class="nav-link {{ request()->routeIs('admin.pages.*') ? 'active' : '' }}"
+                                href="{{ route('admin.pages.index') }}">
+                                <i class="fas fa-file-alt me-2"></i> Pages
+                            </a>
+                        </li>
+                        <li class="nav-item mt-1">
                             <a class="nav-link {{ request()->routeIs('admin.profile') ? 'active' : '' }}"
                                 href="{{ route('admin.profile') }}">
                                 <i class="fas fa-user-cog me-2"></i> My Profile

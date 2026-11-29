@@ -22,5 +22,8 @@ class DatabaseSeeder extends Seeder
                 'phone_number' => '+237678509520',
             ]
         )->forceFill(['is_admin' => true, 'is_active' => true])->save();
+
+        // Site pages (privacy, terms, about us, delivery info)
+        $this->call(SitePagesSeeder::class);
     }
 }

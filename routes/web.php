@@ -88,4 +88,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('profile', [\App\Http\Controllers\Admin\ProfileController::class, 'show'])->name('profile');
     Route::patch('profile', [\App\Http\Controllers\Admin\ProfileController::class, 'update'])->name('profile.update');
     Route::patch('profile/password', [\App\Http\Controllers\Admin\ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    // Site pages (privacy, terms, about, delivery)
+    Route::get('pages', [\App\Http\Controllers\Admin\PageController::class, 'index'])->name('pages.index');
+    Route::get('pages/{sitePage}/edit', [\App\Http\Controllers\Admin\PageController::class, 'edit'])->name('pages.edit');
+    Route::patch('pages/{sitePage}', [\App\Http\Controllers\Admin\PageController::class, 'update'])->name('pages.update');
 });
