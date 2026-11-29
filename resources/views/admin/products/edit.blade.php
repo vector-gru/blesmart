@@ -211,13 +211,21 @@
     <script>
         var sizeIndex = 1;
         document.getElementById('add-size-row').addEventListener('click', function () {
-            var row = '<div class="row size-row mb-2">' +
-                '<div class="col-md-5"><input type="text" class="form-control" name="sizes[' + sizeIndex + '][name]" placeholder="Size name"></div>' +
-                '<div class="col-md-5"><input type="text" class="form-control" name="sizes[' + sizeIndex + '][value]" placeholder="Size value"></div>' +
-                '<div class="col-md-2"><button type="button" class="btn btn-outline-danger w-100 remove-size-row"><i class="fas fa-times"></i></button></div>' +
-                '</div>';
-            document.getElementById('new-sizes-container').insertAdjacentHTML('beforeend', row);
-            sizeIndex++;
+            // Derive the next index from how many .size-row elements are currently
+            // in the container — reliable even after rows are removed.
+            var container = document.getElementById('new-sizes-container');
+            var idx = container.querySelectorAll('.size-row').length;
+
+            var row = document.createElement('div');
+            row.className = 'row size-row mb-2 align-items-center';
+            row.innerHTML =
+                '<div class="col-md-5"><input type="text" class="form-control" name="sizes[' + idx + '][name]"  placeholder="Size name (e.g. Storage)"></div>' +
+                '<div class="col-md-5"><input type="text" class="form-control" name="sizes[' + idx + '][value]" placeholder="Size value (e.g. 128GB)"></div>' +
+                '<div class="col-md-2"><button type="button" class="btn btn-outline-danger w-100 remove-size-row"><i class="fas fa-times"></i></button></div>';
+
+            container.appendChild(row);
+            row.querySelector('input').focus();   // move cursor into the new row
+            row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
 
         document.addEventListener('click', function (e) {
@@ -275,7 +283,7 @@
             };
             reader.readAsDataURL(file);
         });
-                });
+                    });
 
         // ── Set primary image (AJAX) ──────────────────────────────────────
         document.addEventListener('click', function (e) {
