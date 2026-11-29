@@ -775,3 +775,199 @@ section.in-view > .container > hr,
     .banner-subtitle { font-size: .85rem; margin-bottom: 1.1rem; }
     .banner-cta  { padding: .5rem 1.2rem; font-size: .85rem; }
 }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+/* HERO BANNER CAROUSEL (top of home page)                                */
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* Container */
+#hero-banner-section { overflow: hidden; }
+
+/* Individual slide */
+.hero-slide {
+    min-height: 360px;
+    display:    flex !important;
+    align-items: center;
+    padding:    2.5rem 0;
+    position:   relative;
+    overflow:   hidden;
+}
+
+/* Soft decorative circle behind product image */
+.hero-img-wrap {
+    position:   relative;
+    text-align: right;
+}
+.hero-img-wrap::before {
+    content:        '';
+    position:       absolute;
+    width:  340px; height: 340px;
+    border-radius: 50%;
+    top: 50%; right: 10%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,.18);
+    pointer-events: none;
+    z-index: 0;
+}
+.hero-img-wrap img {
+    max-height:   280px;
+    max-width:    100%;
+    object-fit:   contain;
+    position:     relative;
+    z-index:      1;
+    filter:       drop-shadow(0 12px 32px rgba(0,0,0,.18));
+}
+
+/* ── Light theme ───────────────────────────────────────────────────────── */
+.hero-slide.theme-light .hero-label {
+    display:        block;
+    font-size:      .78rem;
+    font-weight:    700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color:          #00A5C4;
+    margin-bottom:  .5rem;
+}
+.hero-slide.theme-light .hero-title {
+    font-size:   2.6rem;
+    font-weight: 800;
+    color:       #1a1a2e;
+    line-height: 1.18;
+    margin-bottom: .6rem;
+}
+.hero-slide.theme-light .hero-desc {
+    font-size:     .95rem;
+    color:         #555;
+    max-width:     440px;
+    margin-bottom: 1.8rem;
+    line-height:   1.6;
+}
+.hero-slide.theme-light .hero-cta {
+    display:       inline-flex;
+    align-items:   center;
+    gap:           .5rem;
+    border:        2px solid #003859;
+    color:         #003859 !important;
+    background:    transparent;
+    font-weight:   700;
+    padding:       .6rem 1.8rem;
+    border-radius: 4px;
+    text-decoration: none !important;
+    transition:    all .22s ease;
+}
+.hero-slide.theme-light .hero-cta:hover {
+    background: #003859;
+    color:      #fff !important;
+}
+
+/* ── Dark theme ────────────────────────────────────────────────────────── */
+.hero-slide.theme-dark .hero-label {
+    display:        block;
+    font-size:      .78rem;
+    font-weight:    700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color:          rgba(255,255,255,.65);
+    margin-bottom:  .5rem;
+}
+.hero-slide.theme-dark .hero-title {
+    font-size:     2.6rem;
+    font-weight:   800;
+    color:         #fff;
+    line-height:   1.18;
+    margin-bottom: .6rem;
+    text-shadow:   0 2px 10px rgba(0,0,0,.2);
+}
+.hero-slide.theme-dark .hero-desc {
+    font-size:     .95rem;
+    color:         rgba(255,255,255,.8);
+    max-width:     440px;
+    margin-bottom: 1.8rem;
+    line-height:   1.6;
+}
+.hero-slide.theme-dark .hero-cta {
+    display:       inline-flex;
+    align-items:   center;
+    gap:           .5rem;
+    border:        2px solid #fff;
+    color:         #fff !important;
+    background:    rgba(255,255,255,.1);
+    font-weight:   700;
+    padding:       .6rem 1.8rem;
+    border-radius: 4px;
+    text-decoration: none !important;
+    transition:    all .22s ease;
+    backdrop-filter: blur(4px);
+}
+.hero-slide.theme-dark .hero-cta:hover {
+    background: #fff;
+    color:      #003859 !important;
+}
+
+/* ── Slide entrance animations ─────────────────────────────────────────── */
+.owl-item .hero-label,
+.owl-item .hero-title,
+.owl-item .hero-desc,
+.owl-item .hero-cta,
+.owl-item .hero-img-wrap { opacity: 0; }
+
+.owl-item.active .hero-label   { animation: hero-up .45s ease .05s  forwards; }
+.owl-item.active .hero-title   { animation: hero-up .5s  ease .18s  forwards; }
+.owl-item.active .hero-desc    { animation: hero-up .5s  ease .32s  forwards; }
+.owl-item.active .hero-cta     { animation: hero-up .5s  ease .46s  forwards; }
+.owl-item.active .hero-img-wrap{ animation: hero-right .6s ease .12s forwards; }
+
+@keyframes hero-up {
+    from { opacity:0; transform: translateY(22px); }
+    to   { opacity:1; transform: none; }
+}
+@keyframes hero-right {
+    from { opacity:0; transform: translateX(32px) scale(.96); }
+    to   { opacity:1; transform: none; }
+}
+
+/* ── Owl nav / dots ────────────────────────────────────────────────────── */
+#hero-banner-section .owl-nav button.owl-prev,
+#hero-banner-section .owl-nav button.owl-next {
+    position:    absolute;
+    top:         50%;
+    transform:   translateY(-50%);
+    background:  rgba(0,0,0,.18) !important;
+    color:       #fff !important;
+    width:       44px; height: 44px;
+    border-radius: 50% !important;
+    display:     flex !important;
+    align-items: center; justify-content: center;
+    font-size:   17px !important;
+    z-index:     10;
+    transition:  background .2s, transform .2s !important;
+}
+#hero-banner-section .owl-nav button.owl-prev { left:  14px; }
+#hero-banner-section .owl-nav button.owl-next { right: 14px; }
+#hero-banner-section .owl-nav button:hover {
+    background: rgba(0,0,0,.35) !important;
+    transform: translateY(-50%) scale(1.1) !important;
+}
+#hero-banner-section .owl-dots {
+    position: absolute; bottom: 14px;
+    width: 100%; text-align: center;
+}
+#hero-banner-section .owl-dots button.owl-dot span {
+    width: 10px; height: 10px;
+    background: rgba(255,255,255,.45) !important;
+    transition: background .25s, transform .25s !important;
+}
+#hero-banner-section .owl-dots button.owl-dot.active span {
+    background: #fff !important;
+    transform: scale(1.35);
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .hero-slide { min-height: 230px; padding: 1.6rem 0; }
+    .hero-slide.theme-light .hero-title,
+    .hero-slide.theme-dark  .hero-title { font-size: 1.5rem; }
+    .hero-slide.theme-light .hero-desc,
+    .hero-slide.theme-dark  .hero-desc  { display: none; }
+    .hero-img-wrap { display: none !important; }
+}

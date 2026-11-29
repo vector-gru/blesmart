@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HeroBanner;
 use App\Models\Product;
 use App\Models\PromoBanner;
 use Illuminate\View\View;
@@ -15,6 +16,7 @@ class HomeController extends Controller
         $newArrivalProducts  = Product::newArrival()->with('images')->latest('item_register')->get();
         $fairlyUsedProducts  = Product::fairlyUsed()->with('images')->latest('item_register')->get();
 
+        $heroBanners  = HeroBanner::active()->get();
         $promoBanners = PromoBanner::active()->get();
 
         return view('home.index', compact(
@@ -22,6 +24,7 @@ class HomeController extends Controller
             'specialPriceProducts',
             'newArrivalProducts',
             'fairlyUsedProducts',
+            'heroBanners',
             'promoBanners',
         ));
     }

@@ -56,6 +56,12 @@
                                 <i class="fas fa-images me-2"></i> Promo Banners
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.hero-banners.*') ? 'active' : '' }}"
+                                href="{{ route('admin.hero-banners.index') }}">
+                                <i class="fas fa-photo-video me-2"></i> Hero Banners
+                            </a>
+                        </li>
                         <li class="nav-item mt-4">
                             <a class="nav-link" href="{{ route('home') }}">
                                 <i class="fas fa-external-link-alt me-2"></i> View Store

@@ -4,14 +4,50 @@
 
 @section('content')
 
-    {{-- ── Banner carousel ─────────────────────────────────────────────── --}}
+    {{-- ── Hero Banner Carousel (top of home) ──────────────────────────── --}}
+    @if($heroBanners->isNotEmpty())
+    <section id="hero-banner-section">
+        <div class="owl-carousel owl-theme" id="hero-banner-carousel">
+            @foreach($heroBanners as $banner)
+            <div class="hero-slide theme-{{ $banner->theme }}"
+                 style="background:linear-gradient(135deg,{{ $banner->bg_from }} 0%,{{ $banner->bg_to }} 100%);">
+                <div class="container">
+                    <div class="row align-items-center">
+                        <div class="{{ $banner->image_url ? 'col-md-6 col-lg-5' : 'col-md-8 col-lg-7' }}">
+                            @if($banner->label)
+                                <span class="hero-label font-rale">{{ $banner->label }}</span>
+                            @endif
+                            <h1 class="hero-title font-baloo">{{ $banner->title }}</h1>
+                            @if($banner->description)
+                                <p class="hero-desc font-rale">{{ $banner->description }}</p>
+                            @endif
+                            <a href="{{ $banner->link_url }}" class="hero-cta font-rubik">
+                                {{ $banner->cta_text }}
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                        @if($banner->image_url)
+                        <div class="col-md-6 col-lg-7 d-none d-md-block">
+                            <div class="hero-img-wrap">
+                                <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
+                            </div>
+                        </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </section>
+    @else
+    {{-- Fallback if no active hero banners --}}
     <section id="banner-area">
         <div class="owl-carousel owl-theme">
             <div class="item"><img src="{{ asset('assets/Banner1.png') }}" alt="Banner 1"></div>
             <div class="item"><img src="{{ asset('assets/Banner2.png') }}" alt="Banner 2"></div>
-            <div class="item"><img src="{{ asset('assets/Banner1.png') }}" alt="Banner 3"></div>
         </div>
     </section>
+    @endif
 
     {{-- ── Top Sale ─────────────────────────────────────────────────────── --}}
     <section id="top-sale">
@@ -175,6 +211,22 @@
             $('#banner-area .owl-carousel').owlCarousel({
                 loop: true, autoplay: true, autoplayTimeout: 4000,
                 nav: false, dots: true, items: 1
+            });
+
+            // Hero banner carousel (admin-managed, top of page)
+            $('#hero-banner-carousel').owlCarousel({
+                loop:               true,
+                items:              1,
+                autoplay:           true,
+                autoplayTimeout:    5500,
+                autoplayHoverPause: true,
+                nav:                true,
+                dots:               true,
+                smartSpeed:         700,
+                navText: [
+                    '<i class="fas fa-chevron-left"></i>',
+                    '<i class="fas fa-chevron-right"></i>'
+                ]
             });
 
             // Promo banner carousel (between Special Price and New Arrivals)

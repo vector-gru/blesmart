@@ -31,5 +31,8 @@ class DatabaseSeeder extends Seeder
 
         // Promo banners
         $this->call(\Database\Seeders\PromoBannersSeeder::class);
+
+        // Hero banners
+        $this->call(\Database\Seeders\HeroBannersSeeder::class);
     }
 }

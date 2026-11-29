@@ -105,4 +105,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
          ->names('promo-banners');
     Route::patch('promo-banners/{promoBanner}/toggle', [\App\Http\Controllers\Admin\PromoBannerController::class, 'toggleActive'])
          ->name('promo-banners.toggle');
+
+    // Hero banners (top-of-page carousel)
+    Route::resource('hero-banners', \App\Http\Controllers\Admin\HeroBannerController::class)
+         ->names('hero-banners');
+    Route::patch('hero-banners/{heroBanner}/toggle', [\App\Http\Controllers\Admin\HeroBannerController::class, 'toggleActive'])
+         ->name('hero-banners.toggle');
 });
