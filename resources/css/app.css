@@ -578,3 +578,38 @@ section.in-view > .container > hr,
 #special-price.in-view hr {
     transform: scaleX(1);
 }
+
+/* ── Navbar scroll behaviour ─────────────────────────────────────────── */
+
+/* Extend the existing #header transition to include transform           */
+#header {
+    transition: transform .35s cubic-bezier(.4, 0, .2, 1),
+                box-shadow .25s ease;
+}
+
+/* Slide completely out of view when user scrolls down                  */
+#header.nav-hidden {
+    transform: translateY(-100%);
+    pointer-events: none;   /* links under it shouldn't be clickable    */
+}
+#header:not(.nav-hidden) { pointer-events: auto; }
+
+/* Shrink navbar padding after the user has scrolled away from the top  */
+#header .navbar {
+    padding-top: .5rem;
+    padding-bottom: .5rem;
+    transition: padding-top .3s ease, padding-bottom .3s ease;
+}
+#header.scrolled .navbar {
+    padding-top: .2rem;
+    padding-bottom: .2rem;
+}
+
+/* Shrink the logo image slightly when navbar is in compact mode        */
+#header .navbar-brand img {
+    transition: width .3s ease, height .3s ease;
+}
+#header.scrolled .navbar-brand img {
+    width: 30px !important;
+    height: 30px !important;
+}

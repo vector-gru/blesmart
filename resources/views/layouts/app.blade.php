@@ -307,12 +307,37 @@
             });
         }());
 
-            /* ── Sticky header shadow ─────────────────────────────────────── */
+            /* ── Sticky header: shadow + shrink + hide-on-scroll-down ───── */
             (function () {
             var hdr = document.getElementById('header');
             if (!hdr) return;
+            var lastY = 0, ticking = false;
+
+            function updateHeader() {
+                var y = window.scrollY;
+
+                // Shadow + compact mode
+                hdr.classList.toggle('scrolled', y > 5);
+
+                // Hide when scrolling DOWN past 80px; reveal on any upward scroll.
+                // Hysteresis (10px down / 6px up) prevents jitter on tiny movements.
+                if (y < 80) {
+                    hdr.classList.remove('nav-hidden');
+                } else if (y > lastY + 10) {
+                    hdr.classList.add('nav-hidden');     // scrolling down
+                } else if (y < lastY - 6) {
+                    hdr.classList.remove('nav-hidden');  // scrolling up
+                }
+
+                lastY   = y;
+                ticking = false;
+            }
+
             window.addEventListener('scroll', function () {
-                hdr.classList.toggle('scrolled', window.scrollY > 5);
+                if (!ticking) {
+                    requestAnimationFrame(updateHeader);
+                    ticking = true;
+                }
             }, { passive: true });
         }());
 
