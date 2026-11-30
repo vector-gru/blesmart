@@ -12,6 +12,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductRatingController;
+use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
@@ -58,6 +59,9 @@ Route::middleware('auth')->group(function () {
 
     // ── Ratings ──────────────────────────────────────────────────────────────
     Route::post('/product/{product}/rate', [ProductRatingController::class, 'store'])->name('product.rate');
+
+    // ── Reviews ───────────────────────────────────────────────────────────────
+    Route::post('/product/{product}/review', [ProductReviewController::class, 'store'])->name('product.review.store');
 });
 
 // ── Admin ─────────────────────────────────────────────────────────────────────
@@ -115,4 +119,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
          ->names('hero-banners');
     Route::patch('hero-banners/{heroBanner}/toggle', [\App\Http\Controllers\Admin\HeroBannerController::class, 'toggleActive'])
          ->name('hero-banners.toggle');
+
+    // Product reviews (approve / delete)
+    Route::get('reviews', [\App\Http\Controllers\Admin\ProductReviewController::class, 'index'])->name('reviews.index');
+    Route::patch('reviews/{review}/approve', [\App\Http\Controllers\Admin\ProductReviewController::class, 'approve'])->name('reviews.approve');
+    Route::delete('reviews/{review}', [\App\Http\Controllers\Admin\ProductReviewController::class, 'destroy'])->name('reviews.destroy');
 });

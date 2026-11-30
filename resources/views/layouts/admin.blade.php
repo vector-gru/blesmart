@@ -68,6 +68,16 @@
                             </a>
                         </li>
                         <li class="nav-item mt-1">
+                            <a class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}"
+                                href="{{ route('admin.reviews.index') }}">
+                                <i class="fas fa-comments me-2"></i> Reviews
+                                @php $pendingReviews = \App\Models\ProductReview::pending()->count(); @endphp
+                                @if($pendingReviews > 0)
+                                    <span class="badge bg-warning text-dark ms-1">{{ $pendingReviews }}</span>
+                                @endif
+                            </a>
+                        </li>
+                        <li class="nav-item mt-1">
                             <a class="nav-link {{ request()->routeIs('admin.pages.*') ? 'active' : '' }}"
                                 href="{{ route('admin.pages.index') }}">
                                 <i class="fas fa-file-alt me-2"></i> Pages

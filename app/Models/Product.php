@@ -102,6 +102,11 @@ class Product extends Model
         return $this->hasMany(ProductRating::class, 'item_id', 'item_id');
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class, 'item_id', 'item_id');
+    }
+
     // ── Scopes ───────────────────────────────────────────────────────────────
 
     public function scopeActive($query)

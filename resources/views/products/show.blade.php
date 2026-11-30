@@ -220,6 +220,79 @@
                         <p class="text-muted font-size-14">No description available.</p>
                     @endif
                 </div>
+
+                {{-- ── Customer Reviews ───────────────────────────────────── --}}
+                <div class="col-12 mt-4">
+                    <h6 class="font-rubik">Customer Reviews</h6>
+                    <hr>
+
+                    {{-- User's own pending review (visible only to them) --}}
+                    @if($userReview && !$userReview->is_approved)
+                        <div class="alert alert-warning d-flex gap-3 align-items-start py-2 mb-3">
+                            <i class="fas fa-clock mt-1"></i>
+                            <div>
+                                <strong class="d-block">Your review is pending approval</strong>
+                                <span class="font-size-14">{{ $userReview->comment }}</span>
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Approved public reviews --}}
+                    @forelse($reviews as $review)
+                        <div class="border rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong class="font-size-14">{{ $review->user?->username ?? 'Customer' }}</strong>
+                                <small class="text-muted">{{ $review->created_at->format('d M Y') }}</small>
+                            </div>
+                            <p class="mb-0 font-size-14 font-rale">{{ $review->comment }}</p>
+                        </div>
+                    @empty
+                        @if(!($userReview && !$userReview->is_approved))
+                            <p class="text-muted font-size-14">No reviews yet. Be the first!</p>
+                        @endif
+                    @endforelse
+
+                    {{-- Submit / edit form --}}
+                    <div class="mt-4">
+                        @auth
+                            @if(session('review_submitted'))
+                                <div class="alert alert-success alert-dismissible fade show">
+                                    {{ session('review_submitted') }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            @endif
+
+                            <h6 class="font-rubik mb-2">
+                                {{ $userReview ? 'Edit Your Review' : 'Leave a Review' }}
+                            </h6>
+                            <form method="POST" action="{{ route('product.review.store', $product->item_id) }}">
+                                @csrf
+                                <div class="mb-2">
+                                    <textarea name="comment" rows="3"
+                                        class="form-control @error('comment') is-invalid @enderror"
+                                        placeholder="Share your experience with this product…" maxlength="2000"
+                                        required>{{ old('comment', $userReview?->comment) }}</textarea>
+                                    @error('comment')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-paper-plane me-1"></i>
+                                    {{ $userReview ? 'Update Review' : 'Submit Review' }}
+                                </button>
+                                @if($userReview)
+                                    <small class="text-muted ms-2">
+                                        Editing resets approval — your updated comment will be reviewed again.
+                                    </small>
+                                @endif
+                            </form>
+                        @else
+                            <p class="text-muted font-size-14">
+                                <a href="{{ route('login') }}">Sign in</a> to leave a review.
+                            </p>
+                        @endauth
+                    </div>
+                </div>
             </div>
         </div>
     </section>

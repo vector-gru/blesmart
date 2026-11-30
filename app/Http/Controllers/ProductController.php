@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\ProductRating;
+use App\Models\ProductReview;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -29,6 +30,19 @@ class ProductController extends Controller
                            ->value('rating')
             : null;
 
-        return view('products.show', compact('product', 'relatedProducts', 'userRating'));
+        // Approved public reviews + the current user's own pending review (if any)
+        $reviews = ProductReview::with('user')
+            ->where('item_id', $product->item_id)
+            ->approved()
+            ->latest()
+            ->get();
+
+        $userReview = auth()->check()
+            ? ProductReview::where('item_id', $product->item_id)
+                           ->where('user_id', auth()->id())
+                           ->first()
+            : null;
+
+        return view('products.show', compact('product', 'relatedProducts', 'userRating', 'reviews', 'userReview'));
     }
 }
