@@ -87,6 +87,9 @@ class ProductController extends Controller
             }
         });
 
+        // Recompute cached rating average now that boost fields may have changed
+        $product->refresh()->recomputeRating();
+
         return redirect()->route('admin.products.index')
                          ->with('message', 'Product updated successfully.');
     }
@@ -156,20 +159,23 @@ class ProductController extends Controller
     private function validateProduct(Request $request, ?int $ignoreId = null): array
     {
         return $request->validate([
-            'item_name'        => ['required', 'string', 'max:255'],
-            'item_brand'       => ['required', 'string', 'max:255'],
-            'item_price'       => ['required', 'numeric', 'min:0'],
-            'old_price'        => ['nullable', 'numeric', 'min:0'],
-            'currency'         => ['required', 'in:XAF,USD'],
-            'item_description' => ['required', 'string'],
-            'stock_quantity'   => ['required', 'integer', 'min:0'],
-            'is_top_sale'      => ['boolean'],
-            'is_special_price' => ['boolean'],
-            'is_new_arrival'   => ['boolean'],
-            'is_fairly_used'   => ['boolean'],
-            'product_images'   => ['nullable', 'array'],
-            'product_images.*' => ['image', 'mimes:jpeg,jpg,png,gif,webp', 'max:5120'], // 5 MB
-            'category_id'      => ['nullable', 'integer', 'exists:product_categories,id'],
+            'item_name'           => ['required', 'string', 'max:255'],
+            'item_brand'          => ['required', 'string', 'max:255'],
+            'item_price'          => ['required', 'numeric', 'min:0'],
+            'old_price'           => ['nullable', 'numeric', 'min:0'],
+            'currency'            => ['required', 'in:XAF,USD'],
+            'item_description'    => ['required', 'string'],
+            'stock_quantity'      => ['required', 'integer', 'min:0'],
+            'is_top_sale'         => ['boolean'],
+            'is_special_price'    => ['boolean'],
+            'is_new_arrival'      => ['boolean'],
+            'is_fairly_used'      => ['boolean'],
+            'product_images'      => ['nullable', 'array'],
+            'product_images.*'    => ['image', 'mimes:jpeg,jpg,png,gif,webp', 'max:5120'],
+            'category_id'         => ['nullable', 'integer', 'exists:product_categories,id'],
+            // Admin rating boost
+            'admin_rating_score'  => ['nullable', 'numeric', 'min:0', 'max:5'],
+            'admin_rating_weight' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ]);
     }
 

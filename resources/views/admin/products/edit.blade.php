@@ -201,6 +201,56 @@
             </div>
         </div>
 
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="fas fa-star me-1 text-warning"></i> Rating Boost</h6>
+                <small class="text-muted">
+                    Current: <strong id="boost-preview">{{ number_format($product->rating_average, 1) }}</strong>/5
+                    &nbsp;({{ $product->rating_count }} real {{ Str::plural('rating', $product->rating_count) }})
+                </small>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">
+                    Adds phantom votes to the displayed average without affecting the real rating count.
+                    Leave <strong>Weight</strong> at 0 to disable the boost entirely.
+                    <br>Formula: <code>(real_sum + score &times; weight) / (real_count + weight)</code>
+                </p>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Boost Score <span class="text-muted">(0 – 5)</span></label>
+                        <input type="number" class="form-control" name="admin_rating_score" id="boost-score" min="0" max="5"
+                            step="0.5" value="{{ old('admin_rating_score', $product->admin_rating_score) }}">
+                        <small class="text-muted">The star value each phantom vote counts as.</small>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Weight <span class="text-muted">(0 – 9999)</span></label>
+                        <input type="number" class="form-control" name="admin_rating_weight" id="boost-weight" min="0"
+                            max="9999" step="1" value="{{ old('admin_rating_weight', $product->admin_rating_weight) }}">
+                        <small class="text-muted">How many phantom votes to inject. 0 = off.</small>
+                    </div>
+                    <div class="col-md-4 d-flex flex-column justify-content-end">
+                        <div class="border rounded p-2 text-center bg-light">
+                            <small class="text-muted d-block">Preview after save</small>
+                            <span class="text-warning fs-5" id="boost-stars-preview">
+                                @php $preview = $product->rating_average; @endphp
+                                @for ($i = 1; $i <= 5; $i++)
+                                    @if ($preview >= $i - 0.25)
+                                        <i class="fas fa-star"></i>
+                                    @elseif ($preview >= $i - 0.75)
+                                        <i class="fas fa-star-half-alt"></i>
+                                    @else
+                                        <i class="far fa-star"></i>
+                                    @endif
+                                @endfor
+                            </span>
+                            <strong class="d-block"
+                                id="boost-avg-preview">{{ number_format($product->rating_average, 1) }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary px-4">
                 <i class="fas fa-save me-1"></i> Save Changes
@@ -213,6 +263,42 @@
 
 @push('scripts')
     <script>
+        // ── Rating boost live preview ─────────────────────────────────────────
+        (function () {
+            var scoreEl = document.getElementById('boost-score');
+            var weightEl = document.getElementById('boost-weight');
+            var avgEl = document.getElementById('boost-avg-preview');
+            var starsEl = document.getElementById('boost-stars-preview');
+            if (!scoreEl || !weightEl) return;
+
+            var realCount = {{ $product->rating_count }};
+            var realSum = {{ $product->rating_count > 0
+        ? \App\Models\ProductRating::where('item_id', $product->item_id)->sum('rating')
+        : 0 }};
+
+            function renderBoostStars(avg) {
+                var html = '';
+                for (var i = 1; i <= 5; i++) {
+                    if (avg >= i - 0.25) html += '<i class="fas fa-star"></i>';
+                    else if (avg >= i - 0.75) html += '<i class="fas fa-star-half-alt"></i>';
+                    else html += '<i class="far fa-star"></i>';
+                }
+                starsEl.innerHTML = html;
+            }
+
+            function updatePreview() {
+                var score = parseFloat(scoreEl.value) || 0;
+                var weight = parseInt(weightEl.value, 10) || 0;
+                var total = realCount + weight;
+                var avg = total > 0 ? (realSum + score * weight) / total : 0;
+                avg = Math.min(5, Math.max(0, Math.round(avg * 10) / 10));
+                avgEl.textContent = avg.toFixed(1);
+                renderBoostStars(avg);
+            }
+
+            scoreEl.addEventListener('input', updatePreview);
+            weightEl.addEventListener('input', updatePreview);
+        })();
         // ── Add Size row ──────────────────────────────────────────────────────
         document.getElementById('add-size-row').addEventListener('click', function () {
             var container = document.getElementById('new-sizes-container');
