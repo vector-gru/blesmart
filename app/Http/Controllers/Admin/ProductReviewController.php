@@ -9,7 +9,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
-use App\Notifications\ReviewApprovedNotification;
 
 class ProductReviewController extends Controller
 {
@@ -39,10 +38,6 @@ class ProductReviewController extends Controller
         $review->is_approved = true;
         $review->save();
         Cache::forget('admin.pending_reviews_badge');
-
-        // Notify the author their review is now public
-        $review->load('product');
-        $review->user?->notify(new ReviewApprovedNotification($review));
 
         return response()->json(['is_approved' => true]);
     }
