@@ -167,7 +167,7 @@
                             </div>
                         </div>
                         @if($banner->image_url)
-                        <div class="col-md-5 d-none d-md-flex justify-content-end">
+                        <div class="col-md-5 d-flex justify-content-end promo-img-col">
                             <div class="banner-image">
                                 <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
                             </div>

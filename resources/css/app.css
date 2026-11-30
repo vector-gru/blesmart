@@ -1123,17 +1123,18 @@ section.in-view > .container > hr,
 /* ── 5. Special Price: 2-column layout on mobile (overrides Isotope) ────── */
 @media (max-width: 575px) {
     #special-price .grid {
-        display:   flex !important;
-        flex-wrap: wrap !important;
-        height:    auto !important;
-        gap:       8px;
+        display:               grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        height:                auto !important;
+        gap:                   8px !important;
     }
     #special-price .grid-item {
-        position:  static    !important;
-        left:      auto      !important;
-        top:       auto      !important;
-        width:     calc(50% - 4px) !important;
-        transform: none      !important;
+        position:  static !important;
+        left:      auto   !important;
+        top:       auto   !important;
+        width:     auto   !important;
+        margin:    0      !important;
+        transform: none   !important;
     }
     #special-price .grid-item > .item {
         width: 100% !important;
@@ -1154,4 +1155,39 @@ section.in-view > .container > hr,
     }
     #special-price #filters::-webkit-scrollbar { display: none; }
     #special-price #filters .btn { flex-shrink: 0; }
+}
+
+/* ── New Arrivals + Fairly Used: position nav arrows left/right (not stacked) */
+#new-phones .owl-carousel .owl-nav button,
+#fairly-used .owl-carousel .owl-nav button {
+    position: absolute;
+    top:      35%;
+    outline:  none;
+}
+#new-phones .owl-carousel .owl-nav button.owl-prev,
+#fairly-used .owl-carousel .owl-nav button.owl-prev { left:  0; }
+#new-phones .owl-carousel .owl-nav button.owl-next,
+#fairly-used .owl-carousel .owl-nav button.owl-next { right: 0; }
+
+/* ── Promo banner: show image as small corner accent on mobile ─────────── */
+@media (max-width: 767px) {
+    .promo-img-col {
+        position: absolute !important;
+        right:    0        !important;
+        bottom:   0        !important;
+        width:    100px    !important;
+        padding:  0        !important;
+        margin:   0        !important;
+        z-index:  0;
+    }
+    .promo-img-col .banner-image {
+        opacity:        0.25;
+        pointer-events: none;
+    }
+    .promo-img-col .banner-image img {
+        max-height: 100px !important;
+        width:      100px;
+        object-fit: contain;
+        filter:     none;
+    }
 }
