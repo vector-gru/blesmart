@@ -52,8 +52,12 @@ class AppServiceProvider extends ServiceProvider
                 );
             }
 
-            // Always fetch fresh nav categories (small query, cached by DB)
-            $navCategories = ProductCategory::ordered()->get(['id', 'name', 'slug']);
+            // Cache nav categories for the lifetime of this request (same pattern as cart data)
+            $catCacheKey = '_blesmart.view_nav_categories';
+            if (! app()->bound($catCacheKey)) {
+                app()->instance($catCacheKey, ProductCategory::ordered()->get(['id', 'name', 'slug']));
+            }
+            $navCategories = app($catCacheKey);
 
             $view->with(array_merge(app($cacheKey), compact('navCategories')));
         });

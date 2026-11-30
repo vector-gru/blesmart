@@ -7,6 +7,7 @@ use App\Models\SitePage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Mews\Purifier\Facades\Purifier;
 
 class PageController extends Controller
 {
@@ -29,7 +30,17 @@ class PageController extends Controller
             'content' => ['nullable', 'string'],
         ]);
 
-        $sitePage->update($request->only('title', 'content'));
+        // Sanitize the HTML produced by the Quill editor before persisting.
+        // HTMLPurifier strips script tags, event handlers, javascript: URIs, etc.
+        // while preserving legitimate formatting (bold, lists, links, headings).
+        $safeContent = $request->filled('content')
+            ? Purifier::clean($request->input('content'))
+            : '';
+
+        $sitePage->update([
+            'title'   => $request->input('title'),
+            'content' => $safeContent,
+        ]);
 
         return redirect()
             ->route('admin.pages.index')

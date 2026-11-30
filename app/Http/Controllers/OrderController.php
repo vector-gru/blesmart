@@ -98,7 +98,7 @@ class OrderController extends Controller
             $message .= "Items:\n{$itemsText}\n\n";
             $message .= "Total: {$currency} " . number_format($totalAmount, 2);
 
-            $phone = env('SHOP_WHATSAPP_NUMBER', '+237678509520');
+            $phone = config('services.whatsapp.number');
 
             return response()->json([
                 'success'         => true,

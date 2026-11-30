@@ -28,9 +28,9 @@ class ShopController extends Controller
     {
         $query = Product::active()->with(['images', 'category']);
 
-        // Full-text search
+        // Full-text search — escape LIKE special chars before interpolating
         if ($request->filled('q')) {
-            $q = $request->q;
+            $q = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $request->q);
             $query->where(function ($sq) use ($q) {
                 $sq->where('item_name', 'like', "%{$q}%")
                    ->orWhere('item_brand', 'like', "%{$q}%")

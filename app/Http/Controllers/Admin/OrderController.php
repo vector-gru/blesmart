@@ -10,8 +10,6 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    private const WHATSAPP_NUMBER = '+237678509520';
-
     public function index(Request $request): View
     {
         $query = Order::with(['user', 'items.product'])->latest();
@@ -33,7 +31,7 @@ class OrderController extends Controller
 
         return view('admin.orders.index', [
             'orders'         => $orders,
-            'whatsappNumber' => env('SHOP_WHATSAPP_NUMBER', self::WHATSAPP_NUMBER),
+            'whatsappNumber' => config('services.whatsapp.number'),
         ]);
     }
 

@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class HeroBannerController extends Controller
@@ -70,7 +71,10 @@ class HeroBannerController extends Controller
             'description' => ['nullable', 'string'],
             'cta_text'    => ['required', 'string', 'max:100'],
             'link_type'   => ['required', 'in:tag,cat,shop,url'],
-            'link_value'  => ['nullable', 'string', 'max:255'],
+            'link_value'  => [
+                'nullable', 'string', 'max:255',
+                Rule::when(fn ($r) => $r->link_type === 'url', ['url']),
+            ],
             'bg_from'     => ['required', 'string', 'size:7', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'bg_to'       => ['required', 'string', 'size:7', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'theme'       => ['required', 'in:light,dark'],
