@@ -143,7 +143,9 @@
                 </button>
             </div>
         </div>
-    </section> ────────────────────────────────────────── --}}
+    </section>
+
+    {{-- ── Promo Banner Carousel ─────────────────────────────────────────── --}}
     @if($promoBanners->isNotEmpty())
     <section id="promo-banner-section">
         <div class="owl-carousel owl-theme" id="promo-banner-carousel">
@@ -277,30 +279,45 @@
                 }
             });
 
-            // Special Price: 2-per-row on mobile with "See more" after 6 items
-            if (window.innerWidth < 576) {
-                var spItems = document.querySelectorAll('#special-price-grid .grid-item');
-                if (spItems.length > 6) {
-                    for (var i = 6; i < spItems.length; i++) {
-                        spItems[i].classList.add('sp-hidden');
+            // Special Price: on mobile skip Isotope entirely (plain flex 2-col)
+            // On desktop use Isotope with brand filter as before
+            if (window.innerWidth >= 576) {
+                var $grid = $('.grid').isotope({ itemSelector: '.grid-item', layoutMode: 'fitRows' });
+                $('#filters').on('click', 'button', function () {
+                    $grid.isotope({ filter: $(this).data('filter') });
+                    $(this).addClass('is-checked').siblings().removeClass('is-checked');
+                });
+            } else {
+                // Mobile: plain show/hide filter
+                $('#filters').on('click', 'button', function () {
+                    var filterClass = $(this).data('filter');
+                    $(this).addClass('is-checked').siblings().removeClass('is-checked');
+                    if (filterClass === '*') {
+                        $('#special-price-grid .grid-item').show();
+                    } else {
+                        var cls = filterClass.replace('.', '');
+                        $('#special-price-grid .grid-item').each(function () {
+                            $(this).toggle($(this).hasClass(cls));
+                        });
                     }
-                    document.getElementById('sp-see-more-wrap').classList.remove('d-none');
-                }
-                document.getElementById('sp-see-more-btn')?.addEventListener('click', function () {
-                    document.querySelectorAll('.sp-hidden').forEach(function (el) {
-                        el.classList.remove('sp-hidden');
+                    applySeeMore();
+                });
+
+                // "See more" — show 6 items initially, rest on button tap
+                function applySeeMore() {
+                    var visible = $('#special-price-grid .grid-item:visible');
+                    visible.each(function (i) {
+                        $(this).toggleClass('sp-hidden', i >= 6);
                     });
-                    document.getElementById('sp-see-more-wrap').style.display = 'none';
+                    $('#sp-see-more-wrap').toggleClass('d-none', visible.length <= 6);
+                }
+                applySeeMore();
+
+                $('#sp-see-more-btn').on('click', function () {
+                    $('.sp-hidden').removeClass('sp-hidden');
+                    $('#sp-see-more-wrap').addClass('d-none');
                 });
             }
-
-            // Isotope filter for Special Price
-            var $grid = $('.grid').isotope({ itemSelector: '.grid-item', layoutMode: 'fitRows' });
-            $('#filters').on('click', 'button', function () {
-                var filterValue = $(this).attr('data-filter');
-                $grid.isotope({ filter: filterValue });
-                $(this).addClass('is-checked').siblings().removeClass('is-checked');
-            });
 
             // Add to cart (AJAX)
             $(document).on('click', '.add-to-cart-btn', function () {

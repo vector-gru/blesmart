@@ -68,6 +68,8 @@
                             <label class="form-label">Categories</label>
                             @foreach(['is_top_sale' => 'Top Sale', 'is_special_price' => 'Special Price', 'is_new_arrival' => 'New Arrival', 'is_fairly_used' => 'Fairly Used'] as $field => $label)
                                 <div class="form-check">
+                                    {{-- Hidden input ensures the field is sent as 0 when the checkbox is unchecked --}}
+                                    <input type="hidden" name="{{ $field }}" value="0">
                                     <input class="form-check-input" type="checkbox" name="{{ $field }}" id="edit_{{ $field }}"
                                         value="1" {{ old($field, $product->$field) ? 'checked' : '' }}>
                                     <label class="form-check-label" for="edit_{{ $field }}">{{ $label }}</label>
