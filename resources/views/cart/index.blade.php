@@ -86,7 +86,7 @@
                                     Subtotal (<span id="cart-item-count">{{ $cartItems->sum('quantity') }}</span>
                                     item(s)):&nbsp;
                                     <span class="text-danger" id="cart-subtotal">
-                                        XAF {{ number_format($cartTotal, 2) }}
+                                        FCFA {{ number_format($cartTotal, 2) }}
                                     </span>
                                 </h5>
                                 <button type="button" class="btn btn-warning mt-3" data-bs-toggle="modal"
@@ -270,15 +270,17 @@
                         var p = i.product || {};
                         var lt = parseFloat(p.item_price || 0) * parseInt(i.quantity);
                         total += lt; count += parseInt(i.quantity); currency = p.currency || 'XAF';
+                        var label = currency === 'USD' ? 'USD' : 'FCFA';
                         html += '<div class="d-flex justify-content-between mb-2 pb-2 border-bottom">' +
                             '<div><strong>' + (p.item_name || 'Unknown') + '</strong><br><small>Qty: ' + i.quantity + '</small></div>' +
-                            '<div class="text-end"><strong>' + currency + ' ' + lt.toFixed(2) + '</strong></div></div>';
+                            '<div class="text-end"><strong>' + label + ' ' + lt.toFixed(2) + '</strong></div></div>';
                     });
+                    var label = currency === 'USD' ? 'USD' : 'FCFA';
                     $('#order-items-summary').html(html || '<p class="text-muted">Cart is empty</p>');
                     $('#order-details-summary').html(
-                        '<div class="d-flex justify-content-between"><span>Items (' + count + '):</span><span>' + currency + ' ' + total.toFixed(2) + '</span></div>' +
+                        '<div class="d-flex justify-content-between"><span>Items (' + count + '):</span><span>' + label + ' ' + total.toFixed(2) + '</span></div>' +
                         '<div class="d-flex justify-content-between"><span>Delivery:</span><span class="text-success">FREE</span></div>' +
-                        '<hr><div class="d-flex justify-content-between fw-bold"><span>Total:</span><span>' + currency + ' ' + total.toFixed(2) + '</span></div>'
+                        '<hr><div class="d-flex justify-content-between fw-bold"><span>Total:</span><span>' + label + ' ' + total.toFixed(2) + '</span></div>'
                     );
                 });
             }
@@ -335,9 +337,9 @@
                         }
                         $('.qty_input[data-id="' + itemId + '"]').val(res.quantity);
                         var currency = res.currency || 'XAF';
-                        var formatted = currency === 'USD' ? '$' + parseFloat(res.item_total).toFixed(2) : parseFloat(res.item_total).toFixed(2) + ' XAF';
+                        var formatted = currency === 'USD' ? '$' + parseFloat(res.item_total).toFixed(2) : parseFloat(res.item_total).toFixed(2) + ' FCFA';
                         $('.item-total[data-id="' + itemId + '"]').find('div:last').text(formatted);
-                        var totalFormatted = currency === 'USD' ? '$' + parseFloat(res.cart_total).toFixed(2) : 'XAF ' + parseFloat(res.cart_total).toFixed(2);
+                        var totalFormatted = currency === 'USD' ? '$' + parseFloat(res.cart_total).toFixed(2) : 'FCFA ' + parseFloat(res.cart_total).toFixed(2);
                         $('#cart-subtotal').text(totalFormatted);
                         syncItemCount(res.cart_total_quantity);
                     }

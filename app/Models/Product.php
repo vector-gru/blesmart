@@ -122,14 +122,14 @@ class Product extends Model
     {
         $formatted = number_format($this->item_price, 2);
 
-        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' XAF';
+        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' FCFA';
     }
 
     public function getFormattedSavingsAttribute(): string
     {
         $formatted = number_format($this->savings_amount, 2);
 
-        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' XAF';
+        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' FCFA';
     }
 
     public function getFormattedOldPriceAttribute(): ?string
@@ -140,7 +140,7 @@ class Product extends Model
 
         $formatted = number_format($this->old_price, 2);
 
-        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' XAF';
+        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' FCFA';
     }
 
     public function getSavingsAmountAttribute(): float

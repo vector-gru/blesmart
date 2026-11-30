@@ -38,7 +38,7 @@ class OrderModelTest extends TestCase
     public function test_formatted_total_in_xaf(): void
     {
         $order = new Order(['total_amount' => 150000, 'currency' => 'XAF']);
-        $this->assertEquals('150,000.00 XAF', $order->formatted_total);
+        $this->assertEquals('150,000.00 FCFA', $order->formatted_total);
     }
 
     public function test_formatted_total_in_usd(): void

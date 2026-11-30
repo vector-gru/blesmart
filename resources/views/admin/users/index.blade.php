@@ -31,7 +31,7 @@
                             <td>{{ $user->email }}</td>
                             <td>{{ $user->phone_number }}</td>
                             <td>{{ $user->orders_count }}</td>
-                            <td>XAF {{ number_format($user->orders_sum_total_amount ?? 0, 2) }}</td>
+                            <td>FCFA {{ number_format($user->orders_sum_total_amount ?? 0, 2) }}</td>
                             <td>
                                 <form method="POST" action="{{ route('admin.users.update-status', $user) }}" class="d-inline">
                                     @csrf @method('PATCH')

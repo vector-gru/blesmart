@@ -366,15 +366,17 @@
                         var p = i.product || {};
                         var lt = parseFloat(p.item_price || 0) * parseInt(i.quantity);
                         total += lt; count += parseInt(i.quantity); currency = p.currency || 'XAF';
+                        var label = currency === 'USD' ? 'USD' : 'FCFA';
                         html += '<div class="d-flex justify-content-between mb-2 pb-2 border-bottom"><div><strong>' +
                             (p.item_name || 'Unknown') + '</strong><br><small>Qty: ' + i.quantity + '</small></div>' +
-                            '<div class="text-end"><strong>' + currency + ' ' + lt.toFixed(2) + '</strong></div></div>';
+                            '<div class="text-end"><strong>' + label + ' ' + lt.toFixed(2) + '</strong></div></div>';
                     });
+                    var label = currency === 'USD' ? 'USD' : 'FCFA';
                     $('#order-items-summary').html(html || '<p class="text-muted">No items</p>');
                     $('#order-details-summary').html(
-                        '<div class="d-flex justify-content-between"><span>Items (' + count + '):</span><span>' + currency + ' ' + total.toFixed(2) + '</span></div>' +
+                        '<div class="d-flex justify-content-between"><span>Items (' + count + '):</span><span>' + label + ' ' + total.toFixed(2) + '</span></div>' +
                         '<div class="d-flex justify-content-between"><span>Delivery:</span><span class="text-success">FREE</span></div>' +
-                        '<hr><div class="d-flex justify-content-between fw-bold"><span>Total:</span><span>' + currency + ' ' + total.toFixed(2) + '</span></div>'
+                        '<hr><div class="d-flex justify-content-between fw-bold"><span>Total:</span><span>' + label + ' ' + total.toFixed(2) + '</span></div>'
                     );
                 });
             }

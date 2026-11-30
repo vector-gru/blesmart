@@ -62,7 +62,7 @@
                         <div>
                             <div class="small opacity-75 mb-1">Revenue (Completed)</div>
                             <h3 class="mb-0" style="font-size:1.3rem;">
-                                XAF {{ number_format($totalRevenue, 0) }}
+                                FCFA {{ number_format($totalRevenue, 0) }}
                             </h3>
                         </div>
                         <i class="fas fa-chart-line fa-2x opacity-50"></i>
