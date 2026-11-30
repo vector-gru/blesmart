@@ -971,3 +971,12 @@ section.in-view > .container > hr,
     .hero-slide.theme-dark  .hero-desc  { display: none; }
     .hero-img-wrap { display: none !important; }
 }
+
+/* ── Savings badge (% off tooltip) ──────────────────────────────────────── */
+.savings-badge {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    cursor: default;
+    /* Subtle pulse inherited from badge-pulse animation in existing CSS */
+}

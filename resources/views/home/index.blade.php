@@ -107,7 +107,13 @@
                                         @endif
                                         <span class="text-danger fw-bold">{{ $product->formatted_price }}</span>
                                         @if($product->savings_amount > 0)
-                                            <div><small class="text-success">{{ $product->savings_percentage }}% off</small></div>
+                                            <div class="mt-1">
+                                                <span class="badge bg-success savings-badge"
+                                                      data-bs-toggle="tooltip"
+                                                      title="Save {{ $product->formatted_savings }}">
+                                                    {{ $product->savings_percentage }}% off
+                                                </span>
+                                            </div>
                                         @endif
                                     </div>
                                     @guest

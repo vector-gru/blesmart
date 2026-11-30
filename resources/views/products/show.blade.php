@@ -126,7 +126,12 @@
                         @if($product->savings_amount > 0)
                             <tr class="font-rale font-size-14">
                                 <td class="pe-3">You Save:</td>
-                                <td class="text-danger">{{ $product->savings_percentage }}% off</td>
+                                <td>
+                                    <span class="badge bg-success savings-badge" data-bs-toggle="tooltip"
+                                        title="Save {{ $product->formatted_savings }}">
+                                        {{ $product->savings_percentage }}% off
+                                    </span>
+                                </td>
                             </tr>
                         @endif
                     </table>

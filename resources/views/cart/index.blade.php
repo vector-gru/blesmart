@@ -64,9 +64,10 @@
                                         @endif
                                         <div>{{ $p->formatted_price }}</div>
                                         @if($p->savings_amount > 0)
-                                            <small class="text-success" style="font-size:12px;">
-                                                Save {{ $p->savings_percentage }}%
-                                            </small>
+                                            <span class="badge bg-success savings-badge mt-1" data-bs-toggle="tooltip"
+                                                title="Save {{ $p->formatted_savings }}">
+                                                {{ $p->savings_percentage }}% off
+                                            </span>
                                         @endif
                                     </div>
                                 </div>
