@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductReview;
 use App\Models\User;
 use Illuminate\View\View;
 
@@ -17,6 +18,7 @@ class DashboardController extends Controller
         $orderCount       = Order::count();
         $pendingCount     = Order::where('status', 'pending')->count();
         $totalRevenue     = Order::whereIn('status', ['completed', 'processing'])->sum('total_amount');
+        $pendingReviewCount = ProductReview::pending()->count();
 
         $lowStockProducts = Product::active()
             ->where('stock_quantity', '<=', 5)
@@ -40,6 +42,7 @@ class DashboardController extends Controller
             'orderCount',
             'pendingCount',
             'totalRevenue',
+            'pendingReviewCount',
             'lowStockProducts',
             'recentOrders',
             'recentProducts',

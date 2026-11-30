@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 
 class Product extends Model
 {
@@ -201,22 +202,27 @@ class Product extends Model
      *           / (count_real + admin_weight)
      *
      * Falls back to 0 when no votes exist at all.
+     * Wrapped in a transaction and uses a single SQL aggregate to avoid
+     * the read-then-write race under concurrent submissions.
      */
     public function recomputeRating(): void
     {
-        $rows        = ProductRating::where('item_id', $this->item_id)->get(['rating']);
-        $realCount   = $rows->count();
-        $realSum     = $rows->sum('rating');
+        DB::transaction(function () {
+            $agg = DB::table('product_ratings')
+                      ->selectRaw('COUNT(*) as cnt, COALESCE(SUM(rating), 0) as s')
+                      ->where('item_id', $this->item_id)
+                      ->first();
 
-        $adminScore  = (float) ($this->admin_rating_score  ?? 0);
-        $adminWeight = (int)   ($this->admin_rating_weight ?? 0);
+            $adminScore  = (float) ($this->admin_rating_score  ?? 0);
+            $adminWeight = (int)   ($this->admin_rating_weight ?? 0);
 
-        $totalCount = $realCount + $adminWeight;
-        $totalSum   = $realSum   + ($adminScore * $adminWeight);
+            $totalCount = $agg->cnt + $adminWeight;
+            $totalSum   = $agg->s   + ($adminScore * $adminWeight);
 
-        $this->update([
-            'rating_average' => $totalCount > 0 ? round($totalSum / $totalCount, 2) : 0.0,
-            'rating_count'   => $realCount,
-        ]);
+            $this->update([
+                'rating_average' => $totalCount > 0 ? round($totalSum / $totalCount, 2) : 0.0,
+                'rating_count'   => $agg->cnt,
+            ]);
+        });
     }
 }

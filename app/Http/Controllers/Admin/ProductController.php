@@ -66,9 +66,13 @@ class ProductController extends Controller
     public function edit(Product $product): View
     {
         $product->load(['images', 'sizes']);
-        $categories = \App\Models\ProductCategory::ordered()->get();
+        $categories    = \App\Models\ProductCategory::ordered()->get();
+        // Pre-compute for the JS boost preview — keeps DB queries out of Blade templates
+        $ratingRealSum = DB::table('product_ratings')
+            ->where('item_id', $product->item_id)
+            ->sum('rating');
 
-        return view('admin.products.edit', compact('product', 'categories'));
+        return view('admin.products.edit', compact('product', 'categories', 'ratingRealSum'));
     }
 
     public function update(Request $request, Product $product): RedirectResponse
@@ -85,10 +89,11 @@ class ProductController extends Controller
                 ProductSize::where('item_id', $product->item_id)->delete();
                 $this->handleSizes($request, $product->item_id);
             }
-        });
 
-        // Recompute cached rating average now that boost fields may have changed
-        $product->refresh()->recomputeRating();
+            // Recompute inside the transaction so boost fields and rating_average
+            // are always consistent — a process kill can no longer leave them out of sync
+            $product->refresh()->recomputeRating();
+        });
 
         return redirect()->route('admin.products.index')
                          ->with('message', 'Product updated successfully.');

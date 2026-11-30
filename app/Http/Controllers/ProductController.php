@@ -30,11 +30,12 @@ class ProductController extends Controller
                            ->value('rating')
             : null;
 
-        // Approved public reviews + the current user's own pending review (if any)
+        // Approved public reviews (most recent 20) + the current user's own review if any
         $reviews = ProductReview::with('user')
             ->where('item_id', $product->item_id)
             ->approved()
             ->latest()
+            ->take(20)
             ->get();
 
         $userReview = auth()->check()

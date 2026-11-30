@@ -73,6 +73,34 @@
         </div>
     </div>
 
+    {{-- Pending reviews notification ---------------------------------------- --}}
+    @if($pendingReviewCount > 0)
+        <div class="row g-3 mb-3">
+            <div class="col-12">
+                <div class="card border-warning border-2">
+                    <div class="card-body d-flex align-items-center gap-3 py-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                            style="width:46px;height:46px;background:rgba(255,193,7,.15);">
+                            <i class="fas fa-comment-dots fa-lg text-warning"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">
+                                {{ $pendingReviewCount }} customer {{ Str::plural('review', $pendingReviewCount) }} waiting for
+                                your approval
+                            </div>
+                            <div class="text-muted small">
+                                Reviews are hidden from other customers until you approve them.
+                            </div>
+                        </div>
+                        <a href="{{ route('admin.reviews.index') }}" class="btn btn-warning btn-sm flex-shrink-0">
+                            <i class="fas fa-check-circle me-1"></i> Review Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div class="row g-3">
 
         {{-- Recent Orders --}}

@@ -272,9 +272,7 @@
             if (!scoreEl || !weightEl) return;
 
             var realCount = {{ $product->rating_count }};
-            var realSum = {{ $product->rating_count > 0
-        ? \App\Models\ProductRating::where('item_id', $product->item_id)->sum('rating')
-        : 0 }};
+            var realSum = {{ (int) $ratingRealSum }};
 
             function renderBoostStars(avg) {
                 var html = '';

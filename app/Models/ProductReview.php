@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProductReview extends Model
 {
-    protected $fillable = ['item_id', 'user_id', 'comment', 'is_approved'];
+    protected $fillable = ['item_id', 'user_id', 'comment'];
 
     protected function casts(): array
     {

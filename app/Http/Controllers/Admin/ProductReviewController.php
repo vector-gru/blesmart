@@ -7,6 +7,7 @@ use App\Models\ProductReview;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class ProductReviewController extends Controller
@@ -33,7 +34,10 @@ class ProductReviewController extends Controller
 
     public function approve(ProductReview $review): JsonResponse
     {
-        $review->update(['is_approved' => true]);
+        // Explicit assignment — is_approved is not in $fillable by design
+        $review->is_approved = true;
+        $review->save();
+        Cache::forget('admin.pending_reviews_badge');
 
         return response()->json(['is_approved' => true]);
     }
@@ -41,6 +45,7 @@ class ProductReviewController extends Controller
     public function destroy(ProductReview $review): RedirectResponse
     {
         $review->delete();
+        Cache::forget('admin.pending_reviews_badge');
 
         return back()->with('message', 'Review deleted.');
     }

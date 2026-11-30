@@ -68,12 +68,18 @@
                             </a>
                         </li>
                         <li class="nav-item mt-1">
+                            @php
+                                $pendingReviewsBadge = \Illuminate\Support\Facades\Cache::remember(
+                                    'admin.pending_reviews_badge',
+                                    60,
+                                    fn() => \App\Models\ProductReview::pending()->count()
+                                );
+                            @endphp
                             <a class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}"
                                 href="{{ route('admin.reviews.index') }}">
                                 <i class="fas fa-comments me-2"></i> Reviews
-                                @php $pendingReviews = \App\Models\ProductReview::pending()->count(); @endphp
-                                @if($pendingReviews > 0)
-                                    <span class="badge bg-warning text-dark ms-1">{{ $pendingReviews }}</span>
+                                @if($pendingReviewsBadge > 0)
+                                    <span class="badge bg-warning text-dark ms-1">{{ $pendingReviewsBadge }}</span>
                                 @endif
                             </a>
                         </li>
@@ -115,6 +121,19 @@
                     <div class="alert alert-danger alert-dismissible fade show">
                         {{ session('error') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                @endif
+
+                {{-- Pending reviews banner — shown on every admin page except the reviews page --}}
+                @if(($pendingReviewsBadge ?? 0) > 0 && !request()->routeIs('admin.reviews.*'))
+                    <div class="alert alert-warning alert-dismissible d-flex align-items-center gap-2 py-2 mb-3">
+                        <i class="fas fa-comment-dots flex-shrink-0"></i>
+                        <span>
+                            <strong>{{ $pendingReviewsBadge }} pending
+                                {{ Str::plural('review', $pendingReviewsBadge) }}</strong>
+                            — <a href="{{ route('admin.reviews.index') }}" class="alert-link">View &amp; approve →</a>
+                        </span>
+                        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
 

@@ -226,14 +226,15 @@
                     <h6 class="font-rubik">Customer Reviews</h6>
                     <hr>
 
-                    {{-- User's own pending review (visible only to them) --}}
+                    {{-- Author's own pending review appears first, styled identically
+                    to approved reviews — no approval language shown to the user --}}
                     @if($userReview && !$userReview->is_approved)
-                        <div class="alert alert-warning d-flex gap-3 align-items-start py-2 mb-3">
-                            <i class="fas fa-clock mt-1"></i>
-                            <div>
-                                <strong class="d-block">Your review is pending approval</strong>
-                                <span class="font-size-14">{{ $userReview->comment }}</span>
+                        <div class="border rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong class="font-size-14">{{ auth()->user()->username }}</strong>
+                                <small class="text-muted">{{ $userReview->created_at->format('d M Y') }}</small>
                             </div>
+                            <p class="mb-0 font-size-14 font-rale">{{ $userReview->comment }}</p>
                         </div>
                     @endif
 
@@ -278,13 +279,8 @@
                                 </div>
                                 <button type="submit" class="btn btn-sm btn-primary">
                                     <i class="fas fa-paper-plane me-1"></i>
-                                    {{ $userReview ? 'Update Review' : 'Submit Review' }}
+                                    {{ $userReview ? 'Update Review' : 'Post Review' }}
                                 </button>
-                                @if($userReview)
-                                    <small class="text-muted ms-2">
-                                        Editing resets approval — your updated comment will be reviewed again.
-                                    </small>
-                                @endif
                             </form>
                         @else
                             <p class="text-muted font-size-14">

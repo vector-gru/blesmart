@@ -131,11 +131,10 @@ class ProductReviewTest extends TestCase
         $product = Product::factory()->create(['is_active' => true]);
 
         $review = ProductReview::create([
-            'item_id'     => $product->item_id,
-            'user_id'     => $user->id,
-            'comment'     => 'Very happy with this purchase.',
-            'is_approved' => false,
-        ]);
+            'item_id' => $product->item_id,
+            'user_id' => $user->id,
+            'comment' => 'Very happy with this purchase.',
+        ]); // is_approved defaults to false
 
         $this->actingAs($admin)
              ->patchJson(route('admin.reviews.approve', $review))
@@ -155,11 +154,10 @@ class ProductReviewTest extends TestCase
         $product = Product::factory()->create(['is_active' => true]);
 
         $review = ProductReview::create([
-            'item_id'     => $product->item_id,
-            'user_id'     => $user->id,
-            'comment'     => 'Spam content.',
-            'is_approved' => false,
-        ]);
+            'item_id' => $product->item_id,
+            'user_id' => $user->id,
+            'comment' => 'Spam content.',
+        ]); // is_approved defaults to false
 
         $this->actingAs($admin)
              ->delete(route('admin.reviews.destroy', $review))
@@ -184,12 +182,13 @@ class ProductReviewTest extends TestCase
         $user    = User::factory()->create();
         $product = Product::factory()->create(['is_active' => true]);
 
-        ProductReview::create([
-            'item_id'     => $product->item_id,
-            'user_id'     => $user->id,
-            'comment'     => 'Absolutely love this!',
-            'is_approved' => true,
+        $review = ProductReview::create([
+            'item_id' => $product->item_id,
+            'user_id' => $user->id,
+            'comment' => 'Absolutely love this!',
         ]);
+        $review->is_approved = true;
+        $review->save();
 
         $this->get(route('product.show', $product->item_id))
              ->assertOk()
@@ -201,12 +200,11 @@ class ProductReviewTest extends TestCase
         [$author, $visitor] = User::factory()->count(2)->create();
         $product = Product::factory()->create(['is_active' => true]);
 
-        ProductReview::create([
-            'item_id'     => $product->item_id,
-            'user_id'     => $author->id,
-            'comment'     => 'Secret pending review.',
-            'is_approved' => false,
-        ]);
+        $review = ProductReview::create([
+            'item_id' => $product->item_id,
+            'user_id' => $author->id,
+            'comment' => 'Secret pending review.',
+        ]); // is_approved stays false
 
         // Another logged-in user should NOT see the pending review
         $this->actingAs($visitor)
@@ -223,10 +221,12 @@ class ProductReviewTest extends TestCase
         $this->actingAs($user)
              ->post(route('product.review.store', $product->item_id), ['comment' => 'My pending comment.']);
 
+        // The author sees their own review immediately (no "pending" language shown to them)
         $this->actingAs($user)
              ->get(route('product.show', $product->item_id))
              ->assertOk()
              ->assertSee('My pending comment.')
-             ->assertSee('pending approval');
+             ->assertDontSee('pending approval')
+             ->assertDontSee('awaiting');
     }
 }
