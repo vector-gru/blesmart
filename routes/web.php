@@ -11,12 +11,14 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 // ── Public ───────────────────────────────────────────────────────────────────
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/product/{product}', [ProductController::class, 'show'])->name('product.show');
 Route::get('/about-delivery', [PageController::class, 'delivery'])->name('about-delivery');
 Route::get('/privacy-terms', [PageController::class, 'privacyTerms'])->name('privacy-terms');
@@ -49,7 +51,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/wishlist/move-to-cart/{itemId}', [WishlistController::class, 'moveToCart'])->name('wishlist.move-to-cart');
 
     // ── Orders ───────────────────────────────────────────────────────────────
+    Route::get('/my-orders', [OrderController::class, 'myOrders'])->name('orders.my');
     Route::post('/order/process', [OrderController::class, 'process'])->name('order.process');
+    Route::get('/order/confirmed/{orderNumber}', [OrderController::class, 'confirmed'])->name('order.confirmed');
 });
 
 // ── Admin ─────────────────────────────────────────────────────────────────────
@@ -66,6 +70,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
          ->name('products.delete-image');
     Route::delete('products/{product}/sizes/{size}', [AdminProductController::class, 'deleteSize'])
          ->name('products.delete-size');
+    Route::patch('products/{product}/images/{image}/primary', [AdminProductController::class, 'setPrimaryImage'])
+         ->name('products.set-primary-image');
+    Route::patch('products/{product}/stock', [AdminProductController::class, 'updateStock'])
+         ->name('products.update-stock');
 
     // Orders
     Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
@@ -75,4 +83,32 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
     Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->name('users.update-status');
     Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+
+    // Admin profile
+    Route::get('profile', [\App\Http\Controllers\Admin\ProfileController::class, 'show'])->name('profile');
+    Route::patch('profile', [\App\Http\Controllers\Admin\ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('profile/password', [\App\Http\Controllers\Admin\ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    // Site pages (privacy, terms, about, delivery)
+    Route::get('pages', [\App\Http\Controllers\Admin\PageController::class, 'index'])->name('pages.index');
+    Route::get('pages/{sitePage}/edit', [\App\Http\Controllers\Admin\PageController::class, 'edit'])->name('pages.edit');
+    Route::patch('pages/{sitePage}', [\App\Http\Controllers\Admin\PageController::class, 'update'])->name('pages.update');
+
+    // Product categories
+    Route::get('categories', [\App\Http\Controllers\Admin\CategoryController::class, 'index'])->name('categories.index');
+    Route::post('categories', [\App\Http\Controllers\Admin\CategoryController::class, 'store'])->name('categories.store');
+    Route::patch('categories/{category}', [\App\Http\Controllers\Admin\CategoryController::class, 'update'])->name('categories.update');
+    Route::delete('categories/{category}', [\App\Http\Controllers\Admin\CategoryController::class, 'destroy'])->name('categories.destroy');
+
+    // Promo banners
+    Route::resource('promo-banners', \App\Http\Controllers\Admin\PromoBannerController::class)
+         ->names('promo-banners');
+    Route::patch('promo-banners/{promoBanner}/toggle', [\App\Http\Controllers\Admin\PromoBannerController::class, 'toggleActive'])
+         ->name('promo-banners.toggle');
+
+    // Hero banners (top-of-page carousel)
+    Route::resource('hero-banners', \App\Http\Controllers\Admin\HeroBannerController::class)
+         ->names('hero-banners');
+    Route::patch('hero-banners/{heroBanner}/toggle', [\App\Http\Controllers\Admin\HeroBannerController::class, 'toggleActive'])
+         ->name('hero-banners.toggle');
 });

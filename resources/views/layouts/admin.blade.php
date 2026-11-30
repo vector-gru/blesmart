@@ -44,9 +44,39 @@
                                 <i class="fas fa-users me-2"></i> Users
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"
+                                href="{{ route('admin.categories.index') }}">
+                                <i class="fas fa-tags me-2"></i> Categories
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.promo-banners.*') ? 'active' : '' }}"
+                                href="{{ route('admin.promo-banners.index') }}">
+                                <i class="fas fa-images me-2"></i> Promo Banners
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.hero-banners.*') ? 'active' : '' }}"
+                                href="{{ route('admin.hero-banners.index') }}">
+                                <i class="fas fa-photo-video me-2"></i> Hero Banners
+                            </a>
+                        </li>
                         <li class="nav-item mt-4">
                             <a class="nav-link" href="{{ route('home') }}">
                                 <i class="fas fa-external-link-alt me-2"></i> View Store
+                            </a>
+                        </li>
+                        <li class="nav-item mt-1">
+                            <a class="nav-link {{ request()->routeIs('admin.pages.*') ? 'active' : '' }}"
+                                href="{{ route('admin.pages.index') }}">
+                                <i class="fas fa-file-alt me-2"></i> Pages
+                            </a>
+                        </li>
+                        <li class="nav-item mt-1">
+                            <a class="nav-link {{ request()->routeIs('admin.profile') ? 'active' : '' }}"
+                                href="{{ route('admin.profile') }}">
+                                <i class="fas fa-user-cog me-2"></i> My Profile
                             </a>
                         </li>
                         <li class="nav-item mt-2">

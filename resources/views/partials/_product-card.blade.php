@@ -1,57 +1,78 @@
 {{--
-    Reusable product card.
-    Props: $product (Product model)
-    Uses $cartItemIds / $wishlistItemIds from view composer.
+Reusable product card for carousel/grid sections.
+Required: $product (Product model)
+Injected by ViewComposer: $cartItemIds, $wishlistItemIds
 --}}
 <div class="item py-2">
     <div class="product font-rale">
-        <a href="{{ route('product.show', $product->item_id) }}">
-            @if($product->primaryImagePath)
-                <img src="{{ $product->images->where('is_primary', true)->first()->url ?? asset('assets/products/1.png') }}"
-                     alt="{{ $product->item_name }}" class="img-fluid">
-            @else
-                <img src="{{ asset('assets/products/1.png') }}"
-                     alt="{{ $product->item_name }}" class="img-fluid">
+
+        {{-- Image with optional out-of-stock overlay --}}
+        <div class="position-relative">
+            <a href="{{ route('product.show', $product->item_id) }}">
+                <div class="product-img-wrap">
+                    @if($product->primaryImagePath)
+                        <img src="{{ $product->images->where('is_primary', true)->first()?->url ?? asset('assets/products/1.png') }}"
+                            alt="{{ $product->item_name }}" loading="lazy">
+                    @else
+                        <img src="{{ asset('assets/products/1.png') }}" alt="{{ $product->item_name }}" loading="lazy">
+                    @endif
+                </div>
+            </a>
+            @if(!$product->is_in_stock)
+                <span class="oos-badge">Out of Stock</span>
             @endif
-        </a>
-        <div class="text-center">
-            <h6>{{ $product->item_name }}</h6>
+        </div>
+
+        {{-- Card body --}}
+        <div class="text-center mt-2 px-1">
+            <h6 class="product-name" title="{{ $product->item_name }}">
+                {{ $product->item_name }}
+            </h6>
             <div class="rating text-warning font-size-12">
                 <i class="fas fa-star"></i><i class="fas fa-star"></i>
                 <i class="fas fa-star"></i><i class="fas fa-star"></i>
                 <i class="far fa-star"></i>
             </div>
-            <div class="price py-2">
+
+            {{-- Pricing --}}
+            <div class="price py-1">
                 @if($product->old_price && $product->old_price > $product->item_price)
-                    <span class="text-muted text-decoration-line-through">
+                    <div class="text-muted text-decoration-line-through" style="font-size:11px;">
                         {{ $product->formatted_old_price }}
-                    </span><br>
+                    </div>
                 @endif
                 <span class="text-danger fw-bold">{{ $product->formatted_price }}</span>
                 @if($product->savings_amount > 0)
-                    <br>
-                    <small class="text-success">
-                        Save {{ $product->formatted_price }} ({{ $product->savings_percentage }}% off)
-                    </small>
+                    <div>
+                        <small class="text-success">
+                            Save {{ $product->formatted_savings }} ({{ $product->savings_percentage }}% off)
+                        </small>
+                    </div>
                 @endif
             </div>
 
+            {{-- Cart button --}}
             @guest
-                <a href="{{ route('login') }}" class="btn btn-warning font-size-12">Add to Cart</a>
+                <a href="{{ route('login') }}" class="btn btn-warning btn-sm mt-1" style="font-size:12px;">
+                    Add to Cart
+                </a>
             @else
-                @if(in_array($product->item_id, $cartItemIds))
-                    <button type="button" disabled class="btn btn-success font-size-12">
+                @if(!$product->is_in_stock)
+                    <button disabled class="btn btn-secondary btn-sm mt-1" style="font-size:12px;">
+                        Out of Stock
+                    </button>
+                @elseif(in_array($product->item_id, $cartItemIds))
+                    <button disabled class="btn btn-success btn-sm mt-1" style="font-size:12px;">
                         <i class="fas fa-check"></i> In Cart
                     </button>
                 @else
-                    <button type="button"
-                            class="btn btn-warning font-size-12 add-to-cart-btn"
-                            data-item-id="{{ $product->item_id }}"
-                            data-url="{{ route('cart.add') }}">
+                    <button type="button" class="btn btn-warning btn-sm mt-1 add-to-cart-btn" style="font-size:12px;"
+                        data-item-id="{{ $product->item_id }}" data-url="{{ route('cart.add') }}">
                         Add to Cart
                     </button>
                 @endif
             @endguest
         </div>
+
     </div>
 </div>

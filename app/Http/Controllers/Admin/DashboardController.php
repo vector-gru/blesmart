@@ -12,9 +12,17 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        $productCount = Product::count();
-        $userCount    = User::count();
-        $orderCount   = Order::count();
+        $productCount     = Product::count();
+        $userCount        = User::count();
+        $orderCount       = Order::count();
+        $pendingCount     = Order::where('status', 'pending')->count();
+        $totalRevenue     = Order::whereIn('status', ['completed', 'processing'])->sum('total_amount');
+
+        $lowStockProducts = Product::active()
+            ->where('stock_quantity', '<=', 5)
+            ->orderBy('stock_quantity')
+            ->limit(8)
+            ->get();
 
         $recentOrders = Order::with('user')
             ->latest()
@@ -30,6 +38,9 @@ class DashboardController extends Controller
             'productCount',
             'userCount',
             'orderCount',
+            'pendingCount',
+            'totalRevenue',
+            'lowStockProducts',
             'recentOrders',
             'recentProducts',
         ));

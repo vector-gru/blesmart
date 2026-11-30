@@ -13,7 +13,7 @@ class ProductModelTest extends TestCase
     {
         $product = new Product(['item_price' => 50000, 'currency' => 'XAF']);
 
-        $this->assertEquals('50,000.00 XAF', $product->formatted_price);
+        $this->assertEquals('50,000.00 FCFA', $product->formatted_price);
     }
 
     public function test_formats_usd_price_with_dollar_sign(): void
@@ -34,7 +34,7 @@ class ProductModelTest extends TestCase
     {
         $product = new Product(['item_price' => 50000, 'old_price' => 70000, 'currency' => 'XAF']);
 
-        $this->assertEquals('70,000.00 XAF', $product->formatted_old_price);
+        $this->assertEquals('70,000.00 FCFA', $product->formatted_old_price);
     }
 
     // ── Savings ──────────────────────────────────────────────────────────

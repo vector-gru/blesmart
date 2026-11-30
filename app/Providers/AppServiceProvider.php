@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Models\Cart;
+use App\Models\ProductCategory;
 use App\Models\Wishlist;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -14,6 +16,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Use Bootstrap 5 pagination links throughout the app
+        Paginator::useBootstrapFive();
+
         // Register on '*' so partials (@include) also receive the variables.
         // A layouts-only scope was tried but broke product card partials because
         // Blade captures child sections before the layout composer fires.
@@ -47,7 +52,14 @@ class AppServiceProvider extends ServiceProvider
                 );
             }
 
-            $view->with(app($cacheKey));
+            // Cache nav categories for the lifetime of this request (same pattern as cart data)
+            $catCacheKey = '_blesmart.view_nav_categories';
+            if (! app()->bound($catCacheKey)) {
+                app()->instance($catCacheKey, ProductCategory::ordered()->get(['id', 'name', 'slug']));
+            }
+            $navCategories = app($catCacheKey);
+
+            $view->with(array_merge(app($cacheKey), compact('navCategories')));
         });
     }
 }

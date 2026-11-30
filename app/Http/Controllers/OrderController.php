@@ -8,10 +8,35 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\View\View;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
+    public function myOrders(): View
+    {
+        $orders = Order::where('user_id', auth()->id())
+            ->with('items.product')
+            ->latest()
+            ->paginate(10);
+
+        return view('orders.my-orders', compact('orders'));
+    }
+
+    public function confirmed(string $orderNumber): View|\Illuminate\Http\RedirectResponse
+    {
+        $order = Order::where('order_number', $orderNumber)
+            ->where('user_id', auth()->id())
+            ->with('items.product')
+            ->first();
+
+        if (! $order) {
+            return redirect()->route('home');
+        }
+
+        return view('orders.confirmed', compact('order'));
+    }
+
     public function process(): JsonResponse
     {
         $user      = auth()->user();
@@ -73,7 +98,7 @@ class OrderController extends Controller
             $message .= "Items:\n{$itemsText}\n\n";
             $message .= "Total: {$currency} " . number_format($totalAmount, 2);
 
-            $phone = env('SHOP_WHATSAPP_NUMBER', '+237678509520');
+            $phone = config('services.whatsapp.number');
 
             return response()->json([
                 'success'         => true,

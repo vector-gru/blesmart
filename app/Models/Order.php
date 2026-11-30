@@ -41,7 +41,7 @@ class Order extends Model
     {
         $formatted = number_format($this->total_amount, 2);
 
-        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' XAF';
+        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' FCFA';
     }
 
     public function getStatusBadgeAttribute(): string

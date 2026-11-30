@@ -211,3 +211,763 @@ button:focus {
     background: rgba(255, 255, 255, 0.1);
     border-radius: 4px;
 }
+
+/* ── Product card ────────────────────────────────────────────────────── */
+.product-img-wrap {
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #fff;
+}
+.product-img-wrap img {
+    max-height: 170px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    transition: transform .4s ease;
+}
+.product:hover .product-img-wrap img { transform: scale(1.06); }
+
+.product-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
+    font-size: 13px;
+    line-height: 1.3;
+    margin-bottom: 2px;
+}
+
+.oos-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: #dc3545;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ── Toast notifications ─────────────────────────────────────────────── */
+.toast-stack {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    z-index: 11000;
+    min-width: 280px;
+    max-width: 360px;
+}
+
+/* ── Floating WhatsApp contact button ────────────────────────────────── */
+.wa-float {
+    position: fixed;
+    bottom: 28px;
+    right: 22px;
+    z-index: 10500;
+    background: #25D366;
+    color: #fff;
+    border-radius: 50px;
+    padding: 12px 18px;
+    font-size: 20px;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(37,211,102,.45);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.wa-float:hover {
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(37,211,102,.55);
+}
+.wa-float .wa-label { font-size: 13px; font-weight: 600; }
+
+/* ── Order confirmation page ─────────────────────────────────────────── */
+.order-confirmed-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #d4edda;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 36px;
+    color: #28a745;
+}
+
+/* ── Product image lightbox ──────────────────────────────────────────── */
+.lightbox-trigger {
+    cursor: zoom-in;
+}
+#lightboxModal .modal-dialog {
+    max-width: min(92vw, 820px);
+}
+#lightboxModal .modal-content {
+    background: rgba(0,0,0,.92);
+    border: none;
+}
+#lightboxModal .modal-body {
+    padding: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+}
+#lightboxModal .lightbox-img {
+    max-height: 82vh;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+    margin: auto;
+}
+.lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,.18);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 10;
+    transition: background .2s;
+}
+.lightbox-nav:hover { background: rgba(255,255,255,.35); }
+.lightbox-nav.prev { left: 10px; }
+.lightbox-nav.next { right: 10px; }
+.lightbox-counter {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,.7);
+    font-size: 12px;
+}
+#lightboxModal .btn-close-white {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    z-index: 20;
+    filter: invert(1);
+    opacity: .8;
+}
+
+/* ── Admin image upload preview ──────────────────────────────────────── */
+.upload-preview-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+.upload-preview-item {
+    position: relative;
+    width: 72px;
+    height: 72px;
+}
+.upload-preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #dee2e6;
+}
+.upload-preview-item .rm-preview {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #dc3545;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+}
+
+/* ── Inline stock edit ───────────────────────────────────────────────── */
+.stock-badge { cursor: pointer; }
+.stock-badge:hover { opacity: .8; }
+.stock-inline-input {
+    width: 72px;
+    height: 26px;
+    padding: 2px 6px;
+    font-size: 13px;
+}
+
+/* ── Set primary image button ────────────────────────────────────────── */
+.set-primary-btn.is-primary {
+    background: #28a745;
+    border-color: #28a745;
+    color: #fff;
+    pointer-events: none;
+}
+
+/* ── Back to top button ──────────────────────────────────────────────── */
+.back-to-top {
+    position: fixed;
+    bottom: 90px;   /* sits above the WhatsApp float button */
+    right: 22px;
+    z-index: 10400;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #003859;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.25);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .25s ease, visibility .25s ease, transform .25s ease, background .2s;
+}
+.back-to-top.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+.back-to-top:hover { background: #00A5C4; }
+
+/* ── Sticky header ───────────────────────────────────────────────────── */
+#header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;      /* above Bootstrap modals (1050) is intentional; keep below them */
+    transition: box-shadow .25s ease;
+}
+/* Subtle shadow appears once the user has scrolled away from the top */
+#header.scrolled {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .18);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+/* ANIMATIONS                                                             */
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* ── Page fade-in ────────────────────────────────────────────────────── */
+@keyframes _page-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+body { animation: _page-in .35s ease; }
+
+/* ── Scroll reveal ───────────────────────────────────────────────────── */
+.reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .55s ease, transform .55s ease;
+}
+.reveal.in-view {
+    opacity: 1;
+    transform: none;
+}
+/* Stagger siblings inside a grid/carousel context */
+.reveal-stagger .reveal:nth-child(1) { transition-delay: .00s; }
+.reveal-stagger .reveal:nth-child(2) { transition-delay: .08s; }
+.reveal-stagger .reveal:nth-child(3) { transition-delay: .16s; }
+.reveal-stagger .reveal:nth-child(4) { transition-delay: .24s; }
+.reveal-stagger .reveal:nth-child(5) { transition-delay: .32s; }
+.reveal-stagger .reveal:nth-child(n+6) { transition-delay: .40s; }
+
+/* ── Product card hover lift ─────────────────────────────────────────── */
+.product {
+    transition: transform .25s ease, box-shadow .25s ease;
+    border-radius: 8px;
+}
+.product:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .13);
+}
+/* Don't double-animate the inner image on card hover — keep only image zoom */
+.product:hover .product-img-wrap img {
+    transform: scale(1.06); /* already defined above but keep consistent */
+}
+
+/* ── Button active press feedback ────────────────────────────────────── */
+.btn {
+    /* Extend Bootstrap's existing transition to include transform */
+    transition: color .15s ease-in-out,
+                background-color .15s ease-in-out,
+                border-color .15s ease-in-out,
+                box-shadow .15s ease-in-out,
+                transform .12s ease;
+}
+.btn:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+/* ── Cart badge pulse ────────────────────────────────────────────────── */
+@keyframes _badge-pulse {
+    0%   { transform: scale(1);    }
+    35%  { transform: scale(1.45); }
+    65%  { transform: scale(0.9);  }
+    100% { transform: scale(1);    }
+}
+.cart-count.pulse {
+    animation: _badge-pulse .4s cubic-bezier(.36,.07,.19,.97);
+}
+
+/* ── WhatsApp float entrance (after short delay) ─────────────────────── */
+.wa-float {
+    animation: _wa-entrance .55s ease .4s both;
+}
+@keyframes _wa-entrance {
+    from { opacity: 0; transform: translateY(18px) scale(0.85); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ── Smooth transitions for nav links ───────────────────────────────── */
+.nav-link {
+    transition: color .2s ease, opacity .2s ease, background-color .2s ease;
+}
+
+/* ── Dropdown menu slide-down ────────────────────────────────────────── */
+.dropdown-menu {
+    animation: _dropdown-in .2s ease;
+    transform-origin: top center;
+}
+@keyframes _dropdown-in {
+    from { opacity: 0; transform: scaleY(0.92) translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ── Toast entrance (slide in from right) ───────────────────────────── */
+.toast {
+    animation: _toast-in .3s ease !important;
+}
+@keyframes _toast-in {
+    from { opacity: 0; transform: translateX(28px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ── Section heading accent line grow ───────────────────────────────── */
+#top-sale hr, #new-phones hr, #fairly-used hr, #special-price hr,
+#blogs hr, #cart hr, section hr.mt-0, section > .container > hr {
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform .6s ease;
+}
+section.in-view hr.mt-0,
+section.in-view > .container > hr,
+#top-sale.in-view   hr,
+#new-phones.in-view hr,
+#fairly-used.in-view hr,
+#special-price.in-view hr {
+    transform: scaleX(1);
+}
+
+/* ── Navbar scroll behaviour ─────────────────────────────────────────── */
+
+/* Extend the existing #header transition to include transform           */
+#header {
+    transition: transform .35s cubic-bezier(.4, 0, .2, 1),
+                box-shadow .25s ease;
+}
+
+/* Slide completely out of view when user scrolls down                  */
+#header.nav-hidden {
+    transform: translateY(-100%);
+    pointer-events: none;   /* links under it shouldn't be clickable    */
+}
+#header:not(.nav-hidden) { pointer-events: auto; }
+
+/* Shrink navbar padding after the user has scrolled away from the top  */
+#header .navbar {
+    padding-top: .5rem;
+    padding-bottom: .5rem;
+    transition: padding-top .3s ease, padding-bottom .3s ease;
+}
+#header.scrolled .navbar {
+    padding-top: .2rem;
+    padding-bottom: .2rem;
+}
+
+/* Shrink the logo image slightly when navbar is in compact mode        */
+#header .navbar-brand img {
+    transition: width .3s ease, height .3s ease;
+}
+#header.scrolled .navbar-brand img {
+    width: 30px !important;
+    height: 30px !important;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+/* PROMO BANNER CAROUSEL                                                   */
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+#promo-banner-section { overflow: hidden; }
+
+.promo-banner-slide {
+    min-height: 220px;
+    display:    flex !important;
+    align-items: center;
+    padding:    2.5rem 0;
+    position:   relative;
+    overflow:   hidden;
+}
+
+/* Decorative circles for depth */
+.promo-banner-slide::before,
+.promo-banner-slide::after {
+    content:        '';
+    position:       absolute;
+    border-radius:  50%;
+    pointer-events: none;
+    background:     rgba(255,255,255,.07);
+}
+.promo-banner-slide::before {
+    width: 380px; height: 380px;
+    top: -120px; right: -60px;
+}
+.promo-banner-slide::after {
+    width: 220px; height: 220px;
+    bottom: -80px; left: 25%;
+    background: rgba(255,255,255,.04);
+}
+
+.banner-content { position: relative; z-index: 2; }
+
+.banner-title {
+    font-size:      2.1rem;
+    font-weight:    900;
+    color:          #fff;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    line-height:    1.2;
+    margin-bottom:  .5rem;
+    text-shadow:    0 2px 10px rgba(0,0,0,.25);
+}
+
+.banner-subtitle {
+    color:         rgba(255,255,255,.88);
+    font-size:     1rem;
+    margin-bottom: 1.6rem;
+}
+
+/* CTA button */
+.banner-cta {
+    display:         inline-flex;
+    align-items:     center;
+    gap:             .5rem;
+    background:      #fff;
+    color:           #333 !important;
+    font-weight:     700;
+    padding:         .65rem 1.8rem;
+    border-radius:   50px;
+    text-decoration: none !important;
+    transition:      transform .2s ease, box-shadow .2s ease;
+    animation:       banner-pulse 2.6s ease-in-out infinite;
+}
+.banner-cta:hover {
+    transform:  translateY(-2px) scale(1.04);
+    box-shadow: 0 6px 20px rgba(0,0,0,.2);
+}
+@keyframes banner-pulse {
+    0%,100% { box-shadow: 0 0 0 0   rgba(255,255,255,.55); }
+    50%      { box-shadow: 0 0 0 12px rgba(255,255,255,0); }
+}
+
+/* Hero image on the right */
+.banner-image {
+    position: relative; z-index: 2;
+    text-align: right;
+}
+.banner-image img {
+    max-height: 180px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,.3));
+}
+
+/* ── Slide entrance animations (triggered by .owl-item.active) ─────────── */
+.owl-item .banner-title,
+.owl-item .banner-subtitle,
+.owl-item .banner-cta,
+.owl-item .banner-image {
+    opacity: 0;
+}
+.owl-item.active .banner-title {
+    animation: banner-text-in .55s cubic-bezier(.22,1,.36,1) .05s forwards;
+}
+.owl-item.active .banner-subtitle {
+    animation: banner-text-in .55s cubic-bezier(.22,1,.36,1) .2s forwards;
+}
+.owl-item.active .banner-cta {
+    animation: banner-text-in .55s cubic-bezier(.22,1,.36,1) .35s forwards,
+               banner-pulse 2.6s ease-in-out .95s infinite;
+}
+.owl-item.active .banner-image {
+    animation: banner-img-in .65s cubic-bezier(.22,1,.36,1) .15s forwards;
+}
+@keyframes banner-text-in {
+    from { opacity: 0; transform: translateX(-34px); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes banner-img-in {
+    from { opacity: 0; transform: translateX(34px) scale(.95); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ── Owl nav / dots for the promo carousel ─────────────────────────────── */
+#promo-banner-section .owl-nav button.owl-prev,
+#promo-banner-section .owl-nav button.owl-next {
+    position:    absolute;
+    top:         50%;
+    transform:   translateY(-50%);
+    background:  rgba(255,255,255,.18) !important;
+    color:       #fff !important;
+    width:       44px;
+    height:      44px;
+    border-radius: 50% !important;
+    display:     flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size:   18px !important;
+    transition:  background .2s, transform .2s !important;
+    z-index:     10;
+}
+#promo-banner-section .owl-nav button.owl-prev { left:  14px; }
+#promo-banner-section .owl-nav button.owl-next { right: 14px; }
+#promo-banner-section .owl-nav button:hover {
+    background: rgba(255,255,255,.38) !important;
+    transform: translateY(-50%) scale(1.1) !important;
+}
+#promo-banner-section .owl-dots {
+    text-align: center;
+    padding: .6rem 0 .2rem;
+}
+#promo-banner-section .owl-dots button.owl-dot span {
+    background: rgba(0,56,89,.2) !important;
+    width: 10px; height: 10px;
+    transition: background .2s, transform .2s !important;
+}
+#promo-banner-section .owl-dots button.owl-dot.active span {
+    background: #003859 !important;
+    transform: scale(1.3);
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .promo-banner-slide { min-height: 160px; padding: 1.6rem 0; }
+    .banner-title  { font-size: 1.35rem; }
+    .banner-subtitle { font-size: .85rem; margin-bottom: 1.1rem; }
+    .banner-cta  { padding: .5rem 1.2rem; font-size: .85rem; }
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+/* HERO BANNER CAROUSEL (top of home page)                                */
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* Container */
+#hero-banner-section { overflow: hidden; }
+
+/* Individual slide */
+.hero-slide {
+    min-height: 360px;
+    display:    flex !important;
+    align-items: center;
+    padding:    2.5rem 0;
+    position:   relative;
+    overflow:   hidden;
+}
+
+/* Soft decorative circle behind product image */
+.hero-img-wrap {
+    position:   relative;
+    text-align: right;
+}
+.hero-img-wrap::before {
+    content:        '';
+    position:       absolute;
+    width:  340px; height: 340px;
+    border-radius: 50%;
+    top: 50%; right: 10%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,.18);
+    pointer-events: none;
+    z-index: 0;
+}
+.hero-img-wrap img {
+    max-height:   280px;
+    max-width:    100%;
+    object-fit:   contain;
+    position:     relative;
+    z-index:      1;
+    filter:       drop-shadow(0 12px 32px rgba(0,0,0,.18));
+}
+
+/* ── Light theme ───────────────────────────────────────────────────────── */
+.hero-slide.theme-light .hero-label {
+    display:        block;
+    font-size:      .78rem;
+    font-weight:    700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color:          #00A5C4;
+    margin-bottom:  .5rem;
+}
+.hero-slide.theme-light .hero-title {
+    font-size:   2.6rem;
+    font-weight: 800;
+    color:       #1a1a2e;
+    line-height: 1.18;
+    margin-bottom: .6rem;
+}
+.hero-slide.theme-light .hero-desc {
+    font-size:     .95rem;
+    color:         #555;
+    max-width:     440px;
+    margin-bottom: 1.8rem;
+    line-height:   1.6;
+}
+.hero-slide.theme-light .hero-cta {
+    display:       inline-flex;
+    align-items:   center;
+    gap:           .5rem;
+    border:        2px solid #003859;
+    color:         #003859 !important;
+    background:    transparent;
+    font-weight:   700;
+    padding:       .6rem 1.8rem;
+    border-radius: 4px;
+    text-decoration: none !important;
+    transition:    all .22s ease;
+}
+.hero-slide.theme-light .hero-cta:hover {
+    background: #003859;
+    color:      #fff !important;
+}
+
+/* ── Dark theme ────────────────────────────────────────────────────────── */
+.hero-slide.theme-dark .hero-label {
+    display:        block;
+    font-size:      .78rem;
+    font-weight:    700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color:          rgba(255,255,255,.65);
+    margin-bottom:  .5rem;
+}
+.hero-slide.theme-dark .hero-title {
+    font-size:     2.6rem;
+    font-weight:   800;
+    color:         #fff;
+    line-height:   1.18;
+    margin-bottom: .6rem;
+    text-shadow:   0 2px 10px rgba(0,0,0,.2);
+}
+.hero-slide.theme-dark .hero-desc {
+    font-size:     .95rem;
+    color:         rgba(255,255,255,.8);
+    max-width:     440px;
+    margin-bottom: 1.8rem;
+    line-height:   1.6;
+}
+.hero-slide.theme-dark .hero-cta {
+    display:       inline-flex;
+    align-items:   center;
+    gap:           .5rem;
+    border:        2px solid #fff;
+    color:         #fff !important;
+    background:    rgba(255,255,255,.1);
+    font-weight:   700;
+    padding:       .6rem 1.8rem;
+    border-radius: 4px;
+    text-decoration: none !important;
+    transition:    all .22s ease;
+    backdrop-filter: blur(4px);
+}
+.hero-slide.theme-dark .hero-cta:hover {
+    background: #fff;
+    color:      #003859 !important;
+}
+
+/* ── Slide entrance animations ─────────────────────────────────────────── */
+.owl-item .hero-label,
+.owl-item .hero-title,
+.owl-item .hero-desc,
+.owl-item .hero-cta,
+.owl-item .hero-img-wrap { opacity: 0; }
+
+.owl-item.active .hero-label   { animation: hero-up .45s ease .05s  forwards; }
+.owl-item.active .hero-title   { animation: hero-up .5s  ease .18s  forwards; }
+.owl-item.active .hero-desc    { animation: hero-up .5s  ease .32s  forwards; }
+.owl-item.active .hero-cta     { animation: hero-up .5s  ease .46s  forwards; }
+.owl-item.active .hero-img-wrap{ animation: hero-right .6s ease .12s forwards; }
+
+@keyframes hero-up {
+    from { opacity:0; transform: translateY(22px); }
+    to   { opacity:1; transform: none; }
+}
+@keyframes hero-right {
+    from { opacity:0; transform: translateX(32px) scale(.96); }
+    to   { opacity:1; transform: none; }
+}
+
+/* ── Owl nav / dots ────────────────────────────────────────────────────── */
+#hero-banner-section .owl-nav button.owl-prev,
+#hero-banner-section .owl-nav button.owl-next {
+    position:    absolute;
+    top:         50%;
+    transform:   translateY(-50%);
+    background:  rgba(0,0,0,.18) !important;
+    color:       #fff !important;
+    width:       44px; height: 44px;
+    border-radius: 50% !important;
+    display:     flex !important;
+    align-items: center; justify-content: center;
+    font-size:   17px !important;
+    z-index:     10;
+    transition:  background .2s, transform .2s !important;
+}
+#hero-banner-section .owl-nav button.owl-prev { left:  14px; }
+#hero-banner-section .owl-nav button.owl-next { right: 14px; }
+#hero-banner-section .owl-nav button:hover {
+    background: rgba(0,0,0,.35) !important;
+    transform: translateY(-50%) scale(1.1) !important;
+}
+#hero-banner-section .owl-dots {
+    position: absolute; bottom: 14px;
+    width: 100%; text-align: center;
+}
+#hero-banner-section .owl-dots button.owl-dot span {
+    width: 10px; height: 10px;
+    background: rgba(255,255,255,.45) !important;
+    transition: background .25s, transform .25s !important;
+}
+#hero-banner-section .owl-dots button.owl-dot.active span {
+    background: #fff !important;
+    transform: scale(1.35);
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .hero-slide { min-height: 230px; padding: 1.6rem 0; }
+    .hero-slide.theme-light .hero-title,
+    .hero-slide.theme-dark  .hero-title { font-size: 1.5rem; }
+    .hero-slide.theme-light .hero-desc,
+    .hero-slide.theme-dark  .hero-desc  { display: none; }
+    .hero-img-wrap { display: none !important; }
+}

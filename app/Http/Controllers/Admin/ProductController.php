@@ -14,14 +14,38 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $products = Product::withCount(['images', 'sizes'])
-            ->with('images')
-            ->latest('item_register')
-            ->get();
+        $query = Product::withCount(['images', 'sizes'])
+            ->with(['images', 'category'])
+            ->latest('item_register');
 
-        return view('admin.products.index', compact('products'));
+        if ($request->filled('q')) {
+            $q = $request->q;
+            $query->where(function ($sq) use ($q) {
+                $sq->where('item_name', 'like', "%{$q}%")
+                   ->orWhere('item_brand', 'like', "%{$q}%");
+            });
+        }
+
+        if ($request->filled('category')) {
+            $col = match ($request->category) {
+                'top_sale'      => 'is_top_sale',
+                'special_price' => 'is_special_price',
+                'new_arrival'   => 'is_new_arrival',
+                'fairly_used'   => 'is_fairly_used',
+                default         => null,
+            };
+            if ($col) {
+                $query->where($col, true);
+            }
+        }
+
+        $products = $query->paginate(20)->withQueryString();
+
+        $categories = \App\Models\ProductCategory::ordered()->get();
+
+        return view('admin.products.index', compact('products', 'categories'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -42,8 +66,9 @@ class ProductController extends Controller
     public function edit(Product $product): View
     {
         $product->load(['images', 'sizes']);
+        $categories = \App\Models\ProductCategory::ordered()->get();
 
-        return view('admin.products.edit', compact('product'));
+        return view('admin.products.edit', compact('product', 'categories'));
     }
 
     public function update(Request $request, Product $product): RedirectResponse
@@ -81,7 +106,31 @@ class ProductController extends Controller
                          ->with('message', 'Product deleted successfully.');
     }
 
-    public function deleteImage(Product $product, ProductImage $image): RedirectResponse
+    public function setPrimaryImage(Product $product, ProductImage $image): \Illuminate\Http\JsonResponse
+    {
+        abort_if($image->item_id !== $product->item_id, 403);
+
+        DB::transaction(function () use ($product, $image) {
+            ProductImage::where('item_id', $product->item_id)->update(['is_primary' => false]);
+            $image->update(['is_primary' => true]);
+        });
+
+        return response()->json(['success' => true, 'image_id' => $image->id]);
+    }
+
+    public function updateStock(Request $request, Product $product): \Illuminate\Http\JsonResponse
+    {
+        $request->validate(['stock_quantity' => ['required', 'integer', 'min:0']]);
+
+        $product->update(['stock_quantity' => $request->stock_quantity]);
+
+        return response()->json([
+            'success'        => true,
+            'stock_quantity' => $product->stock_quantity,
+        ]);
+    }
+
+    public function deleteImage(Product $product, ProductImage $image): \Illuminate\Http\JsonResponse
     {
         // Verify the image belongs to this product (IDOR guard)
         abort_if($image->item_id !== $product->item_id, 403, 'Image does not belong to this product.');
@@ -89,17 +138,17 @@ class ProductController extends Controller
         $this->deleteImageFile($image);
         $image->delete();
 
-        return back()->with('message', 'Image deleted.');
+        return response()->json(['success' => true]);
     }
 
-    public function deleteSize(Product $product, ProductSize $size): RedirectResponse
+    public function deleteSize(Product $product, ProductSize $size): \Illuminate\Http\JsonResponse
     {
         // Verify the size belongs to this product (IDOR guard)
         abort_if($size->item_id !== $product->item_id, 403, 'Size does not belong to this product.');
 
         $size->delete();
 
-        return back()->with('message', 'Size deleted.');
+        return response()->json(['success' => true]);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
@@ -120,6 +169,7 @@ class ProductController extends Controller
             'is_fairly_used'   => ['boolean'],
             'product_images'   => ['nullable', 'array'],
             'product_images.*' => ['image', 'mimes:jpeg,jpg,png,gif,webp', 'max:5120'], // 5 MB
+            'category_id'      => ['nullable', 'integer', 'exists:product_categories,id'],
         ]);
     }
 
