@@ -1154,8 +1154,16 @@ section.in-view > .container > hr,
 }
 
 /* Each cell: let the _product-card partial fill it naturally */
-.sp-item { }
+.sp-item {
+    min-width: 0;        /* prevent CSS Grid cell blowout from long content */
+    overflow:  hidden;
+}
 .sp-item > .item { width: 100% !important; }
+/* Break unspaced strings (long product names with underscores, etc.) */
+.sp-item .product-name {
+    word-break:    break-word;
+    overflow-wrap: anywhere;
+}
 
 /* Mobile: 2 equal columns, 3 rows max then "See more" */
 @media (max-width: 575px) {
