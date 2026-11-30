@@ -1120,41 +1120,60 @@ section.in-view > .container > hr,
 #fairly-used .owl-carousel { overflow: visible; }
 #fairly-used { overflow: hidden; }
 
-/* ── 5. Special Price: 2-column layout on mobile (overrides Isotope) ────── */
+/* ── Special Price: clean CSS-Grid layout, no Isotope ───────────────────── */
+
+/* Filter bar */
+.sp-filter-bar {
+    display:   flex;
+    flex-wrap: wrap;
+    gap:       8px;
+}
+.sp-filter-btn {
+    padding:       6px 18px;
+    border:        1px solid #dee2e6;
+    border-radius: 20px;
+    background:    #fff;
+    cursor:        pointer;
+    font-family:   var(--font-baloo, inherit);
+    font-size:     15px;
+    transition:    background .2s, color .2s, border-color .2s;
+    white-space:   nowrap;
+}
+.sp-filter-btn.active,
+.sp-filter-btn:hover {
+    background:   #003859;
+    color:        #fff;
+    border-color: #003859;
+}
+
+/* Product grid */
+.sp-grid {
+    display:               grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap:                   1rem;
+}
+
+/* Each cell: let the _product-card partial fill it naturally */
+.sp-item { }
+.sp-item > .item { width: 100% !important; }
+
+/* Mobile: 2 equal columns, 3 rows max then "See more" */
 @media (max-width: 575px) {
-    #special-price .grid {
-        display:               grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        height:                auto !important;
-        gap:                   8px !important;
-    }
-    #special-price .grid-item {
-        position:  static !important;
-        left:      auto   !important;
-        top:       auto   !important;
-        width:     auto   !important;
-        margin:    0      !important;
-        transform: none   !important;
-    }
-    #special-price .grid-item > .item {
-        width: 100% !important;
-    }
-    .sp-hidden {
-        display: none !important;
-    }
-    /* Brand filter: scroll horizontally rather than wrapping */
-    #special-price #filters {
-        display:         flex;
-        overflow-x:      auto;
-        white-space:     nowrap;
-        text-align:      left !important;
-        padding-bottom:  4px;
-        gap:             6px;
+    .sp-filter-bar {
+        flex-wrap:               nowrap;
+        overflow-x:              auto;
         -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        scrollbar-width:         none;
+        padding-bottom:          4px;
     }
-    #special-price #filters::-webkit-scrollbar { display: none; }
-    #special-price #filters .btn { flex-shrink: 0; }
+    .sp-filter-bar::-webkit-scrollbar { display: none; }
+
+    .sp-grid {
+        grid-template-columns: 1fr 1fr;
+        gap:                   8px;
+    }
+
+    .sp-hidden { display: none !important; }
 }
 
 /* ── New Arrivals + Fairly Used: position nav arrows left/right (not stacked) */

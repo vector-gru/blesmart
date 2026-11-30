@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Blesmart')</title>
+    <link rel="icon" type="image/png" href="{{ asset('assets/blLogo3.png') }}">
+    <link rel="shortcut icon" type="image/png" href="{{ asset('assets/blLogo3.png') }}">
 
     {{-- Vite: Bootstrap 5 CSS + Font Awesome + Owl Carousel CSS + custom styles + Bootstrap JS --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -294,8 +296,6 @@
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     {{-- Owl Carousel JS (jQuery plugin) --}}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
-    {{-- Isotope (jQuery plugin, used by the Special Price brand filter) --}}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.isotope/3.0.6/isotope.pkgd.min.js"></script>
 
     {{-- Global JS config --}}
     <script>

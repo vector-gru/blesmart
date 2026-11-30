@@ -6,47 +6,47 @@
 
     {{-- ── Hero Banner Carousel (top of home) ──────────────────────────── --}}
     @if($heroBanners->isNotEmpty())
-    <section id="hero-banner-section">
-        <div class="owl-carousel owl-theme" id="hero-banner-carousel">
-            @foreach($heroBanners as $banner)
-            <div class="hero-slide theme-{{ $banner->theme }}"
-                 style="background:linear-gradient(135deg,{{ $banner->bg_from }} 0%,{{ $banner->bg_to }} 100%);">
-                <div class="container">
-                    <div class="row align-items-center">
-                        <div class="{{ $banner->image_url ? 'col-md-6 col-lg-5' : 'col-md-8 col-lg-7' }}">
-                            @if($banner->label)
-                                <span class="hero-label font-rale">{{ $banner->label }}</span>
-                            @endif
-                            <h1 class="hero-title font-baloo">{{ $banner->title }}</h1>
-                            @if($banner->description)
-                                <p class="hero-desc font-rale">{{ $banner->description }}</p>
-                            @endif
-                            <a href="{{ $banner->link_url }}" class="hero-cta font-rubik">
-                                {{ $banner->cta_text }}
-                                <i class="fas fa-arrow-right"></i>
-                            </a>
-                        </div>
-                        @if($banner->image_url)
-                        <div class="col-md-6 col-lg-7 hero-img-col">
-                            <div class="hero-img-wrap">
-                                <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
+        <section id="hero-banner-section">
+            <div class="owl-carousel owl-theme" id="hero-banner-carousel">
+                @foreach($heroBanners as $banner)
+                    <div class="hero-slide theme-{{ $banner->theme }}"
+                        style="background:linear-gradient(135deg,{{ $banner->bg_from }} 0%,{{ $banner->bg_to }} 100%);">
+                        <div class="container">
+                            <div class="row align-items-center">
+                                <div class="{{ $banner->image_url ? 'col-md-6 col-lg-5' : 'col-md-8 col-lg-7' }}">
+                                    @if($banner->label)
+                                        <span class="hero-label font-rale">{{ $banner->label }}</span>
+                                    @endif
+                                    <h1 class="hero-title font-baloo">{{ $banner->title }}</h1>
+                                    @if($banner->description)
+                                        <p class="hero-desc font-rale">{{ $banner->description }}</p>
+                                    @endif
+                                    <a href="{{ $banner->link_url }}" class="hero-cta font-rubik">
+                                        {{ $banner->cta_text }}
+                                        <i class="fas fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                                @if($banner->image_url)
+                                    <div class="col-md-6 col-lg-7 hero-img-col">
+                                        <div class="hero-img-wrap">
+                                            <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
+                                        </div>
+                                    </div>
+                                @endif
                             </div>
                         </div>
-                        @endif
                     </div>
-                </div>
+                @endforeach
             </div>
-            @endforeach
-        </div>
-    </section>
+        </section>
     @else
-    {{-- Fallback if no active hero banners --}}
-    <section id="banner-area">
-        <div class="owl-carousel owl-theme">
-            <div class="item"><img src="{{ asset('assets/Banner1.png') }}" alt="Banner 1"></div>
-            <div class="item"><img src="{{ asset('assets/Banner2.png') }}" alt="Banner 2"></div>
-        </div>
-    </section>
+        {{-- Fallback if no active hero banners --}}
+        <section id="banner-area">
+            <div class="owl-carousel owl-theme">
+                <div class="item"><img src="{{ asset('assets/Banner1.png') }}" alt="Banner 1"></div>
+                <div class="item"><img src="{{ asset('assets/Banner2.png') }}" alt="Banner 2"></div>
+            </div>
+        </section>
     @endif
 
     {{-- ── Top Sale ─────────────────────────────────────────────────────── --}}
@@ -75,110 +75,68 @@
                 $brands = $specialPriceProducts->pluck('item_brand')->unique()->sort()->values();
             @endphp
 
-            <div id="filters" class="button-group text-end font-baloo font-size-16 mb-3">
-                <button class="btn is-checked" data-filter="*">All Brands</button>
+            {{-- Brand filter pills --}}
+            <div id="sp-filters" class="sp-filter-bar mb-4">
+                <button class="sp-filter-btn active" data-brand="*">All Brands</button>
                 @foreach($brands as $brand)
-                    <button class="btn" data-filter=".{{ Str::slug($brand) }}">{{ $brand }}</button>
+                    <button class="sp-filter-btn" data-brand="{{ Str::slug($brand) }}">{{ $brand }}</button>
                 @endforeach
             </div>
 
-            <div class="grid" id="special-price-grid">
+            {{-- Product grid — CSS Grid, no Isotope --}}
+            <div class="sp-grid" id="special-price-grid">
                 @foreach($specialPriceProducts as $product)
-                    <div class="grid-item border {{ Str::slug($product->item_brand) }}">
-                        <div class="item py-2" style="width:200px;">
-                            <div class="product font-rale">
-                                <a href="{{ route('product.show', $product->item_id) }}">
-                                    <div class="product-img-wrap">
-                                        @if($product->primaryImagePath)
-                                            <img src="{{ $product->images->where('is_primary', true)->first()->url ?? asset('assets/products/1.png') }}"
-                                                alt="{{ $product->item_name }}">
-                                        @else
-                                            <img src="{{ asset('assets/products/1.png') }}" alt="{{ $product->item_name }}">
-                                        @endif
-                                    </div>
-                                </a>
-                                <div class="text-center mt-1 px-1">
-                                    <h6 class="product-name" title="{{ $product->item_name }}">{{ $product->item_name }}</h6>
-                                    <div class="price py-1">
-                                        @if($product->old_price && $product->old_price > $product->item_price)
-                                            <div class="text-muted text-decoration-line-through" style="font-size:11px;">
-                                                {{ $product->formatted_old_price }}
-                                            </div>
-                                        @endif
-                                        <span class="text-danger fw-bold">{{ $product->formatted_price }}</span>
-                                        @if($product->savings_amount > 0)
-                                            <div class="mt-1">
-                                                <span class="badge bg-success savings-badge"
-                                                      data-bs-toggle="tooltip"
-                                                      title="Save {{ $product->formatted_savings }}">
-                                                    {{ $product->savings_percentage }}% off
-                                                </span>
-                                            </div>
-                                        @endif
-                                    </div>
-                                    @guest
-                                        <a href="{{ route('login') }}" class="btn btn-warning btn-sm mt-1" style="font-size:12px;">Add to Cart</a>
-                                    @else
-                                        @if(in_array($product->item_id, $cartItemIds))
-                                            <button disabled class="btn btn-success btn-sm mt-1" style="font-size:12px;">In Cart</button>
-                                        @else
-                                            <button class="btn btn-warning btn-sm mt-1 add-to-cart-btn"
-                                                style="font-size:12px;"
-                                                data-item-id="{{ $product->item_id }}" data-url="{{ route('cart.add') }}">
-                                                Add to Cart
-                                            </button>
-                                        @endif
-                                    @endguest
-                                </div>
-                            </div>
-                        </div>
+                    <div class="sp-item" data-brand="{{ Str::slug($product->item_brand) }}">
+                        @include('partials._product-card', compact('product'))
                     </div>
                 @endforeach
-            </div>{{-- /.grid --}}
+            </div>
 
-            {{-- See more button — mobile only, shown via JS when items > 6 --}}
-            <div class="text-center mt-2 d-none" id="sp-see-more-wrap">
+            {{-- See more (mobile only, shown by JS when items > 6) --}}
+            <div class="text-center mt-3 d-none" id="sp-see-more-wrap">
                 <button type="button" class="btn btn-link text-secondary fw-semibold" id="sp-see-more-btn">
-                    See more... <i class="fas fa-chevron-down ms-1"></i>
+                    See more <i class="fas fa-chevron-down ms-1"></i>
                 </button>
             </div>
         </div>
     </section>
+    </div>
+    </section>
 
     {{-- ── Promo Banner Carousel ─────────────────────────────────────────── --}}
     @if($promoBanners->isNotEmpty())
-    <section id="promo-banner-section">
-        <div class="owl-carousel owl-theme" id="promo-banner-carousel">
-            @foreach($promoBanners as $banner)
-            <div class="promo-banner-slide"
-                 style="background:linear-gradient(135deg,{{ $banner->bg_from }} 0%,{{ $banner->bg_to }} 100%);">
-                <div class="container">
-                    <div class="row align-items-center">
-                        <div class="{{ $banner->image_url ? 'col-md-7' : 'col-12 text-center' }}">
-                            <div class="banner-content">
-                                <h2 class="banner-title font-baloo">{{ $banner->title }}</h2>
-                                @if($banner->subtitle)
-                                    <p class="banner-subtitle font-rale">{{ $banner->subtitle }}</p>
+        <section id="promo-banner-section">
+            <div class="owl-carousel owl-theme" id="promo-banner-carousel">
+                @foreach($promoBanners as $banner)
+                    <div class="promo-banner-slide"
+                        style="background:linear-gradient(135deg,{{ $banner->bg_from }} 0%,{{ $banner->bg_to }} 100%);">
+                        <div class="container">
+                            <div class="row align-items-center">
+                                <div class="{{ $banner->image_url ? 'col-md-7' : 'col-12 text-center' }}">
+                                    <div class="banner-content">
+                                        <h2 class="banner-title font-baloo">{{ $banner->title }}</h2>
+                                        @if($banner->subtitle)
+                                            <p class="banner-subtitle font-rale">{{ $banner->subtitle }}</p>
+                                        @endif
+                                        <a href="{{ $banner->link_url }}" class="banner-cta">
+                                            {{ $banner->cta_text }}
+                                            <i class="fas fa-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                @if($banner->image_url)
+                                    <div class="col-md-5 d-flex justify-content-end promo-img-col">
+                                        <div class="banner-image">
+                                            <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
+                                        </div>
+                                    </div>
                                 @endif
-                                <a href="{{ $banner->link_url }}" class="banner-cta">
-                                    {{ $banner->cta_text }}
-                                    <i class="fas fa-arrow-right"></i>
-                                </a>
                             </div>
                         </div>
-                        @if($banner->image_url)
-                        <div class="col-md-5 d-flex justify-content-end promo-img-col">
-                            <div class="banner-image">
-                                <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
-                            </div>
-                        </div>
-                        @endif
                     </div>
-                </div>
+                @endforeach
             </div>
-            @endforeach
-        </div>
-    </section>
+        </section>
     @endif
 
     {{-- ── New Arrivals ─────────────────────────────────────────────────── --}}
@@ -228,14 +186,14 @@
 
             // Hero banner carousel (admin-managed, top of page)
             $('#hero-banner-carousel').owlCarousel({
-                loop:               true,
-                items:              1,
-                autoplay:           true,
-                autoplayTimeout:    5500,
+                loop: true,
+                items: 1,
+                autoplay: true,
+                autoplayTimeout: 5500,
                 autoplayHoverPause: true,
-                nav:                true,
-                dots:               true,
-                smartSpeed:         700,
+                nav: true,
+                dots: true,
+                smartSpeed: 700,
                 navText: [
                     '<i class="fas fa-chevron-left"></i>',
                     '<i class="fas fa-chevron-right"></i>'
@@ -244,14 +202,14 @@
 
             // Promo banner carousel (between Special Price and New Arrivals)
             $('#promo-banner-carousel').owlCarousel({
-                loop:               true,
-                items:              1,
-                autoplay:           true,
-                autoplayTimeout:    5000,
+                loop: true,
+                items: 1,
+                autoplay: true,
+                autoplayTimeout: 5000,
                 autoplayHoverPause: true,
-                nav:                true,
-                dots:               true,
-                smartSpeed:         600,
+                nav: true,
+                dots: true,
+                smartSpeed: 600,
                 navText: [
                     '<i class="fas fa-chevron-left"></i>',
                     '<i class="fas fa-chevron-right"></i>'
@@ -273,51 +231,47 @@
                 loop: true, nav: true, dots: true,
                 navText: ['<i class="fas fa-chevron-left"></i>', '<i class="fas fa-chevron-right"></i>'],
                 responsive: {
-                    0:    { items: 1, stagePadding: 50, margin: 10 },
-                    600:  { items: 3, stagePadding: 0,  margin: 0  },
-                    1000: { items: 5, stagePadding: 0,  margin: 0  }
+                    0: { items: 1, stagePadding: 50, margin: 10 },
+                    600: { items: 3, stagePadding: 0, margin: 0 },
+                    1000: { items: 5, stagePadding: 0, margin: 0 }
                 }
             });
 
-            // Special Price: on mobile skip Isotope entirely (plain flex 2-col)
-            // On desktop use Isotope with brand filter as before
-            if (window.innerWidth >= 576) {
-                var $grid = $('.grid').isotope({ itemSelector: '.grid-item', layoutMode: 'fitRows' });
-                $('#filters').on('click', 'button', function () {
-                    $grid.isotope({ filter: $(this).data('filter') });
-                    $(this).addClass('is-checked').siblings().removeClass('is-checked');
-                });
-            } else {
-                // Mobile: plain show/hide filter
-                $('#filters').on('click', 'button', function () {
-                    var filterClass = $(this).data('filter');
-                    $(this).addClass('is-checked').siblings().removeClass('is-checked');
-                    if (filterClass === '*') {
-                        $('#special-price-grid .grid-item').show();
-                    } else {
-                        var cls = filterClass.replace('.', '');
-                        $('#special-price-grid .grid-item').each(function () {
-                            $(this).toggle($(this).hasClass(cls));
-                        });
-                    }
+            // Special Price: pure CSS Grid + plain JS filter, no Isotope
+            (function () {
+                var grid = document.getElementById('special-price-grid');
+                var items = function () { return Array.from(grid.querySelectorAll('.sp-item')); };
+                var seeMore = document.getElementById('sp-see-more-wrap');
+                var LIMIT = 6; // show 6 items on mobile before "see more"
+
+                // Brand filter
+                document.getElementById('sp-filters').addEventListener('click', function (e) {
+                    var btn = e.target.closest('.sp-filter-btn');
+                    if (!btn) return;
+                    document.querySelectorAll('.sp-filter-btn').forEach(function (b) { b.classList.remove('active'); });
+                    btn.classList.add('active');
+                    var brand = btn.dataset.brand;
+                    items().forEach(function (el) {
+                        el.style.display = (brand === '*' || el.dataset.brand === brand) ? '' : 'none';
+                    });
                     applySeeMore();
                 });
 
-                // "See more" — show 6 items initially, rest on button tap
+                // "See more" — mobile only
                 function applySeeMore() {
-                    var visible = $('#special-price-grid .grid-item:visible');
-                    visible.each(function (i) {
-                        $(this).toggleClass('sp-hidden', i >= 6);
-                    });
-                    $('#sp-see-more-wrap').toggleClass('d-none', visible.length <= 6);
+                    if (window.innerWidth >= 576) { seeMore.classList.add('d-none'); return; }
+                    var visible = items().filter(function (el) { return el.style.display !== 'none'; });
+                    visible.forEach(function (el, i) { el.classList.toggle('sp-hidden', i >= LIMIT); });
+                    seeMore.classList.toggle('d-none', visible.length <= LIMIT);
                 }
-                applySeeMore();
 
-                $('#sp-see-more-btn').on('click', function () {
-                    $('.sp-hidden').removeClass('sp-hidden');
-                    $('#sp-see-more-wrap').addClass('d-none');
+                document.getElementById('sp-see-more-btn').addEventListener('click', function () {
+                    items().forEach(function (el) { el.classList.remove('sp-hidden'); });
+                    seeMore.classList.add('d-none');
                 });
-            }
+
+                applySeeMore();
+            })();
 
             // Add to cart (AJAX)
             $(document).on('click', '.add-to-cart-btn', function () {
