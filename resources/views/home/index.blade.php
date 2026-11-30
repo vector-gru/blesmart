@@ -100,8 +100,6 @@
             </div>
         </div>
     </section>
-    </div>
-    </section>
 
     {{-- ── Promo Banner Carousel ─────────────────────────────────────────── --}}
     @if($promoBanners->isNotEmpty())

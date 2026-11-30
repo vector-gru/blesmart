@@ -66,7 +66,8 @@
                     <i class="fas fa-store me-1"></i>Shop
                 </a>
                 <a href="{{ route('cart.index') }}"
-                   class="btn btn-sm btn-outline-light position-relative px-2 py-1">
+                   class="btn btn-sm btn-outline-light position-relative px-2 py-1"
+                   aria-label="Cart">
                     <i class="fas fa-shopping-cart"></i>
                     @if($cartCount > 0)
                         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark"
@@ -188,7 +189,7 @@
                             class="d-block text-white text-decoration-none py-1 mb-1">
                             <i class="fas fa-bell me-2"></i>Notifications
                             @if($unreadNotificationCount > 0)
-                                <span class="badge bg-danger ms-1">{{ $unreadNotificationCount }}</span>
+                                <span class="badge bg-danger ms-1 notif-mobile-badge">{{ $unreadNotificationCount }}</span>
                             @endif
                         </a>
                         <a href="{{ route('cart.index') }}" class="d-block text-white text-decoration-none py-1 mb-2">

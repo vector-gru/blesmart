@@ -79,7 +79,7 @@
                         class="form-control @error('password') is-invalid @enderror" required
                         placeholder="Create a password (min. 6 chars)">
                     <button type="button" class="btn btn-outline-secondary toggle-password" data-target="password"
-                        tabindex="-1" aria-label="Show password">
+                        aria-label="Show password">
                         <i class="fas fa-eye"></i>
                     </button>
                     @error('password')
@@ -95,7 +95,7 @@
                     <input type="password" id="password_confirmation" name="password_confirmation" class="form-control"
                         required placeholder="Confirm your password">
                     <button type="button" class="btn btn-outline-secondary toggle-password"
-                        data-target="password_confirmation" tabindex="-1" aria-label="Show password">
+                        data-target="password_confirmation" aria-label="Show password">
                         <i class="fas fa-eye"></i>
                     </button>
                 </div>
@@ -121,9 +121,11 @@
                 if (input.type === 'password') {
                     input.type = 'text';
                     icon.classList.replace('fa-eye', 'fa-eye-slash');
+                    this.setAttribute('aria-label', 'Hide password');
                 } else {
                     input.type = 'password';
                     icon.classList.replace('fa-eye-slash', 'fa-eye');
+                    this.setAttribute('aria-label', 'Show password');
                 }
             });
         });

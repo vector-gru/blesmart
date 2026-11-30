@@ -34,7 +34,7 @@
                     <input type="password" id="password" name="password" class="form-control" required
                         placeholder="Enter your password">
                     <button type="button" class="btn btn-outline-secondary toggle-password" data-target="password"
-                        tabindex="-1" aria-label="Show password">
+                        aria-label="Show password">
                         <i class="fas fa-eye"></i>
                     </button>
                 </div>
@@ -60,9 +60,11 @@
                 if (input.type === 'password') {
                     input.type = 'text';
                     icon.classList.replace('fa-eye', 'fa-eye-slash');
+                    this.setAttribute('aria-label', 'Hide password');
                 } else {
                     input.type = 'password';
                     icon.classList.replace('fa-eye-slash', 'fa-eye');
+                    this.setAttribute('aria-label', 'Show password');
                 }
             });
         });
