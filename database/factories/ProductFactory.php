@@ -24,6 +24,10 @@ class ProductFactory extends Factory
             'is_new_arrival'   => false,
             'is_fairly_used'   => false,
             'is_active'        => true,
+            'rating_average'      => 0,
+            'rating_count'        => 0,
+            'admin_rating_score'  => 0,
+            'admin_rating_weight' => 0,
         ];
     }
 

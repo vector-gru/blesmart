@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductRating;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -21,6 +22,13 @@ class ProductController extends Controller
             ->limit(8)
             ->get();
 
-        return view('products.show', compact('product', 'relatedProducts'));
+        // Current user's rating for this product (null for guests)
+        $userRating = auth()->check()
+            ? ProductRating::where('item_id', $product->item_id)
+                           ->where('user_id', auth()->id())
+                           ->value('rating')
+            : null;
+
+        return view('products.show', compact('product', 'relatedProducts', 'userRating'));
     }
 }

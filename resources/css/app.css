@@ -980,3 +980,18 @@ section.in-view > .container > hr,
     cursor: default;
     /* Subtle pulse inherited from badge-pulse animation in existing CSS */
 }
+
+/* ── Interactive star rating input ──────────────────────────────────────── */
+.star-input {
+    font-size: 1.3rem;
+    color: #ffc107;
+    cursor: pointer;
+    transition: transform .12s ease, color .1s;
+}
+.star-input:hover {
+    transform: scale(1.25);
+}
+/* Container: prevent text-selection flash on rapid clicks */
+#product-rating-input {
+    user-select: none;
+}

@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Product extends Model
 {
@@ -33,20 +33,28 @@ class Product extends Model
         'is_fairly_used',
         'is_active',
         'category_id',
+        'rating_average',
+        'rating_count',
+        'admin_rating_score',
+        'admin_rating_weight',
     ];
 
     protected function casts(): array
     {
         return [
-            'item_price'       => 'decimal:2',
-            'old_price'        => 'decimal:2',
-            'stock_quantity'   => 'integer',
-            'is_top_sale'      => 'boolean',
-            'is_special_price' => 'boolean',
-            'is_new_arrival'   => 'boolean',
-            'is_fairly_used'   => 'boolean',
-            'is_active'        => 'boolean',
-            'item_register'    => 'datetime',
+            'item_price'          => 'decimal:2',
+            'old_price'           => 'decimal:2',
+            'stock_quantity'      => 'integer',
+            'is_top_sale'         => 'boolean',
+            'is_special_price'    => 'boolean',
+            'is_new_arrival'      => 'boolean',
+            'is_fairly_used'      => 'boolean',
+            'is_active'           => 'boolean',
+            'item_register'       => 'datetime',
+            'rating_average'      => 'float',
+            'rating_count'        => 'integer',
+            'admin_rating_score'  => 'float',
+            'admin_rating_weight' => 'integer',
         ];
     }
 
@@ -87,6 +95,11 @@ class Product extends Model
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class, 'item_id', 'item_id');
+    }
+
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(ProductRating::class, 'item_id', 'item_id');
     }
 
     // ── Scopes ───────────────────────────────────────────────────────────────
@@ -169,5 +182,36 @@ class Product extends Model
     public function getPrimaryImagePathAttribute(): ?string
     {
         return $this->images->where('is_primary', true)->first()?->image_path;
+    }
+
+    /**
+     * Recompute and persist the denormalised rating columns.
+     *
+     * Called after every user rating submission (and after the admin
+     * updates the boost fields) so product cards/lists never need a
+     * JOIN to show stars.
+     *
+     * Formula:
+     *   average = (sum_real + admin_score × admin_weight)
+     *           / (count_real + admin_weight)
+     *
+     * Falls back to 0 when no votes exist at all.
+     */
+    public function recomputeRating(): void
+    {
+        $rows        = ProductRating::where('item_id', $this->item_id)->get(['rating']);
+        $realCount   = $rows->count();
+        $realSum     = $rows->sum('rating');
+
+        $adminScore  = (float) ($this->admin_rating_score  ?? 0);
+        $adminWeight = (int)   ($this->admin_rating_weight ?? 0);
+
+        $totalCount = $realCount + $adminWeight;
+        $totalSum   = $realSum   + ($adminScore * $adminWeight);
+
+        $this->update([
+            'rating_average' => $totalCount > 0 ? round($totalSum / $totalCount, 2) : 0.0,
+            'rating_count'   => $realCount,
+        ]);
     }
 }

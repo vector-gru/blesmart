@@ -29,9 +29,11 @@ Injected by ViewComposer: $cartItemIds, $wishlistItemIds
                 {{ $product->item_name }}
             </h6>
             <div class="rating text-warning font-size-12">
-                <i class="fas fa-star"></i><i class="fas fa-star"></i>
-                <i class="fas fa-star"></i><i class="fas fa-star"></i>
-                <i class="far fa-star"></i>
+                @include('partials._star-rating', [
+                    'rating' => $product->rating_average,
+                    'count' => $product->rating_count,
+                    'compact' => true,
+                ])
             </div>
 
             {{-- Pricing --}}

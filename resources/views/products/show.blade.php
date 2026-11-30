@@ -103,13 +103,41 @@
                     <h5 class="font-baloo font-size-20">{{ $product->item_name }}</h5>
                     <small class="text-muted">{{ $product->item_brand }}</small>
 
-                    <div class="d-flex mt-1">
-                        <div class="rating text-warning font-size-12">
-                            <i class="fas fa-star"></i><i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i><i class="fas fa-star"></i>
-                            <i class="far fa-star"></i>
-                        </div>
+                    {{-- ── Rating display ──────────────────────────────────── --}}
+                    <div class="mt-1">
+                        @include('partials._star-rating', [
+                            'rating' => $product->rating_average,
+                            'count' => $product->rating_count,
+                            'size' => 'sm',
+                            'id' => 'product-detail-rating-display',
+                        ])
                     </div>
+
+                    {{-- ── Interactive rating (auth) / login prompt (guest) ── --}}
+                    <div class="mt-2 mb-1">
+                        @auth
+                            <small class="text-muted d-block mb-1" id="rating-label">
+                                @if($userRating)
+                                    Your rating: {{ $userRating }}/5 &mdash; click to change
+                                @else
+                                    Rate this product:
+                                @endif
+                            </small>
+                            <div class="d-flex gap-1" id="product-rating-input"
+                                data-url="{{ route('product.rate', $product->item_id) }}"
+                                data-user-rating="{{ $userRating ?? 0 }}">
+                                @for ($i = 1; $i <= 5; $i++)
+                                    <i class="star-input {{ ($userRating && $userRating >= $i) ? 'fas' : 'far' }} fa-star"
+                                        data-value="{{ $i }}"></i>
+                                @endfor
+                            </div>
+                        @else
+                            <small class="text-muted">
+                                <a href="{{ route('login') }}">Sign in</a> to rate this product
+                            </small>
+                        @endauth
+                    </div>
+
                     <hr class="m-0">
 
                     <table class="my-3">
@@ -273,6 +301,83 @@
     <script>
         var _images = @json($imageUrls);
         var _current = 0;
+
+        // ── Star rating interaction ──────────────────────────────────────────
+        (function () {
+            var wrap = document.getElementById('product-rating-input');
+            if (!wrap) return; // guest — no interactive stars
+
+            var stars = Array.from(wrap.querySelectorAll('.star-input'));
+            var userRating = parseInt(wrap.dataset.userRating) || 0;
+            var rateUrl = wrap.dataset.url;
+            var submitting = false;
+
+            function paintInput(fill) {
+                stars.forEach(function (s, i) {
+                    s.className = 'star-input ' + (i < fill ? 'fas' : 'far') + ' fa-star';
+                });
+            }
+
+            function paintDisplay(avg) {
+                var displayWrap = document.getElementById('product-detail-rating-display');
+                if (!displayWrap) return;
+                var starSpan = displayWrap.querySelector('.rating-stars');
+                if (starSpan) {
+                    var html = '';
+                    for (var i = 1; i <= 5; i++) {
+                        if (avg >= i - 0.25) html += '<i class="fas fa-star"></i>';
+                        else if (avg >= i - 0.75) html += '<i class="fas fa-star-half-alt"></i>';
+                        else html += '<i class="far fa-star"></i>';
+                    }
+                    starSpan.innerHTML = html;
+                }
+            }
+
+            function updateCountText(avg, count) {
+                var displayWrap = document.getElementById('product-detail-rating-display');
+                if (!displayWrap) return;
+                var el = displayWrap.querySelector('.rating-count-text');
+                if (el) {
+                    el.dataset.count = count;
+                    el.textContent = avg.toFixed(1) + '\u00a0(' + count + (count === 1 ? ' rating' : ' ratings') + ')';
+                }
+            }
+
+            paintInput(userRating);
+
+            stars.forEach(function (star, idx) {
+                star.addEventListener('mouseenter', function () { paintInput(idx + 1); });
+                star.addEventListener('mouseleave', function () { paintInput(userRating); });
+                star.addEventListener('click', function () {
+                    if (submitting) return;
+                    submitting = true;
+                    var rating = idx + 1;
+                    fetch(rateUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                            'Accept': 'application/json',
+                        },
+                        body: JSON.stringify({ rating: rating }),
+                    })
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) {
+                            userRating = rating;
+                            paintInput(userRating);
+                            paintDisplay(data.average);
+                            updateCountText(data.average, data.count);
+                            var label = document.getElementById('rating-label');
+                            if (label) label.textContent = 'Your rating: ' + userRating + '/5 \u2014 click to change';
+                            window.showToast('Thank you for rating!', 'success');
+                        })
+                        .catch(function () {
+                            window.showToast('Could not submit rating. Please try again.', 'error');
+                        })
+                        .finally(function () { submitting = false; });
+                });
+            });
+        })();
 
         function swapMain(src, idx) {
             document.getElementById('main-product-image').src = src;

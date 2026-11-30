@@ -11,6 +11,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductRatingController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +55,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-orders', [OrderController::class, 'myOrders'])->name('orders.my');
     Route::post('/order/process', [OrderController::class, 'process'])->name('order.process');
     Route::get('/order/confirmed/{orderNumber}', [OrderController::class, 'confirmed'])->name('order.confirmed');
+
+    // ── Ratings ──────────────────────────────────────────────────────────────
+    Route::post('/product/{product}/rate', [ProductRatingController::class, 'store'])->name('product.rate');
 });
 
 // ── Admin ─────────────────────────────────────────────────────────────────────
