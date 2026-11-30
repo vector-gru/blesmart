@@ -54,6 +54,15 @@ Injected by ViewComposer: $cartItemIds, $wishlistItemIds
                 @endif
             </div>
 
+            {{-- Social proof --}}
+            @if($product->total_sold > 0)
+                <div class="mb-1">
+                    <small class="text-muted" style="font-size:11px;">
+                        <i class="fas fa-shopping-bag me-1"></i>{{ number_format($product->total_sold) }} sold
+                    </small>
+                </div>
+            @endif
+
             {{-- Cart button --}}
             @guest
                 <a href="{{ route('login') }}" class="btn btn-warning btn-sm mt-1" style="font-size:12px;">

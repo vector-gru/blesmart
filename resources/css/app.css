@@ -995,3 +995,42 @@ section.in-view > .container > hr,
 #product-rating-input {
     user-select: none;
 }
+
+/* ── Notification bell & dropdown ──────────────────────────────────────── */
+.notif-bell-btn { line-height: 1; }
+.notif-bell-btn:focus { box-shadow: none; }
+
+.notif-dropdown-menu {
+    border-radius: 10px;
+    overflow: hidden;
+    animation: notifSlideIn .18s ease;
+}
+@keyframes notifSlideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.notif-item {
+    border-bottom: 1px solid rgba(0,0,0,.06);
+    transition: background .15s;
+    color: #212529;
+}
+.notif-item:hover { background: #f8f9fa; }
+.notif-item-unread { background: rgba(13,110,253,.05); }
+.notif-item-unread:hover { background: rgba(13,110,253,.09); }
+
+.notif-icon-wrap {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    margin-top: 2px;
+}
+
+/* Notifications full-page list */
+.notif-unread {
+    background: rgba(13,110,253,.05);
+    border-left: 3px solid #0d6efd;
+}
+.notif-icon-wrap { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }

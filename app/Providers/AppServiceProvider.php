@@ -59,7 +59,17 @@ class AppServiceProvider extends ServiceProvider
             }
             $navCategories = app($catCacheKey);
 
-            $view->with(array_merge(app($cacheKey), compact('navCategories')));
+            // Unread notification count — user-scoped, cached per request
+            $unreadNotificationCount = 0;
+            if (Auth::check()) {
+                $notifCacheKey = '_blesmart.view_notif_' . Auth::id();
+                if (! app()->bound($notifCacheKey)) {
+                    app()->instance($notifCacheKey, Auth::user()->unreadNotifications()->count());
+                }
+                $unreadNotificationCount = app($notifCacheKey);
+            }
+
+            $view->with(array_merge(app($cacheKey), compact('navCategories', 'unreadNotificationCount')));
         });
     }
 }

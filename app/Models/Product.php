@@ -38,6 +38,8 @@ class Product extends Model
         'rating_count',
         'admin_rating_score',
         'admin_rating_weight',
+        'total_sold',
+        'last_purchased_at',
     ];
 
     protected function casts(): array
@@ -56,6 +58,8 @@ class Product extends Model
             'rating_count'        => 'integer',
             'admin_rating_score'  => 'float',
             'admin_rating_weight' => 'integer',
+            'total_sold'          => 'integer',
+            'last_purchased_at'   => 'datetime',
         ];
     }
 

@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductSize;
+use App\Models\User;
+use App\Notifications\NewProductNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -52,12 +55,19 @@ class ProductController extends Controller
     {
         $validated = $this->validateProduct($request);
 
-        DB::transaction(function () use ($request, $validated) {
+        $product = null;
+        DB::transaction(function () use ($request, $validated, &$product) {
             $product = Product::create($validated);
-
             $this->handleImageUploads($request, $product->item_id);
             $this->handleSizes($request, $product->item_id);
         });
+
+        // Notify all active users about the new product.
+        // For large user bases this should be queued (implement ShouldQueue on the notification).
+        $users = User::where('is_active', true)->get();
+        if ($users->isNotEmpty()) {
+            Notification::send($users, new NewProductNotification($product));
+        }
 
         return redirect()->route('admin.products.index')
                          ->with('message', 'Product added successfully.');

@@ -28,6 +28,8 @@ class ProductFactory extends Factory
             'rating_count'        => 0,
             'admin_rating_score'  => 0,
             'admin_rating_weight' => 0,
+            'total_sold'          => 0,
+            'last_purchased_at'   => null,
         ];
     }
 

@@ -49,19 +49,15 @@
         <nav class="navbar navbar-expand-lg navbar-dark color-second-bg">
 
             {{-- Logo + brand as ONE navbar-brand element so they stay together
-                 on mobile instead of splitting across justify-content: space-between --}}
-            <a class="navbar-brand d-flex align-items-center ms-2 ms-lg-4"
-               href="{{ route('home') }}">
-                <img src="{{ asset('assets/blLogo3.png') }}"
-                     style="width:38px;height:38px;object-fit:contain;"
-                     alt="Blesmart logo">
+            on mobile instead of splitting across justify-content: space-between --}}
+            <a class="navbar-brand d-flex align-items-center ms-2 ms-lg-4" href="{{ route('home') }}">
+                <img src="{{ asset('assets/blLogo3.png') }}" style="width:38px;height:38px;object-fit:contain;"
+                    alt="Blesmart logo">
                 <span class="ms-1">Blesmart</span>
             </a>
 
-            <button class="navbar-toggler me-2" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                    aria-controls="navbarNav" aria-expanded="false"
-                    aria-label="Toggle navigation">
+            <button class="navbar-toggler me-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -70,22 +66,22 @@
                 <ul class="navbar-nav mx-auto font-rubik ps-3 ps-lg-0">
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}"
-                           href="{{ route('home') }}">Home</a>
+                            href="{{ route('home') }}">Home</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('shop.*') && !request()->has('cat') ? 'active' : '' }}"
-                           href="{{ route('shop.index') }}">Shop</a>
+                            href="{{ route('shop.index') }}">Shop</a>
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle {{ request()->routeIs('shop.*') && request()->has('cat') ? 'active' : '' }}"
-                           href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            href="#" data-bs-toggle="dropdown" aria-expanded="false">
                             Category
                         </a>
                         <ul class="dropdown-menu">
                             @forelse($navCategories as $cat)
                                 <li>
                                     <a class="dropdown-item {{ request('cat') === $cat->slug ? 'active' : '' }}"
-                                       href="{{ route('shop.index', ['cat' => $cat->slug]) }}">
+                                        href="{{ route('shop.index', ['cat' => $cat->slug]) }}">
                                         {{ $cat->name }}
                                     </a>
                                 </li>
@@ -97,28 +93,63 @@
                     @auth
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('orders.my') ? 'active' : '' }}"
-                               href="{{ route('orders.my') }}">My Orders</a>
+                                href="{{ route('orders.my') }}">My Orders</a>
                         </li>
                     @endauth
                 </ul>
 
                 {{-- Search --}}
-                <form action="{{ route('shop.index') }}" method="GET"
-                      class="d-flex px-3 px-lg-0 me-lg-2 my-1">
+                <form action="{{ route('shop.index') }}" method="GET" class="d-flex px-3 px-lg-0 me-lg-2 my-1">
                     <div class="input-group input-group-sm">
-                        <input type="search" name="q" class="form-control"
-                               placeholder="Search products…"
-                               value="{{ request()->routeIs('shop.*') ? request('q') : '' }}"
-                               style="min-width:140px; max-width:200px;">
+                        <input type="search" name="q" class="form-control" placeholder="Search products…"
+                            value="{{ request()->routeIs('shop.*') ? request('q') : '' }}"
+                            style="min-width:140px; max-width:200px;">
                         <button type="submit" class="btn btn-light border" title="Search">
                             <i class="fas fa-search text-dark"></i>
                         </button>
                     </div>
                 </form>
 
+                {{-- Notification bell (auth users) --}}
+                @auth
+                    <div class="dropdown me-2 my-1 my-lg-0" id="notif-dropdown-wrap">
+                        <button class="btn btn-link text-white position-relative p-2 notif-bell-btn"
+                            data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                            aria-label="Notifications">
+                            <i class="fas fa-bell fa-lg"></i>
+                            @if($unreadNotificationCount > 0)
+                                <span
+                                    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notif-badge"
+                                    style="font-size:9px; padding:3px 5px;">
+                                    {{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}
+                                </span>
+                            @endif
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end p-0 notif-dropdown-menu shadow" style="width:340px;"
+                            id="notif-menu">
+                            <div
+                                class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom bg-light rounded-top">
+                                <strong class="small">Notifications</strong>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-muted small"
+                                    id="notif-read-all-btn">Mark all read</button>
+                            </div>
+                            <div id="notif-list" style="max-height:340px;overflow-y:auto;">
+                                <div class="text-center py-4 text-muted small">
+                                    <i class="fas fa-spinner fa-spin me-1"></i>
+                                </div>
+                            </div>
+                            <div class="border-top bg-light px-3 py-2 text-center rounded-bottom">
+                                <a href="{{ route('notifications.index') }}" class="small text-decoration-none">
+                                    View all notifications →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endauth
+
                 {{-- Cart --}}
                 <a href="{{ route('cart.index') }}"
-                   class="py-2 mx-3 my-1 mx-lg-0 my-lg-0 rounded-pill color-primary-bg d-inline-flex align-items-center">
+                    class="py-2 mx-3 my-1 mx-lg-0 my-lg-0 rounded-pill color-primary-bg d-inline-flex align-items-center">
                     <span class="font-size-16 px-2 text-white"><i class="fas fa-shopping-cart"></i></span>
                     <span class="px-3 py-2 rounded-pill text-dark bg-light cart-count">{{ $cartCount }}</span>
                 </a>
@@ -130,13 +161,18 @@
                             Signed in as <strong class="text-white">{{ auth()->user()->username }}</strong>
                         </div>
                         @if(auth()->user()->is_admin)
-                            <a href="{{ route('admin.dashboard') }}"
-                               class="d-block text-white text-decoration-none py-1 mb-1">
+                            <a href="{{ route('admin.dashboard') }}" class="d-block text-white text-decoration-none py-1 mb-1">
                                 <i class="fas fa-cog me-2"></i>Admin Panel
                             </a>
                         @endif
-                        <a href="{{ route('cart.index') }}"
-                           class="d-block text-white text-decoration-none py-1 mb-2">
+                        <a href="{{ route('notifications.index') }}"
+                            class="d-block text-white text-decoration-none py-1 mb-1">
+                            <i class="fas fa-bell me-2"></i>Notifications
+                            @if($unreadNotificationCount > 0)
+                                <span class="badge bg-danger ms-1">{{ $unreadNotificationCount }}</span>
+                            @endif
+                        </a>
+                        <a href="{{ route('cart.index') }}" class="d-block text-white text-decoration-none py-1 mb-2">
                             <i class="fas fa-heart me-2"></i>Wishlist
                             (<span class="wishlist-count">{{ $wishlistCount }}</span>)
                         </a>
@@ -148,10 +184,8 @@
                         </form>
                     @else
                         <div class="d-flex gap-2">
-                            <a href="{{ route('login') }}"
-                               class="btn btn-sm btn-light flex-fill">Login</a>
-                            <a href="{{ route('register') }}"
-                               class="btn btn-sm btn-outline-light flex-fill">Sign Up</a>
+                            <a href="{{ route('login') }}" class="btn btn-sm btn-light flex-fill">Login</a>
+                            <a href="{{ route('register') }}" class="btn btn-sm btn-outline-light flex-fill">Sign Up</a>
                         </div>
                     @endauth
                 </div>
@@ -266,15 +300,20 @@
     {{-- Global JS config --}}
     <script>
             window.App = {
-                csrfToken:        '{{ csrf_token() }}',
-            cartAddUrl:       '{{ route('cart.add') }}',
-            wishlistAddUrl:   '{{ route('wishlist.add') }}',
-            cartDataUrl:      '{{ route('cart.data') }}',
-            orderProcessUrl:  '{{ route('order.process') }}',
-            isLoggedIn:       {{ auth()->check() ? 'true' : 'false' }},
-            loginUrl:         '{{ route('login') }}',
-            whatsappNumber:   '{{ env('SHOP_WHATSAPP_NUMBER', '+237678509520') }}',
-        };
+                csrfToken:              '{{ csrf_token() }}',
+            cartAddUrl:             '{{ route('cart.add') }}',
+            wishlistAddUrl:         '{{ route('wishlist.add') }}',
+            cartDataUrl:            '{{ route('cart.data') }}',
+            orderProcessUrl:        '{{ route('order.process') }}',
+            isLoggedIn:             {{ auth()->check() ? 'true' : 'false' }},
+            loginUrl:               '{{ route('login') }}',
+            whatsappNumber:         '{{ config('services.whatsapp.number', '+237678509520') }}',
+            @auth
+                notificationsRecentUrl: '{{ route('notifications.recent') }}',
+                notificationsReadAllUrl:'{{ route('notifications.read-all') }}',
+                notificationsMarkUrl:   '{{ url('/notifications') }}',
+            @endauth
+            };
 
             /* ── Global toast utility ─────────────────────────────────────── */
             window.showToast = function (message, type) {
@@ -319,26 +358,26 @@
                 // Shadow + compact mode
                 hdr.classList.toggle('scrolled', y > 5);
 
-                // Hide when scrolling DOWN past 80px; reveal on any upward scroll.
-                // Hysteresis (10px down / 6px up) prevents jitter on tiny movements.
-                if (y < 80) {
-                    hdr.classList.remove('nav-hidden');
+            // Hide when scrolling DOWN past 80px; reveal on any upward scroll.
+            // Hysteresis (10px down / 6px up) prevents jitter on tiny movements.
+            if (y < 80) {
+                hdr.classList.remove('nav-hidden');
                 } else if (y > lastY + 10) {
-                    hdr.classList.add('nav-hidden');     // scrolling down
+                hdr.classList.add('nav-hidden');     // scrolling down
                 } else if (y < lastY - 6) {
-                    hdr.classList.remove('nav-hidden');  // scrolling up
+                hdr.classList.remove('nav-hidden');  // scrolling up
                 }
 
-                lastY   = y;
-                ticking = false;
+            lastY   = y;
+            ticking = false;
             }
 
             window.addEventListener('scroll', function () {
                 if (!ticking) {
-                    requestAnimationFrame(updateHeader);
-                    ticking = true;
+                requestAnimationFrame(updateHeader);
+            ticking = true;
                 }
-            }, { passive: true });
+            }, {passive: true });
         }());
 
             /* ── Scroll reveal (IntersectionObserver) ────────────────────── */
@@ -352,42 +391,128 @@
                         observer.unobserve(entry.target);
                     }
                 });
-            }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+            }, {threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 
             // Sections — entire section blocks slide up as the user scrolls
             document.querySelectorAll(
-                'section, .auth-container, .sub-total, .order-confirmed-icon'
+            'section, .auth-container, .sub-total, .order-confirmed-icon'
             ).forEach(function (el) {
                 // Don't apply to elements inside the sticky header
                 if (document.getElementById('header') &&
-                    document.getElementById('header').contains(el)) return;
-                el.classList.add('reveal');
-                observer.observe(el);
+            document.getElementById('header').contains(el)) return;
+            el.classList.add('reveal');
+            observer.observe(el);
             });
 
             // Individual shop/cart grid items — stagger parent marks them
             document.querySelectorAll('.row.g-3').forEach(function (parent) {
                 parent.classList.add('reveal-stagger');
-                parent.querySelectorAll('.col-6, .col-md-3, .col-md-4').forEach(function (col) {
-                    col.classList.add('reveal');
-                    observer.observe(col);
+            parent.querySelectorAll('.col-6, .col-md-3, .col-md-4').forEach(function (col) {
+                col.classList.add('reveal');
+            observer.observe(col);
                 });
             });
         }());
 
             /* ── Cart badge pulse (watches for text changes) ─────────────── */
             (function () {
-            document.querySelectorAll('.cart-count').forEach(function (el) {
-                new MutationObserver(function () {
-                    el.classList.remove('pulse');
-                    void el.offsetWidth; // force reflow so animation restarts
-                    el.classList.add('pulse');
-                }).observe(el, { childList: true, characterData: true, subtree: true });
-            });
+                document.querySelectorAll('.cart-count').forEach(function (el) {
+                    new MutationObserver(function () {
+                        el.classList.remove('pulse');
+                        void el.offsetWidth; // force reflow so animation restarts
+                        el.classList.add('pulse');
+                    }).observe(el, { childList: true, characterData: true, subtree: true });
+                });
         }());
     </script>
 
     @stack('scripts')
+
+    {{-- ── Notification bell dropdown ─────────────────────────────────────── --}}
+    @auth
+        <script>
+        (function () {
+            var wrap      = document.getElementById('notif-dropdown-wrap');
+            var list      = document.getElementById('notif-list');
+            var readAllBtn= document.getElementById('notif-read-all-btn');
+            var badge     = document.querySelector('.notif-badge');
+            if (!wrap || !window.App.notificationsRecentUrl) return;
+
+            var loaded = false;
+
+            // ── Load notifications when dropdown opens ───────────────────────
+            wrap.addEventListener('show.bs.dropdown', function () {
+                if (loaded) return;
+                fetch(window.App.notificationsRecentUrl, {
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': window.App.csrfToken }
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (items) {
+                    loaded = true;
+                    if (!items.length) {
+                        list.innerHTML = '<div class="text-center py-4 text-muted small">No notifications yet</div>';
+                        return;
+                    }
+                    list.innerHTML = items.map(function (n) {
+                        return '<a href="' + n.url + '" class="notif-item d-flex gap-3 align-items-start px-3 py-2 text-decoration-none' +
+                            (n.read ? '' : ' notif-item-unread') + '" data-id="' + n.id + '" data-read="' + n.read + '">' +
+                            '<div class="notif-icon-wrap flex-shrink-0" style="background:' + n.color + '1a;color:' + n.color + ';">' +
+                                '<i class="' + n.icon + '"></i>' +
+                            '</div>' +
+                            '<div class="flex-grow-1 overflow-hidden">' +
+                                '<div class="fw-semibold font-size-13 text-truncate text-dark">' + n.title + '</div>' +
+                                '<div class="text-muted font-size-12 text-truncate">' + n.body + '</div>' +
+                                '<div class="text-muted font-size-11">' + n.time + '</div>' +
+                            '</div>' +
+                            '</a>';
+                    }).join('<hr class="my-0 mx-3">');
+
+                    // Mark as read on click
+                    list.querySelectorAll('.notif-item[data-read="false"]').forEach(function (el) {
+                        el.addEventListener('click', function () {
+                            fetch(window.App.notificationsMarkUrl + '/' + el.dataset.id + '/read', {
+                                method: 'POST',
+                                headers: { 'X-CSRF-TOKEN': window.App.csrfToken }
+                            });
+                            el.classList.remove('notif-item-unread');
+                            el.dataset.read = 'true';
+                            decrementBadge();
+                        });
+                    });
+                })
+                .catch(function () {
+                    list.innerHTML = '<div class="text-center py-3 text-muted small">Could not load notifications</div>';
+                });
+            });
+
+            // ── Mark all read ────────────────────────────────────────────────
+            if (readAllBtn) {
+                readAllBtn.addEventListener('click', function () {
+                    fetch(window.App.notificationsReadAllUrl, {
+                        method: 'POST',
+                        headers: { 'X-CSRF-TOKEN': window.App.csrfToken }
+                    });
+                    list.querySelectorAll('.notif-item-unread').forEach(function (el) {
+                        el.classList.remove('notif-item-unread');
+                    });
+                    clearBadge();
+                });
+            }
+
+            function decrementBadge() {
+                if (!badge) return;
+                var n = parseInt(badge.textContent) - 1;
+                if (n <= 0) clearBadge(); else badge.textContent = n;
+            }
+            function clearBadge() {
+                if (badge) badge.remove();
+                badge = null;
+                // Also clear mobile menu badge
+                document.querySelectorAll('.notif-mobile-badge').forEach(function (el) { el.remove(); });
+            }
+        })();
+        </script>
+    @endauth
 </body>
 
 </html>

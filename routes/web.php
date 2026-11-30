@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
@@ -62,6 +63,12 @@ Route::middleware('auth')->group(function () {
 
     // ── Reviews ───────────────────────────────────────────────────────────────
     Route::post('/product/{product}/review', [ProductReviewController::class, 'store'])->name('product.review.store');
+
+    // ── Notifications ────────────────────────────────────────────────────────
+    Route::get('/notifications',             [NotificationController::class, 'index'])   ->name('notifications.index');
+    Route::get('/notifications/recent',      [NotificationController::class, 'recent'])  ->name('notifications.recent');
+    Route::post('/notifications/read-all',   [NotificationController::class, 'readAll']) ->name('notifications.read-all');
+    Route::post('/notifications/{id}/read',  [NotificationController::class, 'markRead'])->name('notifications.read');
 });
 
 // ── Admin ─────────────────────────────────────────────────────────────────────

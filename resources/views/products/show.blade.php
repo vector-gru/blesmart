@@ -170,6 +170,12 @@
                         @else
                             <span class="badge bg-danger">Out of Stock</span>
                         @endif
+                        @if($product->total_sold > 0)
+                            <span class="badge bg-light text-muted border ms-1" data-bs-toggle="tooltip"
+                                title="@if($product->last_purchased_at) Last purchased {{ $product->last_purchased_at->diffForHumans() }} @endif">
+                                <i class="fas fa-shopping-bag me-1"></i>{{ number_format($product->total_sold) }} sold
+                            </span>
+                        @endif
                     </div>
 
                     <div id="policy">
@@ -371,7 +377,15 @@
         var _images = @json($imageUrls);
         var _current = 0;
 
-        // ── Star rating interaction ──────────────────────────────────────────
+        // ── Social proof toast ───────────────────────────────────────────────
+        @if($product->last_purchased_at && $product->last_purchased_at->diffInHours(now()) <= 24)
+            setTimeout(function () {
+                window.showToast(
+                    '<i class="fas fa-fire text-warning me-1"></i> Someone recently purchased this product!',
+                    'info'
+                );
+            }, 1800);
+        @endif
         (function () {
             var wrap = document.getElementById('product-rating-input');
             if (!wrap) return; // guest — no interactive stars
