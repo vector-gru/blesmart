@@ -27,7 +27,7 @@
                             </a>
                         </div>
                         @if($banner->image_url)
-                        <div class="col-md-6 col-lg-7 d-none d-md-block">
+                        <div class="col-md-6 col-lg-7 hero-img-col">
                             <div class="hero-img-wrap">
                                 <img src="{{ $banner->image_url }}" alt="{{ $banner->title }}">
                             </div>
@@ -82,7 +82,7 @@
                 @endforeach
             </div>
 
-            <div class="grid">
+            <div class="grid" id="special-price-grid">
                 @foreach($specialPriceProducts as $product)
                     <div class="grid-item border {{ Str::slug($product->item_brand) }}">
                         <div class="item py-2" style="width:200px;">
@@ -134,11 +134,16 @@
                         </div>
                     </div>
                 @endforeach
+            </div>{{-- /.grid --}}
+
+            {{-- See more button — mobile only, shown via JS when items > 6 --}}
+            <div class="text-center mt-2 d-none" id="sp-see-more-wrap">
+                <button type="button" class="btn btn-link text-secondary fw-semibold" id="sp-see-more-btn">
+                    See more... <i class="fas fa-chevron-down ms-1"></i>
+                </button>
             </div>
         </div>
-    </section>
-
-    {{-- ── Promo Banner Carousel ────────────────────────────────────────── --}}
+    </section> ────────────────────────────────────────── --}}
     @if($promoBanners->isNotEmpty())
     <section id="promo-banner-section">
         <div class="owl-carousel owl-theme" id="promo-banner-carousel">
@@ -252,13 +257,42 @@
             });
 
             const carouselOptions = {
-                loop: true, nav: false, dots: true,
+                loop: true, nav: true, dots: true,
+                navText: ['<i class="fas fa-chevron-left"></i>', '<i class="fas fa-chevron-right"></i>'],
                 responsive: { 0: { items: 1 }, 600: { items: 3 }, 1000: { items: 5 } }
             };
 
             $('#top-sale-carousel').owlCarousel(carouselOptions);
             $('#new-arrivals-carousel').owlCarousel(carouselOptions);
-            $('#fairly-used-carousel').owlCarousel(carouselOptions);
+
+            // Fairly Used: stagePadding on mobile creates a peek of the next item
+            // so users know they can swipe for more
+            $('#fairly-used-carousel').owlCarousel({
+                loop: true, nav: true, dots: true,
+                navText: ['<i class="fas fa-chevron-left"></i>', '<i class="fas fa-chevron-right"></i>'],
+                responsive: {
+                    0:    { items: 1, stagePadding: 50, margin: 10 },
+                    600:  { items: 3, stagePadding: 0,  margin: 0  },
+                    1000: { items: 5, stagePadding: 0,  margin: 0  }
+                }
+            });
+
+            // Special Price: 2-per-row on mobile with "See more" after 6 items
+            if (window.innerWidth < 576) {
+                var spItems = document.querySelectorAll('#special-price-grid .grid-item');
+                if (spItems.length > 6) {
+                    for (var i = 6; i < spItems.length; i++) {
+                        spItems[i].classList.add('sp-hidden');
+                    }
+                    document.getElementById('sp-see-more-wrap').classList.remove('d-none');
+                }
+                document.getElementById('sp-see-more-btn')?.addEventListener('click', function () {
+                    document.querySelectorAll('.sp-hidden').forEach(function (el) {
+                        el.classList.remove('sp-hidden');
+                    });
+                    document.getElementById('sp-see-more-wrap').style.display = 'none';
+                });
+            }
 
             // Isotope filter for Special Price
             var $grid = $('.grid').isotope({ itemSelector: '.grid-item', layoutMode: 'fitRows' });

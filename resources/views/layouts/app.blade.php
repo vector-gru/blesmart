@@ -56,6 +56,23 @@
                 <span class="ms-1">Blesmart</span>
             </a>
 
+            {{-- ── Mobile quick-access: Shop + Cart always visible (no hamburger needed) --}}
+            <div class="d-flex align-items-center ms-auto me-2 gap-2 d-lg-none">
+                <a href="{{ route('shop.index') }}"
+                   class="btn btn-sm btn-outline-light px-3 py-1 fw-semibold"
+                   style="font-size:13px;">
+                    <i class="fas fa-store me-1"></i>Shop
+                </a>
+                <a href="{{ route('cart.index') }}"
+                   class="btn btn-sm btn-outline-light position-relative px-2 py-1">
+                    <i class="fas fa-shopping-cart"></i>
+                    @if($cartCount > 0)
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark"
+                              style="font-size:9px;padding:2px 5px;">{{ $cartCount }}</span>
+                    @endif
+                </a>
+            </div>
+
             <button class="navbar-toggler me-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                 aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -220,45 +237,28 @@
     {{-- ── Footer ──────────────────────────────────────────────────────── --}}
     <footer id="footer" class="bg-dark text-white py-5">
         <div class="container">
-            <div class="row">
-                <div class="col-lg-3 col-12">
+            <div class="row g-4">
+                <div class="col-lg-4 col-sm-6 col-12">
                     <h4 class="font-rubik font-size-20">Blesmart</h4>
                     <p class="font-size-14 font-rale text-white-50">
                         Bafoussam, (+237) 678 50 95 20 / 650 15 41 83 / 683 70 41 82
                     </p>
                 </div>
-                <div class="col-lg-4 col-12">
-                    <h4 class="font-rubik font-size-20">Newsletter</h4>
-                    <form class="row g-2">
-                        <div class="col-8">
-                            <input type="email" class="form-control" placeholder="Email *">
-                        </div>
-                        <div class="col-4">
-                            <button type="submit" class="btn btn-primary w-100">Subscribe</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="col-lg-2 col-12">
+                <div class="col-lg-4 col-sm-6 col-12">
                     <h4 class="font-rubik font-size-20">Information</h4>
                     <div class="d-flex flex-column">
-                        <a href="{{ route('about-delivery') }}" class="font-rale font-size-14 text-white-50 pb-1">About
-                            Us</a>
-                        <a href="{{ route('about-delivery') }}#delivery"
-                            class="font-rale font-size-14 text-white-50 pb-1">Delivery Information</a>
-                        <a href="{{ route('privacy-terms') }}" class="font-rale font-size-14 text-white-50 pb-1">Privacy
-                            Policy</a>
-                        <a href="{{ route('privacy-terms') }}#terms"
-                            class="font-rale font-size-14 text-white-50 pb-1">Terms & Conditions</a>
+                        <a href="{{ route('about-delivery') }}" class="font-rale font-size-14 text-white-50 pb-1">About Us</a>
+                        <a href="{{ route('about-delivery') }}#delivery" class="font-rale font-size-14 text-white-50 pb-1">Delivery Information</a>
+                        <a href="{{ route('privacy-terms') }}" class="font-rale font-size-14 text-white-50 pb-1">Privacy Policy</a>
+                        <a href="{{ route('privacy-terms') }}#terms" class="font-rale font-size-14 text-white-50 pb-1">Terms & Conditions</a>
                     </div>
                 </div>
-                <div class="col-lg-2 col-12">
+                <div class="col-lg-4 col-sm-6 col-12">
                     <h4 class="font-rubik font-size-20">Account</h4>
                     <div class="d-flex flex-column">
                         <a href="{{ route('login') }}" class="font-rale font-size-14 text-white-50 pb-1">My Account</a>
-                        <a href="{{ route('cart.index') }}" class="font-rale font-size-14 text-white-50 pb-1">Order
-                            History</a>
-                        <a href="{{ route('cart.index') }}" class="font-rale font-size-14 text-white-50 pb-1">Wish
-                            List</a>
+                        <a href="{{ route('cart.index') }}" class="font-rale font-size-14 text-white-50 pb-1">Order History</a>
+                        <a href="{{ route('cart.index') }}" class="font-rale font-size-14 text-white-50 pb-1">Wish List</a>
                     </div>
                 </div>
             </div>

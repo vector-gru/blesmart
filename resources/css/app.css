@@ -1034,3 +1034,124 @@ section.in-view > .container > hr,
     border-left: 3px solid #0d6efd;
 }
 .notif-icon-wrap { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Mobile UX improvements  (max-width: 767px unless noted)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Hero banner: show image as a small corner accent on mobile ──────── */
+@media (max-width: 767px) {
+    .hero-img-col {
+        position: absolute !important;
+        right:    0 !important;
+        bottom:   0 !important;
+        width:    120px !important;
+        padding:  0 !important;
+        margin:   0 !important;
+        z-index:  0;
+    }
+    /* Override the global display:none and the decorative circle */
+    .hero-img-wrap {
+        display:         block !important;
+        opacity:         0.22;
+        width:           120px;
+        pointer-events:  none;
+    }
+    .hero-img-wrap::before { display: none; }
+    .hero-img-wrap img {
+        max-height: 120px !important;
+        width:      120px;
+        object-fit: contain;
+        filter:     none;
+    }
+}
+
+/* ── 2. Hero banner: nav arrows move to bottom row on mobile ────────────── */
+@media (max-width: 767px) {
+    #hero-banner-section .owl-nav button.owl-prev,
+    #hero-banner-section .owl-nav button.owl-next {
+        top:       auto !important;
+        bottom:    6px  !important;
+        transform: none !important;
+        width:     34px !important;
+        height:    34px !important;
+        font-size: 13px !important;
+    }
+    #hero-banner-section .owl-nav button.owl-prev { left:  10px !important; }
+    #hero-banner-section .owl-nav button.owl-next { right: 10px !important; }
+    #hero-banner-section .owl-nav button:hover {
+        transform: scale(1.1) !important;
+    }
+    /* Give the dots a touch more bottom padding so arrows don't overlap */
+    #hero-banner-section .owl-dots { bottom: 10px; }
+}
+
+/* ── 3. Top Sale / New Arrivals: style nav arrows on mobile ─────────────── */
+/* (nav: true is now enabled in JS; reuse the existing #top-sale styles
+   and add matching rules for #new-phones) */
+#new-phones .owl-carousel .owl-nav button {
+    background: rgba(0,0,0,.12) !important;
+    color: #333 !important;
+    width: 32px; height: 32px;
+    border-radius: 50% !important;
+    border: none !important;
+    font-size: 14px !important;
+    display: flex !important;
+    align-items: center; justify-content: center;
+    transition: background .2s !important;
+}
+#new-phones .owl-carousel .owl-nav button:hover { background: rgba(0,0,0,.25) !important; }
+#new-phones .owl-carousel .owl-nav button.owl-prev { margin-right: 6px; }
+
+/* ── 4. Fairly Used: style nav arrows (same design) ────────────────────── */
+#fairly-used .owl-carousel .owl-nav button {
+    background: rgba(0,0,0,.12) !important;
+    color: #333 !important;
+    width: 32px; height: 32px;
+    border-radius: 50% !important;
+    border: none !important;
+    font-size: 14px !important;
+    display: flex !important;
+    align-items: center; justify-content: center;
+    transition: background .2s !important;
+}
+#fairly-used .owl-carousel .owl-nav button:hover { background: rgba(0,0,0,.25) !important; }
+/* Contain peek overflow to the section */
+#fairly-used .owl-carousel { overflow: visible; }
+#fairly-used { overflow: hidden; }
+
+/* ── 5. Special Price: 2-column layout on mobile (overrides Isotope) ────── */
+@media (max-width: 575px) {
+    #special-price .grid {
+        display:   flex !important;
+        flex-wrap: wrap !important;
+        height:    auto !important;
+        gap:       8px;
+    }
+    #special-price .grid-item {
+        position:  static    !important;
+        left:      auto      !important;
+        top:       auto      !important;
+        width:     calc(50% - 4px) !important;
+        transform: none      !important;
+    }
+    #special-price .grid-item > .item {
+        width: 100% !important;
+    }
+    .sp-hidden {
+        display: none !important;
+    }
+    /* Brand filter: scroll horizontally rather than wrapping */
+    #special-price #filters {
+        display:         flex;
+        overflow-x:      auto;
+        white-space:     nowrap;
+        text-align:      left !important;
+        padding-bottom:  4px;
+        gap:             6px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    #special-price #filters::-webkit-scrollbar { display: none; }
+    #special-price #filters .btn { flex-shrink: 0; }
+}
