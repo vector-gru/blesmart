@@ -2,6 +2,29 @@
 
 @section('title', $product->item_name . ' — Blesmart')
 
+@push('meta')
+    @php
+        $ogImage = $product->images->sortByDesc('is_primary')->first()?->url
+            ?? asset('assets/blLogo3.png');
+        $ogDesc = $product->item_description
+            ? Str::limit(strip_tags($product->item_description), 160)
+            : $product->item_name . ' — ' . $product->formatted_price;
+        $ogUrl = route('product.show', $product->item_id);
+    @endphp
+    <meta property="og:type" content="product" />
+    <meta property="og:url" content="{{ $ogUrl }}" />
+    <meta property="og:title" content="{{ $product->item_name }} — Blesmart" />
+    <meta property="og:description" content="{{ $ogDesc }}" />
+    <meta property="og:image" content="{{ $ogImage }}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Blesmart" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ $product->item_name }} — Blesmart" />
+    <meta name="twitter:description" content="{{ $ogDesc }}" />
+    <meta name="twitter:image" content="{{ $ogImage }}" />
+@endpush
+
 @section('content')
 
     {{-- ── Product Detail ───────────────────────────────────────────────── --}}
@@ -86,15 +109,57 @@
                         </div>
                     </div>
 
-                    {{-- WhatsApp share --}}
+                    {{-- Social share buttons --}}
                     @php
-                        $shareText = $product->item_name . ' — ' . $product->formatted_price . "\n" . route('product.show', $product->item_id);
+                        $shareUrl = route('product.show', $product->item_id);
+                        $shareCaption = $product->item_name . ' — ' . $product->formatted_price;
+                        $waText = urlencode($shareCaption . "\n" . $shareUrl);
+                        $fbUrl = urlencode($shareUrl);
+                        $xText = urlencode($shareCaption . ' ' . $shareUrl);
+                        $threadsText = urlencode($shareCaption . ' ' . $shareUrl);
                     @endphp
                     <div class="mt-3">
-                        <a href="https://wa.me/?text={{ urlencode($shareText) }}" target="_blank" rel="noopener"
-                            class="btn btn-outline-success btn-sm w-100">
-                            <i class="fab fa-whatsapp me-1"></i> Share on WhatsApp
-                        </a>
+                        <small class="text-muted d-block mb-2 font-rale">Share this product:</small>
+                        <div class="d-flex gap-2 flex-wrap">
+                            {{-- WhatsApp --}}
+                            <a href="https://wa.me/?text={{ $waText }}" target="_blank" rel="noopener"
+                                class="btn btn-sm social-share-btn share-wa" title="Share on WhatsApp"
+                                aria-label="Share on WhatsApp">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                            {{-- Facebook --}}
+                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ $fbUrl }}" target="_blank"
+                                rel="noopener" class="btn btn-sm social-share-btn share-fb" title="Share on Facebook"
+                                aria-label="Share on Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            {{-- X (Twitter) — inline SVG, no FA5 icon available --}}
+                            <a href="https://twitter.com/intent/tweet?text={{ $xText }}" target="_blank" rel="noopener"
+                                class="btn btn-sm social-share-btn share-x" title="Share on X" aria-label="Share on X">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path
+                                        d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                                </svg>
+                            </a>
+                            {{-- Instagram — no web share URL; copies link + prompts user --}}
+                            <button type="button" class="btn btn-sm social-share-btn share-ig" id="share-ig-btn"
+                                data-url="{{ $shareUrl }}" data-caption="{{ $shareCaption }}" title="Share on Instagram"
+                                aria-label="Copy link for Instagram">
+                                <i class="fab fa-instagram"></i>
+                            </button>
+                            {{-- Threads --}}
+                            <a href="https://www.threads.net/intent/post?text={{ $threadsText }}" target="_blank"
+                                rel="noopener" class="btn btn-sm social-share-btn share-threads" title="Share on Threads"
+                                aria-label="Share on Threads">
+                                {{-- Threads SVG (not in FA5) --}}
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="14" height="14"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path
+                                        d="M141.537 88.988a66.667 66.667 0 00-2.518-.672c-1.479-20.076-12.013-31.512-30.315-31.63h-.256c-10.996 0-20.172 4.692-25.838 13.197l13.111 9.003c4.213-6.401 10.838-7.769 16.964-7.769h.173c6.559.042 11.511 1.945 14.715 5.658 2.337 2.724 3.902 6.498 4.665 11.3-5.808-1.07-12.059-1.389-18.715-.952-18.812 1.086-30.896 12.133-30.102 27.489.405 7.802 4.342 14.516 11.093 18.896 5.73 3.711 13.138 5.521 20.846 5.11 10.144-.551 18.112-4.428 23.681-11.519 4.252-5.37 6.902-12.311 7.981-21.158 4.782 2.887 8.312 6.694 10.219 11.207 3.414 8.137 3.619 21.494-7.025 32.054-9.244 9.168-20.371 13.13-37.14 13.254-18.638-.138-32.728-6.108-41.891-17.742-8.5-10.818-12.882-26.63-13.052-47.013.17-20.383 4.552-36.195 13.052-47.013 9.163-11.634 23.253-17.605 41.891-17.741 18.724.137 33.237 6.137 43.139 17.835 4.919 5.805 8.63 13.016 11.098 21.407l15.556-4.144c-3.009-10.52-7.859-19.593-14.509-27.044-12.611-14.878-30.941-22.47-54.254-22.627h-.306c-23.274.157-41.237 7.779-53.397 22.657C20.138 56.937 14.55 76.56 14.33 101.14v.726c.22 24.58 5.808 44.202 16.624 58.3 12.16 14.878 30.123 22.5 53.397 22.657h.306c20.832-.141 35.472-5.608 47.537-17.588 15.916-15.818 15.459-35.656 10.219-47.834-3.714-8.86-10.909-16.208-20.876-21.413zM96.796 128.4c-8.232.475-16.797-3.233-17.198-10.945-.311-5.98 4.244-12.654 18.021-13.471 1.579-.091 3.126-.136 4.642-.136 4.683 0 9.067.455 12.995 1.332-1.479 18.464-9.733 22.682-18.46 23.22z" />
+                                </svg>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -386,6 +451,24 @@
                 );
             }, 1800);
         @endif
+
+            // ── Instagram share: copy link (Instagram has no web share URL) ───────
+            var igBtn = document.getElementById('share-ig-btn');
+        if (igBtn) {
+            igBtn.addEventListener('click', function () {
+                var url = this.dataset.url;
+                var caption = this.dataset.caption;
+                if (navigator.share) {
+                    navigator.share({ title: caption, url: url });
+                } else if (navigator.clipboard) {
+                    navigator.clipboard.writeText(url).then(function () {
+                        window.showToast('<i class="fab fa-instagram me-1"></i> Link copied — paste it on Instagram!', 'info');
+                    });
+                } else {
+                    window.showToast('Copy this link: ' + url, 'info');
+                }
+            });
+        }
         (function () {
             var wrap = document.getElementById('product-rating-input');
             if (!wrap) return; // guest — no interactive stars

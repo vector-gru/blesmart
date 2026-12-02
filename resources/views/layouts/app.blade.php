@@ -12,6 +12,9 @@
     {{-- Vite: Bootstrap 5 CSS + Font Awesome + Owl Carousel CSS + custom styles + Bootstrap JS --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    {{-- Page-level meta (Open Graph, Twitter Card, etc.) --}}
+    @stack('meta')
+
     @stack('styles')
 </head>
 
