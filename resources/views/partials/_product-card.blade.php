@@ -40,10 +40,12 @@ Injected by ViewComposer: $cartItemIds, $wishlistItemIds
             <div class="price py-1">
                 @if($product->old_price && $product->old_price > $product->item_price)
                     <div class="text-muted text-decoration-line-through" style="font-size:11px;">
-                        {{ $product->formatted_old_price }}
+                        <span class="price-val" data-amount="{{ (float) $product->old_price }}"
+                            data-currency="{{ $product->currency }}">{{ $product->formatted_old_price }}</span>
                     </div>
                 @endif
-                <span class="text-danger fw-bold">{{ $product->formatted_price }}</span>
+                <span class="text-danger fw-bold price-val" data-amount="{{ (float) $product->item_price }}"
+                    data-currency="{{ $product->currency }}">{{ $product->formatted_price }}</span>
                 @if($product->savings_amount > 0)
                     <div class="mt-1">
                         <span class="badge bg-success savings-badge" data-bs-toggle="tooltip"

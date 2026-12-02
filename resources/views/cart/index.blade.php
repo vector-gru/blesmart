@@ -59,10 +59,12 @@
                                     <div class="font-size-20 text-danger font-baloo item-total" data-id="{{ $item->item_id }}">
                                         @if($p->old_price && $p->old_price > $p->item_price)
                                             <div class="text-muted text-decoration-line-through" style="font-size:14px;">
-                                                {{ $p->formatted_old_price }}
+                                                <span class="price-val" data-amount="{{ (float) $p->old_price }}"
+                                                    data-currency="{{ $p->currency }}">{{ $p->formatted_old_price }}</span>
                                             </div>
                                         @endif
-                                        <div>{{ $p->formatted_price }}</div>
+                                        <div><span class="price-val" data-amount="{{ (float) $p->item_price }}"
+                                                data-currency="{{ $p->currency }}">{{ $p->formatted_price }}</span></div>
                                         @if($p->savings_amount > 0)
                                             <span class="badge bg-success savings-badge mt-1" data-bs-toggle="tooltip"
                                                 title="Save {{ $p->formatted_savings }}">
@@ -87,7 +89,9 @@
                                     Subtotal (<span id="cart-item-count">{{ $cartItems->sum('quantity') }}</span>
                                     item(s)):&nbsp;
                                     <span class="text-danger" id="cart-subtotal">
-                                        FCFA {{ number_format($cartTotal, 2) }}
+                                        @php $cartCurrency = $cartItems->first()?->product?->currency ?? 'XAF'; @endphp
+                                        <span class="price-val" data-amount="{{ $cartTotal }}"
+                                            data-currency="{{ $cartCurrency }}">{{ \App\Services\PriceFormatter::format((float) $cartTotal, $cartCurrency) }}</span>
                                     </span>
                                 </h5>
                                 <button type="button" class="btn btn-warning mt-3" data-bs-toggle="modal"

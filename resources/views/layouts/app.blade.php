@@ -63,6 +63,12 @@
 
             {{-- ── Mobile quick-access: Shop + Cart always visible (no hamburger needed) --}}
             <div class="d-flex align-items-center ms-auto me-2 gap-2 d-lg-none">
+                {{-- Price format toggle — JS shows this only when K notation is active --}}
+                <button type="button" id="price-fmt-toggle-mobile"
+                        class="btn btn-sm price-fmt-btn" style="display:none;"
+                        aria-label="Toggle price display format">
+                    <span id="price-fmt-label-mobile">123</span>
+                </button>
                 <a href="{{ route('shop.index') }}"
                    class="btn btn-sm btn-outline-light px-3 py-1 fw-semibold"
                    style="font-size:13px;">
@@ -132,6 +138,14 @@
                         </button>
                     </div>
                 </form>
+
+                {{-- Price format toggle (desktop) — JS shows this only when K notation is active --}}
+                <button type="button" id="price-fmt-toggle-desktop"
+                        class="btn btn-sm price-fmt-btn me-1 my-1 my-lg-0 d-none d-lg-block"
+                        style="display:none!important;"
+                        aria-label="Toggle price display format">
+                    <span id="price-fmt-label-desktop">123</span>
+                </button>
 
                 {{-- Notification bell (auth users) --}}
                 @auth
@@ -314,6 +328,8 @@
             whatsappNumber:         '{{ config('services.whatsapp.number', '+237678509520') }}',
             priceDecimals:          {{ \App\Services\PriceFormatter::settings()['decimals'] }},
             priceUseK:              {{ \App\Services\PriceFormatter::settings()['useK'] ? 'true' : 'false' }},
+            pricePref:              '{{ auth()->check() ? (auth()->user()->price_pref ?? "default") : "default" }}',
+            pricePrefUrl:           '{{ auth()->check() ? route("user.price-pref") : "" }}',
             @auth
                 notificationsRecentUrl: '{{ route('notifications.recent') }}',
                 notificationsReadAllUrl:'{{ route('notifications.read-all') }}',
@@ -322,9 +338,10 @@
             };
 
             /* ── Global price formatter (mirrors PHP PriceFormatter logic) ── */
-            window.formatPrice = function (amount, currency) {
+            /* forceK: optional boolean override — false = always show full numbers */
+            window.formatPrice = function (amount, currency, forceK) {
                 var decimals = window.App.priceDecimals;
-                var useK     = window.App.priceUseK;
+                var useK     = (forceK !== undefined) ? forceK : window.App.priceUseK;
                 var value;
                 if (useK && amount >= 1000) {
                     var k       = amount / 1000;
@@ -339,6 +356,90 @@
                 }
                 return currency === 'USD' ? '$' + value : value + ' FCFA';
             };
+
+            /* ── Price format toggle ─────────────────────────────────────── */
+            (function () {
+                if (!window.App.priceUseK) return; // K notation is off — nothing to toggle
+
+                var btnMobile  = document.getElementById('price-fmt-toggle-mobile');
+                var btnDesktop = document.getElementById('price-fmt-toggle-desktop');
+                var lblMobile  = document.getElementById('price-fmt-label-mobile');
+                var lblDesktop = document.getElementById('price-fmt-label-desktop');
+
+                // Reveal toggle buttons
+                if (btnMobile)  { btnMobile.style.removeProperty('display'); }
+                if (btnDesktop) { btnDesktop.style.cssText = ''; } // remove display:none!important
+
+                // Load saved preference
+                var pref = window.App.isLoggedIn
+                    ? (window.App.pricePref || 'default')
+                    : (localStorage.getItem('blesmart_price_pref') || 'default');
+
+                applyPref(pref, false);
+
+                function applyPref(newPref, animate) {
+                    var showK = (newPref === 'default');
+
+                    document.querySelectorAll('.price-val[data-amount]').forEach(function (el) {
+                        var amount   = parseFloat(el.dataset.amount);
+                        var currency = el.dataset.currency || 'XAF';
+                        var newText  = window.formatPrice(amount, currency, showK);
+
+                        if (animate && el.textContent.trim() !== newText) {
+                            el.classList.add('price-updating');
+                            setTimeout(function () { el.classList.remove('price-updating'); }, 280);
+                        }
+                        el.textContent = newText;
+
+                        // Desktop hover tooltip shows full price when in K mode
+                        if (showK) {
+                            var full = window.formatPrice(amount, currency, false);
+                            el.setAttribute('title', full);
+                            el.setAttribute('data-bs-toggle', 'tooltip');
+                            if (!bootstrap.Tooltip.getInstance(el)) {
+                                new bootstrap.Tooltip(el, { trigger: 'hover focus' });
+                            }
+                        } else {
+                            var tt = bootstrap.Tooltip.getInstance(el);
+                            if (tt) tt.dispose();
+                            el.removeAttribute('data-bs-toggle');
+                            el.removeAttribute('title');
+                        }
+                    });
+
+                    // Update button labels
+                    var nextLabel = showK ? '123' : 'k';
+                    var nextTitle = showK ? 'Show full prices' : 'Switch to K notation';
+                    if (lblMobile)  lblMobile.textContent  = nextLabel;
+                    if (lblDesktop) lblDesktop.textContent = nextLabel;
+                    if (btnMobile)  btnMobile.setAttribute('title', nextTitle);
+                    if (btnDesktop) btnDesktop.setAttribute('title', nextTitle);
+                    pref = newPref;
+                }
+
+                function handleToggle() {
+                    var newPref = (pref === 'default') ? 'full' : 'default';
+                    applyPref(newPref, true);
+
+                    // Persist preference
+                    if (window.App.isLoggedIn && window.App.pricePrefUrl) {
+                        fetch(window.App.pricePrefUrl, {
+                            method:  'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': window.App.csrfToken,
+                                'Accept':       'application/json',
+                            },
+                            body: JSON.stringify({ pref: newPref }),
+                        });
+                    } else {
+                        localStorage.setItem('blesmart_price_pref', newPref);
+                    }
+                }
+
+                if (btnMobile)  btnMobile.addEventListener('click',  handleToggle);
+                if (btnDesktop) btnDesktop.addEventListener('click', handleToggle);
+            })();
 
             /* ── Global toast utility ─────────────────────────────────────── */
             window.showToast = function (message, type) {

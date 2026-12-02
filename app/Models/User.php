@@ -18,6 +18,7 @@ class User extends Authenticatable
         'phone_number',
         'first_name',
         'last_name',
+        'price_pref',
         // is_admin and is_active intentionally omitted — set via forceFill()
         // to prevent privilege escalation or account restoration via mass assignment
     ];

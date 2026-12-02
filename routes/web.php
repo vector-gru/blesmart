@@ -10,6 +10,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\UserPrefController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductRatingController;
@@ -69,6 +70,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications/recent',      [NotificationController::class, 'recent'])  ->name('notifications.recent');
     Route::post('/notifications/read-all',   [NotificationController::class, 'readAll']) ->name('notifications.read-all');
     Route::post('/notifications/{id}/read',  [NotificationController::class, 'markRead'])->name('notifications.read');
+
+    // ── User preferences ─────────────────────────────────────────────────────
+    Route::post('/user/price-pref', [UserPrefController::class, 'pricePref'])->name('user.price-pref');
 });
 
 // ── Admin ─────────────────────────────────────────────────────────────────────

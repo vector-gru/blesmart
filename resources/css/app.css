@@ -1263,3 +1263,28 @@ section.in-view > .container > hr,
 .share-x       { background: #000; }
 .share-ig      { background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); }
 .share-threads { background: #000; }
+
+/* ── Price format toggle button ─────────────────────────────────────────── */
+.price-fmt-btn {
+    background:    rgba(255,255,255,.18);
+    color:         #fff !important;
+    border:        1px solid rgba(255,255,255,.35) !important;
+    border-radius: 20px !important;
+    font-size:     11px !important;
+    font-weight:   700;
+    padding:       3px 10px !important;
+    letter-spacing:.5px;
+    transition:    background .2s;
+}
+.price-fmt-btn:hover { background: rgba(255,255,255,.3); }
+
+/* Price value: subtle flip animation when switching formats */
+@keyframes price-flip {
+    0%   { opacity:1; transform: scale(1);    }
+    40%  { opacity:0; transform: scale(.85);  }
+    100% { opacity:1; transform: scale(1);    }
+}
+.price-val.price-updating { animation: price-flip .28s ease; }
+
+/* Cursor hint on price-val spans when K notation is on (tooltip available) */
+.price-val[data-bs-toggle="tooltip"] { cursor: help; }

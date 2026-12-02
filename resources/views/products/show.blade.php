@@ -209,12 +209,17 @@
                         @if($product->old_price && $product->old_price > $product->item_price)
                             <tr class="font-rale font-size-14">
                                 <td class="pe-3">M.R.P:</td>
-                                <td><strike>{{ $product->formatted_old_price }}</strike></td>
+                                <td><strike><span class="price-val" data-amount="{{ (float) $product->old_price }}"
+                                            data-currency="{{ $product->currency }}">{{ $product->formatted_old_price }}</span></strike>
+                                </td>
                             </tr>
                         @endif
                         <tr class="font-rale font-size-14">
                             <td class="pe-3">Deal Price:</td>
-                            <td class="font-size-20 text-danger">{{ $product->formatted_price }}</td>
+                            <td class="font-size-20 text-danger">
+                                <span class="price-val" data-amount="{{ (float) $product->item_price }}"
+                                    data-currency="{{ $product->currency }}">{{ $product->formatted_price }}</span>
+                            </td>
                         </tr>
                         @if($product->savings_amount > 0)
                             <tr class="font-rale font-size-14">
@@ -452,8 +457,8 @@
             }, 1800);
         @endif
 
-            // ── Instagram share: copy link (Instagram has no web share URL) ───────
-            var igBtn = document.getElementById('share-ig-btn');
+                // ── Instagram share: copy link (Instagram has no web share URL) ───────
+                var igBtn = document.getElementById('share-ig-btn');
         if (igBtn) {
             igBtn.addEventListener('click', function () {
                 var url = this.dataset.url;
