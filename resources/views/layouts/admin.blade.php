@@ -95,6 +95,12 @@
                                 <i class="fas fa-user-cog me-2"></i> My Profile
                             </a>
                         </li>
+                        <li class="nav-item mt-1">
+                            <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}"
+                                href="{{ route('admin.settings.index') }}">
+                                <i class="fas fa-sliders-h me-2"></i> Settings
+                            </a>
+                        </li>
                         <li class="nav-item mt-2">
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf

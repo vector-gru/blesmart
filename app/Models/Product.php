@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
+use App\Services\PriceFormatter;
 
 class Product extends Model
 {
@@ -143,16 +144,12 @@ class Product extends Model
 
     public function getFormattedPriceAttribute(): string
     {
-        $formatted = number_format($this->item_price, 2);
-
-        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' FCFA';
+        return PriceFormatter::format((float) $this->item_price, $this->currency);
     }
 
     public function getFormattedSavingsAttribute(): string
     {
-        $formatted = number_format($this->savings_amount, 2);
-
-        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' FCFA';
+        return PriceFormatter::format($this->savings_amount, $this->currency);
     }
 
     public function getFormattedOldPriceAttribute(): ?string
@@ -161,9 +158,7 @@ class Product extends Model
             return null;
         }
 
-        $formatted = number_format($this->old_price, 2);
-
-        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' FCFA';
+        return PriceFormatter::format((float) $this->old_price, $this->currency);
     }
 
     public function getSavingsAmountAttribute(): float

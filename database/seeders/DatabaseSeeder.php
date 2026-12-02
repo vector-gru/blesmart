@@ -34,5 +34,8 @@ class DatabaseSeeder extends Seeder
 
         // Hero banners
         $this->call(\Database\Seeders\HeroBannersSeeder::class);
+
+        // Site settings (price display defaults)
+        $this->call(\Database\Seeders\SettingsSeeder::class);
     }
 }

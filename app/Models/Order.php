@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\PriceFormatter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -39,9 +40,7 @@ class Order extends Model
 
     public function getFormattedTotalAttribute(): string
     {
-        $formatted = number_format($this->total_amount, 2);
-
-        return $this->currency === 'USD' ? '$' . $formatted : $formatted . ' FCFA';
+        return PriceFormatter::format((float) $this->total_amount, $this->currency);
     }
 
     public function getStatusBadgeAttribute(): string

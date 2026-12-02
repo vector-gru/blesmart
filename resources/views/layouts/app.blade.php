@@ -312,11 +312,32 @@
             isLoggedIn:             {{ auth()->check() ? 'true' : 'false' }},
             loginUrl:               '{{ route('login') }}',
             whatsappNumber:         '{{ config('services.whatsapp.number', '+237678509520') }}',
+            priceDecimals:          {{ \App\Services\PriceFormatter::settings()['decimals'] }},
+            priceUseK:              {{ \App\Services\PriceFormatter::settings()['useK'] ? 'true' : 'false' }},
             @auth
                 notificationsRecentUrl: '{{ route('notifications.recent') }}',
                 notificationsReadAllUrl:'{{ route('notifications.read-all') }}',
                 notificationsMarkUrl:   '{{ url('/notifications') }}',
             @endauth
+            };
+
+            /* ── Global price formatter (mirrors PHP PriceFormatter logic) ── */
+            window.formatPrice = function (amount, currency) {
+                var decimals = window.App.priceDecimals;
+                var useK     = window.App.priceUseK;
+                var value;
+                if (useK && amount >= 1000) {
+                    var k       = amount / 1000;
+                    var rounded = Math.round(k * 10) / 10;
+                    var kStr    = (rounded % 1 === 0) ? rounded.toFixed(0) : rounded.toFixed(1);
+                    value = kStr + 'k';
+                } else {
+                    value = new Intl.NumberFormat('en-US', {
+                        minimumFractionDigits: decimals,
+                        maximumFractionDigits: decimals,
+                    }).format(amount);
+                }
+                return currency === 'USD' ? '$' + value : value + ' FCFA';
             };
 
             /* ── Global toast utility ─────────────────────────────────────── */
