@@ -27,7 +27,12 @@
                                         alt="{{ $p->item_name }}" class="img-fluid">
                                 </div>
                                 <div class="col-sm-8">
-                                    <h5 class="font-baloo font-size-20">{{ $p->item_name }}</h5>
+                                    <h5 class="font-baloo font-size-20 {{ !$p->is_in_stock ? 'text-muted' : '' }}">
+                                        {{ $p->item_name }}
+                                        @if(!$p->is_in_stock)
+                                            <span class="badge bg-danger ms-2" style="font-size:11px;">Out of Stock</span>
+                                        @endif
+                                    </h5>
                                     <small class="text-muted">by {{ $p->item_brand }}</small>
 
                                     <div class="qty d-flex pt-2 align-items-center gap-2">
@@ -94,10 +99,32 @@
                                             data-currency="{{ $cartCurrency }}">{{ \App\Services\PriceFormatter::format((float) $cartTotal, $cartCurrency) }}</span>
                                     </span>
                                 </h5>
-                                <button type="button" class="btn btn-warning mt-3" data-bs-toggle="modal"
-                                    data-bs-target="#orderConfirmationModal">
-                                    Proceed to Buy
-                                </button>
+
+                                @if(!empty($oosItemIds))
+                                    {{-- OOS items blocking checkout --}}
+                                    <div class="alert alert-warning py-2 px-3 mb-3 text-start" style="font-size:13px;">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                        <strong>{{ count($oosItemIds) }} item(s) out of stock.</strong>
+                                        Remove them to proceed, or
+                                        @php
+                                            $waNum = ltrim(config('services.whatsapp.number', '+237678509520'), '+');
+                                            $waMsg = urlencode('Hi Blesmart, some items in my cart are out of stock. Can you help with availability?');
+                                        @endphp
+                                        <a href="https://wa.me/{{ $waNum }}?text={{ $waMsg }}" target="_blank" rel="noopener"
+                                            class="alert-link">
+                                            <i class="fab fa-whatsapp me-1"></i>contact us
+                                        </a>.
+                                    </div>
+                                    <button type="button" class="btn btn-secondary mt-3" disabled
+                                        title="Remove out-of-stock items to proceed">
+                                        <i class="fas fa-lock me-1"></i>Proceed to Buy
+                                    </button>
+                                @else
+                                    <button type="button" class="btn btn-warning mt-3" data-bs-toggle="modal"
+                                        data-bs-target="#orderConfirmationModal">
+                                        Proceed to Buy
+                                    </button>
+                                @endif
                             </div>
                         </div>
                     </div>

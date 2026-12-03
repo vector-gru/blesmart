@@ -65,10 +65,16 @@
                                     <i class="fas fa-bolt"></i> Proceed to Buy
                                 </a>
                             @else
-                                <button type="button" class="btn btn-danger w-100" id="proceed-to-buy-btn"
-                                    data-item-id="{{ $product->item_id }}">
-                                    <i class="fas fa-bolt"></i> Proceed to Buy
-                                </button>
+                                @if(!$product->is_in_stock)
+                                    <button disabled class="btn btn-secondary w-100">
+                                        <i class="fas fa-ban me-1"></i> Out of Stock
+                                    </button>
+                                @else
+                                    <button type="button" class="btn btn-danger w-100" id="proceed-to-buy-btn"
+                                        data-item-id="{{ $product->item_id }}">
+                                        <i class="fas fa-bolt"></i> Proceed to Buy
+                                    </button>
+                                @endif
                             @endguest
                         </div>
                         <div class="col-md-4 mb-2">
@@ -77,7 +83,11 @@
                                     <i class="fas fa-cart-plus"></i> Add to Cart
                                 </a>
                             @else
-                                @if(in_array($product->item_id, $cartItemIds))
+                                @if(!$product->is_in_stock)
+                                    <button disabled class="btn btn-secondary w-100">
+                                        <i class="fas fa-ban me-1"></i> Out of Stock
+                                    </button>
+                                @elseif(in_array($product->item_id, $cartItemIds))
                                     <button disabled class="btn btn-success w-100">
                                         <i class="fas fa-shopping-cart"></i> In Cart
                                     </button>
@@ -465,8 +475,8 @@
             }, 1800);
         @endif
 
-                            // ── Instagram share: copy link (Instagram has no web share URL) ───────
-                            var igBtn = document.getElementById('share-ig-btn');
+                                // ── Instagram share: copy link (Instagram has no web share URL) ───────
+                                var igBtn = document.getElementById('share-ig-btn');
         if (igBtn) {
             igBtn.addEventListener('click', function () {
                 var url = this.dataset.url;

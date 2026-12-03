@@ -37,7 +37,12 @@ class CartController extends Controller
         $newArrivalProducts = Product::newArrival()->with('images')->latest('item_register')->get();
         $fairlyUsedProducts = Product::fairlyUsed()->with('images')->latest('item_register')->get();
 
-        $cartTotal = auth()->check() ? Cart::totalFor(auth()->id()) : 0.0;
+        $cartTotal   = auth()->check() ? Cart::totalFor(auth()->id()) : 0.0;
+        // IDs of cart items whose product is currently out of stock — used to
+        // warn the user and disable checkout until they are removed.
+        $oosItemIds  = $cartItems->filter(fn ($item) => ! $item->product?->is_in_stock)
+                                 ->pluck('item_id')
+                                 ->toArray();
 
         return view('cart.index', compact(
             'cartItems',
@@ -46,6 +51,7 @@ class CartController extends Controller
             'newArrivalProducts',
             'fairlyUsedProducts',
             'cartTotal',
+            'oosItemIds',
         ));
     }
 

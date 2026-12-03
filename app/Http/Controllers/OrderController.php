@@ -64,10 +64,17 @@ class OrderController extends Controller
                     // Lock the row and verify stock inside the transaction
                     $product = Product::lockForUpdate()->find($item->item_id);
 
-                    if (! $product || $product->stock_quantity < $item->quantity) {
+                    if (! $product || $product->is_out_of_stock) {
                         throw new \Exception(
                             ($product?->item_name ?? 'A product') .
-                            " only has {$product?->stock_quantity} unit(s) in stock."
+                            ' is currently out of stock. Please remove it from your cart to continue.'
+                        );
+                    }
+
+                    if ($product->stock_quantity < $item->quantity) {
+                        throw new \Exception(
+                            $product->item_name .
+                            " only has {$product->stock_quantity} unit(s) in stock."
                         );
                     }
 
