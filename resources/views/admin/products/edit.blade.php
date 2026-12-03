@@ -329,35 +329,6 @@
             scoreEl.addEventListener('input', updatePreview);
             weightEl.addEventListener('input', updatePreview);
         })();
-        // ── Clipboard paste (readonly textarea — fires reliably on all platforms) ──
-        (function () {
-            var input = document.getElementById('edit-images-input');
-            var zone  = document.getElementById('edit-paste-zone');
-            if (!input || !zone) return;
-            zone.addEventListener('paste', function (e) {
-                e.preventDefault();
-                var items = e.clipboardData && e.clipboardData.items;
-                if (!items) return;
-                var newFiles = [];
-                for (var i = 0; i < items.length; i++) {
-                    if (items[i].type.startsWith('image/')) {
-                        var f = items[i].getAsFile();
-                        if (f) newFiles.push(f);
-                    }
-                }
-                if (!newFiles.length) return;
-                var dt = new DataTransfer();
-                Array.from(input.files).forEach(function (f) { dt.items.add(f); });
-                newFiles.forEach(function (f) {
-                    dt.items.add(f);
-                    if (input._addPreviewItem) input._addPreviewItem(f);
-                });
-                input.files = dt.files;
-                zone.value = input.files.length + ' image(s) ready \u2014 click a thumbnail to remove';
-                zone.classList.add('paste-zone-active');
-            });
-        })();
-
         // ── Add Size row ──────────────────────────────────────────────────────
         document.getElementById('add-size-row').addEventListener('click', function () {
             var container = document.getElementById('new-sizes-container');
@@ -380,21 +351,35 @@
             }
         });
 
-        // ── Upload preview helpers ────────────────────────────────────────────
+        // ── Image upload: file picker + paste, unified ───────────────────────
         (function () {
-            var input = document.getElementById('edit-images-input');
-            var grid  = document.getElementById('edit-preview-grid');
-            if (!input || !grid) return;
+            var input    = document.getElementById('edit-images-input');
+            var grid     = document.getElementById('edit-preview-grid');
+            var zone     = document.getElementById('edit-paste-zone');
+            if (!input || !grid || !zone) return;
 
-            // Create a 72×72 thumbnail.  Store _file so we can remove it later.
+            var ZONE_ORIG = zone.value;
+
+            // Update the zone textarea label to reflect current image count
+            function syncLabel() {
+                var n = grid.querySelectorAll('.upload-preview-item').length;
+                if (n === 0) {
+                    zone.value = ZONE_ORIG;
+                    zone.classList.remove('paste-zone-active');
+                } else {
+                    zone.value = n + ' image(s) ready \u2014 click a thumbnail to remove';
+                    zone.classList.add('paste-zone-active');
+                }
+            }
+
+            // Create a 72×72 thumbnail with click-to-remove
             function addPreviewItem(file) {
                 var wrap = document.createElement('div');
                 wrap.className = 'upload-preview-item';
-                wrap._file = file;      // keep a File reference for removal
+                wrap._file = file;
                 var reader = new FileReader();
                 reader.onload = function (ev) {
                     wrap.innerHTML = '<img src="' + ev.target.result + '" alt="preview">';
-                    // Click anywhere on the thumb to remove it
                     wrap.addEventListener('click', function () {
                         var dt = new DataTransfer();
                         Array.from(grid.querySelectorAll('.upload-preview-item')).forEach(function (el) {
@@ -402,25 +387,63 @@
                         });
                         input.files = dt.files;
                         wrap.remove();
+                        syncLabel();
                     });
                     grid.appendChild(wrap);
                 };
                 reader.readAsDataURL(file);
             }
 
-            // File-picker change → rebuild grid + file list
+            // File picker: ACCUMULATE new files on top of existing ones
             input.addEventListener('change', function () {
-                grid.innerHTML = '';
+                var newFiles = Array.from(this.files);
+                if (!newFiles.length) return;
+                // Existing file identities to skip true duplicates
+                var seen = new Set(
+                    Array.from(grid.querySelectorAll('.upload-preview-item'))
+                        .filter(function (el) { return el._file; })
+                        .map(function (el) { return el._file.name + '|' + el._file.size; })
+                );
                 var dt = new DataTransfer();
-                Array.from(this.files).forEach(function (file) {
-                    dt.items.add(file);
-                    addPreviewItem(file);
+                // Keep existing files
+                Array.from(grid.querySelectorAll('.upload-preview-item')).forEach(function (el) {
+                    if (el._file) dt.items.add(el._file);
+                });
+                // Add new, non-duplicate files
+                newFiles.forEach(function (file) {
+                    var key = file.name + '|' + file.size;
+                    if (!seen.has(key)) {
+                        dt.items.add(file);
+                        addPreviewItem(file);
+                        seen.add(key);
+                    }
                 });
                 input.files = dt.files;
+                syncLabel();
             });
 
-            // Expose so the paste handler (below) can call it
-            input._addPreviewItem = addPreviewItem;
+            // Paste: readonly textarea fires paste reliably on all platforms
+            zone.addEventListener('paste', function (e) {
+                e.preventDefault();
+                var items = e.clipboardData && e.clipboardData.items;
+                if (!items) return;
+                var newFiles = [];
+                for (var i = 0; i < items.length; i++) {
+                    if (items[i].type.startsWith('image/')) {
+                        var f = items[i].getAsFile();
+                        if (f) newFiles.push(f);
+                    }
+                }
+                if (!newFiles.length) return;
+                var dt = new DataTransfer();
+                Array.from(input.files).forEach(function (f) { dt.items.add(f); });
+                newFiles.forEach(function (f) {
+                    dt.items.add(f);
+                    addPreviewItem(f);
+                });
+                input.files = dt.files;
+                syncLabel();
+            });
         })();
 
         // ── AJAX delete image ─────────────────────────────────────────────────
