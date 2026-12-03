@@ -206,11 +206,14 @@
                                     <label class="form-label">Product Images *</label>
                                     <input type="file" class="form-control" id="add-images-input" name="product_images[]"
                                         multiple accept="image/*" required>
-                                    <div class="paste-zone mt-2" id="add-paste-zone" tabindex="0"
-                                        aria-label="Paste images here">
+                                    <div class="paste-zone mt-2" id="add-paste-zone" role="button" tabindex="0"
+                                         aria-label="Click to paste images from clipboard">
                                         <i class="fas fa-clipboard me-2"></i>
-                                        Or click here then <kbd>Ctrl+V</kbd> / <kbd>⌘V</kbd> to paste
+                                        Click here then <kbd>Ctrl+V</kbd> / <kbd>&#x2318;V</kbd> to paste
                                     </div>
+                                    <textarea id="add-paste-target" tabindex="-1" aria-hidden="true"
+                                              style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;"
+                                              autocomplete="off"></textarea>
                                     <small class="text-muted">First image will be the primary. Supported: JPG, PNG, WebP.
                                         Multiple pastes accumulate.</small>
                                     <div class="upload-preview-grid" id="add-preview-grid"></div>
@@ -249,44 +252,49 @@
                 reader.readAsDataURL(file);
             });
 
-            // ── Clipboard paste (Add Product modal) ───────────────────────────────
-            (function () {
-                var input = document.getElementById('add-images-input');
-                var grid = document.getElementById('add-preview-grid');
-                var zone = document.getElementById('add-paste-zone');
-                if (!input || !zone) return;
-                function addPastedFiles(e) {
-                    // Only intercept when the modal is open (or no other text field focused)
-                    var tag = (document.activeElement || {}).tagName;
-                    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-                    var items = e.clipboardData && e.clipboardData.items;
-                    if (!items) return;
-                    var newFiles = [];
-                    for (var i = 0; i < items.length; i++) {
-                        if (items[i].type.startsWith('image/')) newFiles.push(items[i].getAsFile());
-                    }
-                    if (!newFiles.length) return;
-                    var dt = new DataTransfer();
-                    Array.from(input.files).forEach(function (f) { dt.items.add(f); });
-                    newFiles.forEach(function (f) { dt.items.add(f); });
-                    input.files = dt.files;
-                    newFiles.forEach(function (file) {
-                        var reader = new FileReader();
-                        reader.onload = function (ev) {
-                            var wrap = document.createElement('div');
-                            wrap.className = 'upload-preview-item';
-                            wrap.innerHTML = '<img src="' + ev.target.result + '" alt="pasted">';
-                            grid.appendChild(wrap);
-                        };
-                        reader.readAsDataURL(file);
-                    });
-                    zone.innerHTML = '<i class="fas fa-check-circle me-2 text-success"></i>' + input.files.length + ' image(s) ready';
-                    zone.classList.add('paste-zone-active');
-                    e.preventDefault();
+        // ── Clipboard paste (Add Product modal) ───────────────────────────────
+        // Hidden textarea receives paste events reliably; clicking the visual zone focuses it.
+        (function () {
+            var input  = document.getElementById('add-images-input');
+            var grid   = document.getElementById('add-preview-grid');
+            var zone   = document.getElementById('add-paste-zone');
+            var target = document.getElementById('add-paste-target');
+            if (!input || !zone || !target) return;
+
+            function activateZone() { target.focus(); zone.classList.add('paste-zone-focused'); }
+            zone.addEventListener('click', activateZone);
+            zone.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activateZone(); }
+            });
+            target.addEventListener('blur', function () { zone.classList.remove('paste-zone-focused'); });
+
+            target.addEventListener('paste', function (e) {
+                e.preventDefault();
+                var items = e.clipboardData && e.clipboardData.items;
+                if (!items) return;
+                var newFiles = [];
+                for (var i = 0; i < items.length; i++) {
+                    if (items[i].type.startsWith('image/')) newFiles.push(items[i].getAsFile());
                 }
-                zone.addEventListener('paste', addPastedFiles);
-                document.addEventListener('paste', addPastedFiles);
-            })();
+                if (!newFiles.length) return;
+                var dt = new DataTransfer();
+                Array.from(input.files).forEach(function (f) { dt.items.add(f); });
+                newFiles.forEach(function (f) { dt.items.add(f); });
+                input.files = dt.files;
+                newFiles.forEach(function (file) {
+                    var reader = new FileReader();
+                    reader.onload = function (ev) {
+                        var wrap = document.createElement('div');
+                        wrap.className = 'upload-preview-item';
+                        wrap.innerHTML = '<img src="' + ev.target.result + '" alt="pasted">';
+                        grid.appendChild(wrap);
+                    };
+                    reader.readAsDataURL(file);
+                });
+                zone.innerHTML = '<i class="fas fa-check-circle me-2 text-success"></i>' + input.files.length + ' image(s) ready';
+                zone.classList.add('paste-zone-active');
+            });
+        })();
         });
             });
 

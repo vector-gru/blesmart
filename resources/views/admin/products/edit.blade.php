@@ -129,11 +129,14 @@
                     <div class="card-body">
                         <input type="file" class="form-control upload-input" name="product_images[]" multiple
                             accept="image/*" id="edit-images-input">
-                        <div class="paste-zone mt-2" id="edit-paste-zone" tabindex="0"
-                             aria-label="Paste area — press Ctrl+V or ⌘V here to paste images">
+                        <div class="paste-zone mt-2" id="edit-paste-zone" role="button" tabindex="0"
+                             aria-label="Click to paste images from clipboard">
                             <i class="fas fa-clipboard me-2"></i>
-                            Or click here then <kbd>Ctrl+V</kbd> / <kbd>⌘V</kbd> to paste images
+                            Click here then <kbd>Ctrl+V</kbd> / <kbd>&#x2318;V</kbd> to paste images
                         </div>
+                        <textarea id="edit-paste-target" tabindex="-1" aria-hidden="true"
+                                  style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;"
+                                  autocomplete="off"></textarea>
                         <small class="text-muted">Keep existing images. Supported: JPG, PNG, WebP (max 5 MB each). Multiple pastes accumulate.</small>
                         <div class="upload-preview-grid" id="edit-preview-grid"></div>
                     </div>
@@ -333,14 +336,25 @@
         })();
         // ── Add Size row ──────────────────────────────────────────────────────
         // ── Clipboard paste for image upload ─────────────────────────────────
+        // Browsers only fire paste events on editable elements. A hidden off-screen
+        // textarea acts as the actual paste receiver; clicking the visual zone focuses
+        // it so Cmd/Ctrl+V works reliably on all platforms including macOS Safari.
         (function () {
-            var input = document.getElementById('edit-images-input');
-            var grid  = document.getElementById('edit-preview-grid');
-            var zone  = document.getElementById('edit-paste-zone');
-            if (!input || !zone) return;
-            function addPastedFiles(e) {
-                var tag = (document.activeElement || {}).tagName;
-                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            var input  = document.getElementById('edit-images-input');
+            var grid   = document.getElementById('edit-preview-grid');
+            var zone   = document.getElementById('edit-paste-zone');
+            var target = document.getElementById('edit-paste-target');
+            if (!input || !zone || !target) return;
+
+            function activateZone() { target.focus(); zone.classList.add('paste-zone-focused'); }
+            zone.addEventListener('click', activateZone);
+            zone.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activateZone(); }
+            });
+            target.addEventListener('blur', function () { zone.classList.remove('paste-zone-focused'); });
+
+            target.addEventListener('paste', function (e) {
+                e.preventDefault();
                 var items = e.clipboardData && e.clipboardData.items;
                 if (!items) return;
                 var newFiles = [];
@@ -364,10 +378,7 @@
                 });
                 zone.innerHTML = '<i class="fas fa-check-circle me-2 text-success"></i>' + input.files.length + ' image(s) ready';
                 zone.classList.add('paste-zone-active');
-                e.preventDefault();
-            }
-            zone.addEventListener('paste', addPastedFiles);
-            document.addEventListener('paste', addPastedFiles);
+            });
         })();
         // ── Add Size row ──────────────────────────────────────────────────────
         document.getElementById('add-size-row').addEventListener('click', function () {
