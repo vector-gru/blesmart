@@ -206,9 +206,8 @@
                                     <label class="form-label">Product Images *</label>
                                     <input type="file" class="form-control" id="add-images-input" name="product_images[]"
                                         multiple accept="image/*" required>
-                                    <div class="paste-zone mt-2" id="add-paste-zone"
-                                         contenteditable="true" tabindex="0" spellcheck="false"
-                                         aria-label="Paste images from clipboard">
+                                    <div class="paste-zone mt-2" id="add-paste-zone" contenteditable="true" tabindex="0"
+                                        spellcheck="false" aria-label="Paste images from clipboard">
                                         <i class="fas fa-clipboard me-2"></i>
                                         Click here then <kbd>Ctrl+V</kbd> / <kbd>&#x2318;V</kbd> to paste
                                     </div>
@@ -235,71 +234,101 @@
 
 @push('scripts')
     <script>
-        // ── Upload preview (Add Product modal) ────────────────────────────────
-        document.getElementById('add-images-input').addEventListener('change', function () {
+        // ── Upload preview helpers ────────────────────────────────────────────
+        (function () {
+            var input = document.getElementById('add-images-input');
             var grid = document.getElementById('add-preview-grid');
-            grid.innerHTML = '';
-            Array.from(this.files).forEach(function (file) {
+            if (!input || !grid) return;
+
+            // Create a 72×72 thumbnail.  Store _file so we can remove it later.
+            function addPreviewItem(file) {
+                var wrap = document.createElement('div');
+                wrap.className = 'upload-preview-item';
+                wrap._file = file;      // keep a File reference for removal
                 var reader = new FileReader();
-                reader.onload = function (e) {
-                    var item = document.createElement('div');
-                    item.className = 'upload-preview-item';
-                    item.innerHTML = '<img src="' + e.target.result + '" alt="preview">';
-                    grid.appendChild(item);
+                reader.onload = function (ev) {
+                    wrap.innerHTML = '<img src="' + ev.target.result + '" alt="preview">';
+                    // Click anywhere on the thumb to remove it
+                    wrap.addEventListener('click', function () {
+                        var dt = new DataTransfer();
+                        Array.from(grid.querySelectorAll('.upload-preview-item')).forEach(function (el) {
+                            if (el !== wrap && el._file) dt.items.add(el._file);
+                        });
+                        input.files = dt.files;
+                        wrap.remove();
+                    });
+                    grid.appendChild(wrap);
                 };
                 reader.readAsDataURL(file);
+            }
+
+            // File-picker change → rebuild grid + file list
+            input.addEventListener('change', function () {
+                grid.innerHTML = '';
+                var dt = new DataTransfer();
+                Array.from(this.files).forEach(function (file) {
+                    dt.items.add(file);
+                    addPreviewItem(file);
+                });
+                input.files = dt.files;
             });
 
-            // ── Clipboard paste — contenteditable zone fires paste reliably on all browsers
-            (function () {
-                var input = document.getElementById('add-images-input');
-                var grid  = document.getElementById('add-preview-grid');
-                var zone  = document.getElementById('add-paste-zone');
-                if (!input || !zone) return;
+            // Expose so the paste handler (below) can call it
+            input._addPreviewItem = addPreviewItem;
+        })();
 
-                // Block all keystrokes except the paste shortcut (Ctrl/Cmd+V) so the
-                // user cannot accidentally type into the contenteditable zone.
-                var saved = zone.innerHTML;
-                zone.addEventListener('keydown', function (e) {
-                    var isPaste = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v';
-                    if (!isPaste) e.preventDefault();
-                });
-                // Restore label if anything slips through
-                zone.addEventListener('input', function () { zone.innerHTML = saved; });
+        // ── Clipboard paste — contenteditable zone fires paste reliably on all browsers
+        (function () {
+            var input = document.getElementById('add-images-input');
+            var grid = document.getElementById('add-preview-grid');
+            var zone = document.getElementById('add-paste-zone');
+            if (!input || !zone) return;
 
-                zone.addEventListener('paste', function (e) {
-                    e.preventDefault();
-                    var items = e.clipboardData && e.clipboardData.items;
-                    if (!items) return;
-                    var newFiles = [];
-                    for (var i = 0; i < items.length; i++) {
-                        if (items[i].type.startsWith('image/')) {
-                            var f = items[i].getAsFile();
-                            if (f) newFiles.push(f);
-                        }
+            // Block all keystrokes except the paste shortcut (Ctrl/Cmd+V) so the
+            // user cannot accidentally type into the contenteditable zone.
+            var saved = zone.innerHTML;
+            zone.addEventListener('keydown', function (e) {
+                var isPaste = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v';
+                if (!isPaste) e.preventDefault();
+            });
+            // Restore label if anything slips through
+            zone.addEventListener('input', function () { zone.innerHTML = saved; });
+
+            zone.addEventListener('paste', function (e) {
+                e.preventDefault();
+                // Clear any content the browser inserted before our handler ran
+                zone.innerHTML = '';
+
+                var items = e.clipboardData && e.clipboardData.items;
+                if (!items) { zone.innerHTML = saved; return; }
+                var newFiles = [];
+                for (var i = 0; i < items.length; i++) {
+                    if (items[i].type.startsWith('image/')) {
+                        var f = items[i].getAsFile();
+                        if (f) newFiles.push(f);
                     }
-                    if (!newFiles.length) return;
-                    var dt = new DataTransfer();
-                    Array.from(input.files).forEach(function (f) { dt.items.add(f); });
-                    newFiles.forEach(function (f) { dt.items.add(f); });
-                    input.files = dt.files;
-                    newFiles.forEach(function (file) {
-                        var reader = new FileReader();
-                        reader.onload = function (ev) {
-                            var wrap = document.createElement('div');
-                            wrap.className = 'upload-preview-item';
-                            wrap.innerHTML = '<img src="' + ev.target.result + '" alt="pasted">';
-                            grid.appendChild(wrap);
-                        };
-                        reader.readAsDataURL(file);
-                    });
-                    saved = '<i class="fas fa-check-circle me-2 text-success"></i>' + input.files.length + ' image(s) ready';
-                    zone.innerHTML = saved;
-                    zone.classList.add('paste-zone-active');
+                }
+                if (!newFiles.length) { zone.innerHTML = saved; return; }
+
+                var dt = new DataTransfer();
+                Array.from(input.files).forEach(function (f) { dt.items.add(f); });
+                newFiles.forEach(function (f) {
+                    dt.items.add(f);
+                    if (input._addPreviewItem) input._addPreviewItem(f);
                 });
-            })();
-        });
+                input.files = dt.files;
+
+                saved = '<i class="fas fa-check-circle me-2 text-success"></i>'
+                    + input.files.length
+                    + ' image(s) ready &mdash; click a thumbnail to remove';
+                zone.innerHTML = saved;
+                zone.classList.add('paste-zone-active');
             });
+            zone.classList.add('paste-zone-active');
+        });
+                }) ();
+            });
+                });
 
         // ── Inline stock quick-edit ────────────────────────────────────────────
         document.querySelectorAll('.stock-badge').forEach(function (badge) {

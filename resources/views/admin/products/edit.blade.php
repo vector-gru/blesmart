@@ -351,9 +351,13 @@
             zone.addEventListener('input', function () { zone.innerHTML = saved; });
 
             zone.addEventListener('paste', function (e) {
+                zone.addEventListener('paste', function (e) {
                 e.preventDefault();
+                // Clear any content the browser inserted before our handler ran
+                zone.innerHTML = '';
+
                 var items = e.clipboardData && e.clipboardData.items;
-                if (!items) return;
+                if (!items) { zone.innerHTML = saved; return; }
                 var newFiles = [];
                 for (var i = 0; i < items.length; i++) {
                     if (items[i].type.startsWith('image/')) {
@@ -361,22 +365,16 @@
                         if (f) newFiles.push(f);
                     }
                 }
-                if (!newFiles.length) return;
+                if (!newFiles.length) { zone.innerHTML = saved; return; }
                 var dt = new DataTransfer();
                 Array.from(input.files).forEach(function (f) { dt.items.add(f); });
-                newFiles.forEach(function (f) { dt.items.add(f); });
-                input.files = dt.files;
-                newFiles.forEach(function (file) {
-                    var reader = new FileReader();
-                    reader.onload = function (ev) {
-                        var wrap = document.createElement('div');
-                        wrap.className = 'upload-preview-item';
-                        wrap.innerHTML = '<img src="' + ev.target.result + '" alt="pasted">';
-                        grid.appendChild(wrap);
-                    };
-                    reader.readAsDataURL(file);
+                newFiles.forEach(function (f) {
+                    dt.items.add(f);
+                    if (input._addPreviewItem) input._addPreviewItem(f);
                 });
-                saved = '<i class="fas fa-check-circle me-2 text-success"></i>' + input.files.length + ' image(s) ready';
+                input.files = dt.files;
+                saved = '<i class="fas fa-check-circle me-2 text-success"></i>'
+                    + input.files.length + ' image(s) ready &mdash; click a thumbnail to remove';
                 zone.innerHTML = saved;
                 zone.classList.add('paste-zone-active');
             });
@@ -403,21 +401,48 @@
             }
         });
 
-        // ── Upload preview ────────────────────────────────────────────────────
-        document.getElementById('edit-images-input').addEventListener('change', function () {
-            var grid = document.getElementById('edit-preview-grid');
-            grid.innerHTML = '';
-            Array.from(this.files).forEach(function (file) {
+        // ── Upload preview helpers ────────────────────────────────────────────
+        (function () {
+            var input = document.getElementById('edit-images-input');
+            var grid  = document.getElementById('edit-preview-grid');
+            if (!input || !grid) return;
+
+            // Create a 72×72 thumbnail.  Store _file so we can remove it later.
+            function addPreviewItem(file) {
+                var wrap = document.createElement('div');
+                wrap.className = 'upload-preview-item';
+                wrap._file = file;      // keep a File reference for removal
                 var reader = new FileReader();
                 reader.onload = function (ev) {
-                    var item = document.createElement('div');
-                    item.className = 'upload-preview-item';
-                    item.innerHTML = '<img src="' + ev.target.result + '" alt="preview">';
-                    grid.appendChild(item);
+                    wrap.innerHTML = '<img src="' + ev.target.result + '" alt="preview">';
+                    // Click anywhere on the thumb to remove it
+                    wrap.addEventListener('click', function () {
+                        var dt = new DataTransfer();
+                        Array.from(grid.querySelectorAll('.upload-preview-item')).forEach(function (el) {
+                            if (el !== wrap && el._file) dt.items.add(el._file);
+                        });
+                        input.files = dt.files;
+                        wrap.remove();
+                    });
+                    grid.appendChild(wrap);
                 };
                 reader.readAsDataURL(file);
+            }
+
+            // File-picker change → rebuild grid + file list
+            input.addEventListener('change', function () {
+                grid.innerHTML = '';
+                var dt = new DataTransfer();
+                Array.from(this.files).forEach(function (file) {
+                    dt.items.add(file);
+                    addPreviewItem(file);
+                });
+                input.files = dt.files;
             });
-        });
+
+            // Expose so the paste handler (below) can call it
+            input._addPreviewItem = addPreviewItem;
+        })();
 
         // ── AJAX delete image ─────────────────────────────────────────────────
         document.addEventListener('click', function (e) {
