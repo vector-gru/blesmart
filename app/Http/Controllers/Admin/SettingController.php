@@ -15,7 +15,7 @@ class SettingController extends Controller
     {
         return view('admin.settings.index', [
             'priceDecimals' => Setting::get('price_decimals', '2'),
-            'priceUseK'     => filter_var(Setting::get('price_use_k', '0'), FILTER_VALIDATE_BOOLEAN),
+            'priceUseK' => filter_var(Setting::get('price_use_k', '0'), FILTER_VALIDATE_BOOLEAN),
         ]);
     }
 
@@ -23,11 +23,11 @@ class SettingController extends Controller
     {
         $request->validate([
             'price_decimals' => ['required', 'in:0,1,2'],
-            'price_use_k'    => ['boolean'],
+            'price_use_k' => ['nullable', 'boolean'],
         ]);
 
         Setting::set('price_decimals', $request->input('price_decimals'));
-        Setting::set('price_use_k',    $request->boolean('price_use_k') ? '1' : '0');
+        Setting::set('price_use_k', $request->boolean('price_use_k') ? '1' : '0');
 
         // Bust the per-request cache so the next page load uses new settings
         PriceFormatter::flush();
