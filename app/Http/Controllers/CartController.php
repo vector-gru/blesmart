@@ -57,9 +57,17 @@ class CartController extends Controller
         $itemId  = (int) $request->item_id;
         $product = Product::findOrFail($itemId);
 
-        // Block out-of-stock additions
+        // Block out-of-stock additions — return a WhatsApp contact URL so the
+        // frontend can offer a direct "notify me / contact admin" action
         if (! $product->is_in_stock) {
-            return response()->json(['success' => false, 'message' => 'This product is out of stock.'], 422);
+            $waNum  = ltrim(config('services.whatsapp.number', '+237678509520'), '+');
+            $waMsg  = urlencode("Hi Blesmart, I'm interested in \"{$product->item_name}\" but it shows as out of stock. Can you help?");
+            return response()->json([
+                'success'       => false,
+                'out_of_stock'  => true,
+                'message'       => "\"{$product->item_name}\" is currently out of stock.",
+                'whatsapp_url'  => "https://wa.me/{$waNum}?text={$waMsg}",
+            ], 422);
         }
 
         // Prevent mixing currencies in one cart

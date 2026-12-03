@@ -41,6 +41,8 @@ class Product extends Model
         'admin_rating_weight',
         'total_sold',
         'last_purchased_at',
+        'is_out_of_stock',
+        'is_custom_cleared',
     ];
 
     protected function casts(): array
@@ -61,6 +63,8 @@ class Product extends Model
             'admin_rating_weight' => 'integer',
             'total_sold'          => 'integer',
             'last_purchased_at'   => 'datetime',
+            'is_out_of_stock'     => 'boolean',
+            'is_custom_cleared'   => 'boolean',
         ];
     }
 
@@ -181,7 +185,8 @@ class Product extends Model
 
     public function getIsInStockAttribute(): bool
     {
-        return $this->stock_quantity > 0;
+        // is_out_of_stock lets admin explicitly override regardless of stock_quantity
+        return ! $this->is_out_of_stock && $this->stock_quantity > 0;
     }
 
     public function getPrimaryImagePathAttribute(): ?string

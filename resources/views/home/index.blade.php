@@ -291,7 +291,11 @@
                             window.showToast('Added to cart!', 'success');
                         } else {
                             btn.prop('disabled', false).text('Add to Cart');
-                            window.showToast(res.message || 'Could not add to cart.', 'error');
+                            if (res.out_of_stock && res.whatsapp_url) {
+                                window.showToast(res.message + ' <a href="' + res.whatsapp_url + '" target="_blank" rel="noopener" class="text-white fw-bold ms-1"><i class="fab fa-whatsapp me-1"></i>Contact us</a>', 'warning');
+                            } else {
+                                window.showToast(res.message || 'Could not add to cart.', 'error');
+                            }
                         }
                     },
                     error: function (xhr) {

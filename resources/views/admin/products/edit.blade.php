@@ -75,6 +75,34 @@
                                     <label class="form-check-label" for="edit_{{ $field }}">{{ $label }}</label>
                                 </div>
                             @endforeach
+
+                            {{-- Stock & trust flags ─────────────────────────── --}}
+                            <div class="mt-3 pt-3 border-top">
+                                <div class="form-check mb-2">
+                                    <input type="hidden" name="is_out_of_stock" value="0">
+                                    <input class="form-check-input" type="checkbox" role="switch"
+                                           name="is_out_of_stock" id="edit_is_out_of_stock" value="1"
+                                           {{ old('is_out_of_stock', $product->is_out_of_stock) ? 'checked' : '' }}>
+                                    <label class="form-check-label fw-semibold text-danger" for="edit_is_out_of_stock">
+                                        Mark as Out of Stock
+                                    </label>
+                                    <small class="text-muted d-block" style="font-size:11px;">
+                                        Blocks cart additions even when stock quantity is available.
+                                    </small>
+                                </div>
+                                <div class="form-check">
+                                    <input type="hidden" name="is_custom_cleared" value="0">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="is_custom_cleared" id="edit_is_custom_cleared" value="1"
+                                           {{ old('is_custom_cleared', $product->is_custom_cleared) ? 'checked' : '' }}>
+                                    <label class="form-check-label fw-semibold text-success" for="edit_is_custom_cleared">
+                                        <i class="fas fa-stamp me-1"></i>Custom Cleared
+                                    </label>
+                                    <small class="text-muted d-block" style="font-size:11px;">
+                                        Displays a "Custom Cleared" badge on the product page and listing.
+                                    </small>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -101,8 +129,12 @@
                     <div class="card-body">
                         <input type="file" class="form-control upload-input" name="product_images[]" multiple
                             accept="image/*" id="edit-images-input">
-                        <small class="text-muted">Leave empty to keep existing images. Supported: JPG, PNG, WebP (max 5 MB
-                            each).</small>
+                        <div class="paste-zone mt-2" id="edit-paste-zone" tabindex="0"
+                             aria-label="Paste area — press Ctrl+V or ⌘V here to paste images">
+                            <i class="fas fa-clipboard me-2"></i>
+                            Or click here then <kbd>Ctrl+V</kbd> / <kbd>⌘V</kbd> to paste images
+                        </div>
+                        <small class="text-muted">Keep existing images. Supported: JPG, PNG, WebP (max 5 MB each). Multiple pastes accumulate.</small>
                         <div class="upload-preview-grid" id="edit-preview-grid"></div>
                     </div>
                 </div>
@@ -298,6 +330,44 @@
 
             scoreEl.addEventListener('input', updatePreview);
             weightEl.addEventListener('input', updatePreview);
+        })();
+        // ── Add Size row ──────────────────────────────────────────────────────
+        // ── Clipboard paste for image upload ─────────────────────────────────
+        (function () {
+            var input = document.getElementById('edit-images-input');
+            var grid  = document.getElementById('edit-preview-grid');
+            var zone  = document.getElementById('edit-paste-zone');
+            if (!input || !zone) return;
+            function addPastedFiles(e) {
+                var tag = (document.activeElement || {}).tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+                var items = e.clipboardData && e.clipboardData.items;
+                if (!items) return;
+                var newFiles = [];
+                for (var i = 0; i < items.length; i++) {
+                    if (items[i].type.startsWith('image/')) newFiles.push(items[i].getAsFile());
+                }
+                if (!newFiles.length) return;
+                var dt = new DataTransfer();
+                Array.from(input.files).forEach(function (f) { dt.items.add(f); });
+                newFiles.forEach(function (f) { dt.items.add(f); });
+                input.files = dt.files;
+                newFiles.forEach(function (file) {
+                    var reader = new FileReader();
+                    reader.onload = function (ev) {
+                        var wrap = document.createElement('div');
+                        wrap.className = 'upload-preview-item';
+                        wrap.innerHTML = '<img src="' + ev.target.result + '" alt="pasted">';
+                        grid.appendChild(wrap);
+                    };
+                    reader.readAsDataURL(file);
+                });
+                zone.innerHTML = '<i class="fas fa-check-circle me-2 text-success"></i>' + input.files.length + ' image(s) ready';
+                zone.classList.add('paste-zone-active');
+                e.preventDefault();
+            }
+            zone.addEventListener('paste', addPastedFiles);
+            document.addEventListener('paste', addPastedFiles);
         })();
         // ── Add Size row ──────────────────────────────────────────────────────
         document.getElementById('add-size-row').addEventListener('click', function () {

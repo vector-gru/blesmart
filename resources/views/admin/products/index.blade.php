@@ -189,6 +189,16 @@
                                             <label class="form-check-label" for="add_{{ $field }}">{{ $label }}</label>
                                         </div>
                                     @endforeach
+                                    <div class="mt-2 pt-2 border-top">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="is_custom_cleared"
+                                                id="add_is_custom_cleared" value="1">
+                                            <label class="form-check-label text-success fw-semibold"
+                                                for="add_is_custom_cleared">
+                                                <i class="fas fa-stamp me-1"></i>Custom Cleared
+                                            </label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -196,8 +206,13 @@
                                     <label class="form-label">Product Images *</label>
                                     <input type="file" class="form-control" id="add-images-input" name="product_images[]"
                                         multiple accept="image/*" required>
-                                    <small class="text-muted">First image will be the primary. Supported: JPG, PNG,
-                                        WebP.</small>
+                                    <div class="paste-zone mt-2" id="add-paste-zone" tabindex="0"
+                                        aria-label="Paste images here">
+                                        <i class="fas fa-clipboard me-2"></i>
+                                        Or click here then <kbd>Ctrl+V</kbd> / <kbd>⌘V</kbd> to paste
+                                    </div>
+                                    <small class="text-muted">First image will be the primary. Supported: JPG, PNG, WebP.
+                                        Multiple pastes accumulate.</small>
                                     <div class="upload-preview-grid" id="add-preview-grid"></div>
                                 </div>
                                 <div class="mb-3">
@@ -233,7 +248,47 @@
                 };
                 reader.readAsDataURL(file);
             });
+
+            // ── Clipboard paste (Add Product modal) ───────────────────────────────
+            (function () {
+                var input = document.getElementById('add-images-input');
+                var grid = document.getElementById('add-preview-grid');
+                var zone = document.getElementById('add-paste-zone');
+                if (!input || !zone) return;
+                function addPastedFiles(e) {
+                    // Only intercept when the modal is open (or no other text field focused)
+                    var tag = (document.activeElement || {}).tagName;
+                    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+                    var items = e.clipboardData && e.clipboardData.items;
+                    if (!items) return;
+                    var newFiles = [];
+                    for (var i = 0; i < items.length; i++) {
+                        if (items[i].type.startsWith('image/')) newFiles.push(items[i].getAsFile());
+                    }
+                    if (!newFiles.length) return;
+                    var dt = new DataTransfer();
+                    Array.from(input.files).forEach(function (f) { dt.items.add(f); });
+                    newFiles.forEach(function (f) { dt.items.add(f); });
+                    input.files = dt.files;
+                    newFiles.forEach(function (file) {
+                        var reader = new FileReader();
+                        reader.onload = function (ev) {
+                            var wrap = document.createElement('div');
+                            wrap.className = 'upload-preview-item';
+                            wrap.innerHTML = '<img src="' + ev.target.result + '" alt="pasted">';
+                            grid.appendChild(wrap);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                    zone.innerHTML = '<i class="fas fa-check-circle me-2 text-success"></i>' + input.files.length + ' image(s) ready';
+                    zone.classList.add('paste-zone-active');
+                    e.preventDefault();
+                }
+                zone.addEventListener('paste', addPastedFiles);
+                document.addEventListener('paste', addPastedFiles);
+            })();
         });
+            });
 
         // ── Inline stock quick-edit ────────────────────────────────────────────
         document.querySelectorAll('.stock-badge').forEach(function (badge) {

@@ -30,6 +30,8 @@ class ProductFactory extends Factory
             'admin_rating_weight' => 0,
             'total_sold'          => 0,
             'last_purchased_at'   => null,
+            'is_out_of_stock'     => false,
+            'is_custom_cleared'   => false,
         ];
     }
 

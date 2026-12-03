@@ -191,6 +191,9 @@ class ProductController extends Controller
             // Admin rating boost
             'admin_rating_score'  => ['nullable', 'numeric', 'min:0', 'max:5'],
             'admin_rating_weight' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            // Stock & custom-clearance flags
+            'is_out_of_stock'     => ['nullable', 'boolean'],
+            'is_custom_cleared'   => ['nullable', 'boolean'],
         ]);
     }
 

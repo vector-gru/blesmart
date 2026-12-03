@@ -268,6 +268,14 @@
                                 </div>
                                 <small class="font-rale font-size-12">Quality<br>Assured</small>
                             </div>
+                            @if($product->is_custom_cleared)
+                                <div class="text-center">
+                                    <div class="font-size-20 my-2 text-success">
+                                        <span class="fas fa-stamp border border-success p-3 rounded-pill"></span>
+                                    </div>
+                                    <small class="font-rale font-size-12 text-success fw-semibold">Customs<br>Cleared</small>
+                                </div>
+                            @endif
                         </div>
                     </div>
                     <hr>
@@ -457,8 +465,8 @@
             }, 1800);
         @endif
 
-                    // ── Instagram share: copy link (Instagram has no web share URL) ───────
-                    var igBtn = document.getElementById('share-ig-btn');
+                            // ── Instagram share: copy link (Instagram has no web share URL) ───────
+                            var igBtn = document.getElementById('share-ig-btn');
         if (igBtn) {
             igBtn.addEventListener('click', function () {
                 var url = this.dataset.url;
@@ -605,7 +613,11 @@
                         window.showToast('Added to cart!', 'success');
                     } else {
                         btn.prop('disabled', false).html('<i class="fas fa-cart-plus"></i> Add to Cart');
-                        window.showToast(res.message || 'Could not add to cart.', 'error');
+                        if (res.out_of_stock && res.whatsapp_url) {
+                            window.showToast(res.message + ' <a href="' + res.whatsapp_url + '" target="_blank" rel="noopener" class="text-white fw-bold ms-1"><i class="fab fa-whatsapp me-1"></i>Contact us</a>', 'warning');
+                        } else {
+                            window.showToast(res.message || 'Could not add to cart.', 'error');
+                        }
                     }
                 });
             });

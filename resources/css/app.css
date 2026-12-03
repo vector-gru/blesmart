@@ -1265,3 +1265,33 @@ section.in-view > .container > hr,
 
 /* Cursor hint on price-val spans when K notation is on (tooltip available) */
 .price-val[data-bs-toggle="tooltip"] { cursor: help; }
+
+/* ── Clipboard paste zone ───────────────────────────────────────────────── */
+.paste-zone {
+    border:        2px dashed #dee2e6;
+    border-radius: 8px;
+    padding:       10px 14px;
+    text-align:    center;
+    color:         #6c757d;
+    font-size:     13px;
+    cursor:        pointer;
+    transition:    border-color .2s, background .2s, color .2s;
+    user-select:   none;
+}
+.paste-zone:hover,
+.paste-zone:focus  { border-color:#0d6efd; color:#0d6efd; outline:none; }
+.paste-zone-active { border-color:#198754; color:#198754; background:rgba(25,135,84,.06); }
+
+/* ── Custom Cleared badge (product cards + detail page) ─────────────────── */
+.custom-cleared-badge {
+    display:         inline-flex;
+    align-items:     center;
+    background:      linear-gradient(135deg, #198754, #20c997);
+    color:           #fff;
+    font-size:       10px;
+    font-weight:     700;
+    padding:         2px 8px;
+    border-radius:   20px;
+    letter-spacing:  .3px;
+    white-space:     nowrap;
+}
