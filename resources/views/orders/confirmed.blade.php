@@ -72,7 +72,7 @@
                 </p>
                 @php
                     $phone = ltrim(env('SHOP_WHATSAPP_NUMBER', '+237678509520'), '+');
-                    $items = $order->items->map(fn($i) => '- ' . ($i->product?->item_name ?? 'Item') . ' (Qty: ' . $i->quantity . ') — ' . $order->currency . ' ' . number_format($i->price * $i->quantity, 2))->join("\n");
+                    $items = $order->items->map(fn($i) => '- ' . ($i->product?->item_name ?? 'Item') . ' (Qty: ' . $i->quantity . ') — ' . \App\Services\PriceFormatter::format((float) ($i->price * $i->quantity), $order->currency))->join("\n");
                     $message = "New Order #{$order->order_number}\n\nCustomer: " . auth()->user()->username . "\nPhone: " . auth()->user()->phone_number . "\n\nItems:\n{$items}\n\nTotal: {$order->formatted_total}";
                 @endphp
                 <a href="https://wa.me/{{ $phone }}?text={{ urlencode($message) }}" target="_blank" rel="noopener"

@@ -1221,29 +1221,6 @@ section.in-view > .container > hr,
 
 /* ── Social share buttons (product detail page) ─────────────────────────── */
 .social-share-btn {
-    width:          40px;
-    height:         40px;
-    border:         none !important;
-    border-radius:  50% !important;
-    display:        inline-flex !important;
-    align-items:    center;
-    justify-content: center;
-    color:          #fff !important;
-    font-size:      15px;
-    padding:        0 !important;
-    transition:     opacity .2s, transform .15s;
-}
-.social-share-btn:hover  { opacity: .85; transform: scale(1.1); }
-.social-share-btn:active { transform: scale(.95); }
-
-.share-wa      { background: #25D366; }
-.share-fb      { background: #1877F2; }
-.share-x       { background: #000;    }
-.share-ig      { background: linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%); }
-.share-threads { background: #000;    }
-
-/* ── Social share buttons (product detail page) ─────────────────────────── */
-.social-share-btn {
     width:           40px;
     height:          40px;
     border:          none !important;

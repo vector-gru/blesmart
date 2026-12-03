@@ -88,15 +88,15 @@ class OrderController extends Controller
 
             // Build WhatsApp message
             $itemsText = $cartItems->map(fn ($i) =>
-                '- ' . ($i->product?->item_name ?? '(item)') . " (Qty: {$i->quantity}) - {$currency} " .
-                number_format(($i->product?->item_price ?? 0) * $i->quantity, 2)
+                '- ' . ($i->product?->item_name ?? '(item)') . " (Qty: {$i->quantity}) - " .
+                \App\Services\PriceFormatter::format(($i->product?->item_price ?? 0) * $i->quantity, $currency)
             )->join("\n");
 
             $message  = "New Order #{$order->order_number}\n\n";
             $message .= "Customer: {$user->username}\n";
             $message .= "Phone: {$user->phone_number}\n\n";
             $message .= "Items:\n{$itemsText}\n\n";
-            $message .= "Total: {$currency} " . number_format($totalAmount, 2);
+            $message .= "Total: " . \App\Services\PriceFormatter::format($totalAmount, $currency);
 
             $phone = config('services.whatsapp.number');
 

@@ -370,10 +370,34 @@
                 if (btnMobile)  { btnMobile.style.removeProperty('display'); }
                 if (btnDesktop) { btnDesktop.style.cssText = ''; } // remove display:none!important
 
-                // Load saved preference
-                var pref = window.App.isLoggedIn
-                    ? (window.App.pricePref || 'default')
-                    : (localStorage.getItem('blesmart_price_pref') || 'default');
+                // Load saved preference.
+                // If the user is logged in and localStorage still holds a guest
+                // preference (set before they authenticated), migrate it to their
+                // account now and clear the stale key.
+                var pref;
+                if (window.App.isLoggedIn) {
+                    var guestPref = localStorage.getItem('blesmart_price_pref');
+                    if (guestPref && guestPref !== 'default' && window.App.pricePref === 'default') {
+                        // Guest had a non-default preference → sync it to the account
+                        pref = guestPref;
+                        if (window.App.pricePrefUrl) {
+                            fetch(window.App.pricePrefUrl, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': window.App.csrfToken,
+                                    'Accept':       'application/json',
+                                },
+                                body: JSON.stringify({ pref: pref }),
+                            }).catch(function () {}); // best-effort on login sync
+                        }
+                    } else {
+                        pref = window.App.pricePref || 'default';
+                    }
+                    localStorage.removeItem('blesmart_price_pref'); // clear stale guest key
+                } else {
+                    pref = localStorage.getItem('blesmart_price_pref') || 'default';
+                }
 
                 applyPref(pref, false);
 
@@ -407,21 +431,25 @@
                         }
                     });
 
-                    // Update button labels
+                    // Update button labels + aria-label (issue #3 fix)
                     var nextLabel = showK ? '123' : 'k';
                     var nextTitle = showK ? 'Show full prices' : 'Switch to K notation';
                     if (lblMobile)  lblMobile.textContent  = nextLabel;
                     if (lblDesktop) lblDesktop.textContent = nextLabel;
-                    if (btnMobile)  btnMobile.setAttribute('title', nextTitle);
-                    if (btnDesktop) btnDesktop.setAttribute('title', nextTitle);
+                    [btnMobile, btnDesktop].forEach(function (btn) {
+                        if (!btn) return;
+                        btn.setAttribute('title',      nextTitle);
+                        btn.setAttribute('aria-label', nextTitle);
+                    });
                     pref = newPref;
                 }
 
                 function handleToggle() {
-                    var newPref = (pref === 'default') ? 'full' : 'default';
+                    var prevPref = pref;
+                    var newPref  = (pref === 'default') ? 'full' : 'default';
                     applyPref(newPref, true);
 
-                    // Persist preference
+                    // Persist preference — with error handling and UI rollback on failure
                     if (window.App.isLoggedIn && window.App.pricePrefUrl) {
                         fetch(window.App.pricePrefUrl, {
                             method:  'POST',
@@ -431,6 +459,14 @@
                                 'Accept':       'application/json',
                             },
                             body: JSON.stringify({ pref: newPref }),
+                        })
+                        .then(function (r) {
+                            if (!r.ok) throw new Error('Server error ' + r.status);
+                        })
+                        .catch(function () {
+                            // Revert UI on failure so it stays in sync with DB
+                            applyPref(prevPref, false);
+                            window.showToast('Could not save preference. Please try again.', 'error');
                         });
                     } else {
                         localStorage.setItem('blesmart_price_pref', newPref);

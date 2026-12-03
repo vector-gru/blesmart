@@ -6,9 +6,11 @@
     @php
         $ogImage = $product->images->sortByDesc('is_primary')->first()?->url
             ?? asset('assets/blLogo3.png');
+        // Use plain number format (no K notation) so social crawl caches get
+        // a stable, unambiguous price string regardless of admin K setting.
         $ogDesc = $product->item_description
             ? Str::limit(strip_tags($product->item_description), 160)
-            : $product->item_name . ' — ' . $product->formatted_price;
+            : $product->item_name . ' — ' . number_format((float) $product->item_price, 0) . ' ' . ($product->currency === 'USD' ? 'USD' : 'FCFA');
         $ogUrl = route('product.show', $product->item_id);
     @endphp
     <meta property="og:type" content="product" />
@@ -16,8 +18,6 @@
     <meta property="og:title" content="{{ $product->item_name }} — Blesmart" />
     <meta property="og:description" content="{{ $ogDesc }}" />
     <meta property="og:image" content="{{ $ogImage }}" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content="Blesmart" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="{{ $product->item_name }} — Blesmart" />
@@ -457,8 +457,8 @@
             }, 1800);
         @endif
 
-                // ── Instagram share: copy link (Instagram has no web share URL) ───────
-                var igBtn = document.getElementById('share-ig-btn');
+                    // ── Instagram share: copy link (Instagram has no web share URL) ───────
+                    var igBtn = document.getElementById('share-ig-btn');
         if (igBtn) {
             igBtn.addEventListener('click', function () {
                 var url = this.dataset.url;
