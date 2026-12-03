@@ -206,11 +206,9 @@
                                     <label class="form-label">Product Images *</label>
                                     <input type="file" class="form-control" id="add-images-input" name="product_images[]"
                                         multiple accept="image/*" required>
-                                    <div class="paste-zone mt-2" id="add-paste-zone" contenteditable="true" tabindex="0"
-                                        spellcheck="false" aria-label="Paste images from clipboard">
-                                        <i class="fas fa-clipboard me-2"></i>
-                                        Click here then <kbd>Ctrl+V</kbd> / <kbd>&#x2318;V</kbd> to paste
-                                    </div>
+                                    <textarea class="paste-zone mt-2" id="add-paste-zone" readonly tabindex="0"
+                                        spellcheck="false" rows="2"
+                                        aria-label="Paste images here">Click here then Ctrl+V / ⌘V to paste images</textarea>
                                     <small class="text-muted">First image will be the primary. Supported: JPG, PNG, WebP.
                                         Multiple pastes accumulate.</small>
                                     <div class="upload-preview-grid" id="add-preview-grid"></div>
@@ -278,29 +276,17 @@
         })();
 
         // ── Clipboard paste — contenteditable zone fires paste reliably on all browsers
+        // ── Clipboard paste (readonly textarea) ─────────────────────────────
         (function () {
             var input = document.getElementById('add-images-input');
             var grid = document.getElementById('add-preview-grid');
             var zone = document.getElementById('add-paste-zone');
             if (!input || !zone) return;
 
-            // Block all keystrokes except the paste shortcut (Ctrl/Cmd+V) so the
-            // user cannot accidentally type into the contenteditable zone.
-            var saved = zone.innerHTML;
-            zone.addEventListener('keydown', function (e) {
-                var isPaste = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v';
-                if (!isPaste) e.preventDefault();
-            });
-            // Restore label if anything slips through
-            zone.addEventListener('input', function () { zone.innerHTML = saved; });
-
             zone.addEventListener('paste', function (e) {
                 e.preventDefault();
-                // Clear any content the browser inserted before our handler ran
-                zone.innerHTML = '';
-
                 var items = e.clipboardData && e.clipboardData.items;
-                if (!items) { zone.innerHTML = saved; return; }
+                if (!items) return;
                 var newFiles = [];
                 for (var i = 0; i < items.length; i++) {
                     if (items[i].type.startsWith('image/')) {
@@ -308,8 +294,7 @@
                         if (f) newFiles.push(f);
                     }
                 }
-                if (!newFiles.length) { zone.innerHTML = saved; return; }
-
+                if (!newFiles.length) return;
                 var dt = new DataTransfer();
                 Array.from(input.files).forEach(function (f) { dt.items.add(f); });
                 newFiles.forEach(function (f) {
@@ -317,18 +302,10 @@
                     if (input._addPreviewItem) input._addPreviewItem(f);
                 });
                 input.files = dt.files;
-
-                saved = '<i class="fas fa-check-circle me-2 text-success"></i>'
-                    + input.files.length
-                    + ' image(s) ready &mdash; click a thumbnail to remove';
-                zone.innerHTML = saved;
+                zone.value = input.files.length + ' image(s) ready \u2014 click a thumbnail to remove';
                 zone.classList.add('paste-zone-active');
             });
-            zone.classList.add('paste-zone-active');
-        });
-                }) ();
-            });
-                });
+        })();
 
         // ── Inline stock quick-edit ────────────────────────────────────────────
         document.querySelectorAll('.stock-badge').forEach(function (badge) {
