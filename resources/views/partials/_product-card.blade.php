@@ -6,7 +6,7 @@ Injected by ViewComposer: $cartItemIds, $wishlistItemIds
 <div class="item py-2">
     <div class="product font-rale">
 
-        {{-- Image with optional out-of-stock overlay --}}
+        {{-- Image --}}
         <div class="position-relative">
             <a href="{{ route('product.show', $product->item_id) }}">
                 <div class="product-img-wrap">
@@ -18,15 +18,25 @@ Injected by ViewComposer: $cartItemIds, $wishlistItemIds
                     @endif
                 </div>
             </a>
-            @if(!$product->is_in_stock)
-                <span class="oos-badge">Out of Stock</span>
-            @endif
-            @if($product->is_custom_cleared)
-                <span class="custom-cleared-badge" title="Official customs clearance confirmed">
-                    <i class="fas fa-stamp me-1"></i>Custom Cleared
-                </span>
-            @endif
         </div>
+
+        {{-- Badge row: OOS left, Custom Cleared right, sits between image and name --}}
+        @if(!$product->is_in_stock || $product->is_custom_cleared)
+            <div class="product-badge-row">
+                @if(!$product->is_in_stock)
+                    <span class="oos-badge">Out of Stock</span>
+                @else
+                    <span></span>
+                @endif
+                @if($product->is_custom_cleared)
+                    <span class="custom-cleared-badge" title="Official customs clearance confirmed">
+                        <i class="fas fa-stamp me-1"></i>Custom Cleared
+                    </span>
+                @else
+                    <span></span>
+                @endif
+            </div>
+        @endif
 
         {{-- Card body --}}
         <div class="text-center mt-2 px-1">

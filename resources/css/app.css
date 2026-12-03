@@ -244,17 +244,15 @@ button:focus {
 }
 
 .oos-badge {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    background: #dc3545;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 3px;
-    pointer-events: none;
-    z-index: 1;
+    display:        inline-flex;
+    align-items:    center;
+    background:     #dc3545;
+    color:          #fff;
+    font-size:      10px;
+    font-weight:    700;
+    padding:        2px 7px;
+    border-radius:  3px;
+    white-space:    nowrap;
 }
 
 /* ── Toast notifications ─────────────────────────────────────────────── */
@@ -1605,16 +1603,23 @@ section.in-view > .container > hr,
 
 /* ── Custom Cleared badge (product cards + detail page) ─────────────────── */
 .custom-cleared-badge {
-    position:       absolute;
-    top:            8px;
-    right:          8px;
+    display:        inline-flex;
+    align-items:    center;
     background:     linear-gradient(135deg, #198754, #20c997);
     color:          #fff;
     font-size:      10px;
     font-weight:    700;
     padding:        2px 7px;
     border-radius:  3px;
-    pointer-events: none;
-    z-index:        1;
     white-space:    nowrap;
 }
+/* ── Product badge row (OOS left, Custom Cleared right, below image) ───── */
+.product-badge-row {
+    display:         flex;
+    justify-content: space-between;
+    align-items:     center;
+    min-height:      20px;
+    margin-top:      4px;
+    padding:         0 2px;
+}
+
