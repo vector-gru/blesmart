@@ -129,14 +129,12 @@
                     <div class="card-body">
                         <input type="file" class="form-control upload-input" name="product_images[]" multiple
                             accept="image/*" id="edit-images-input">
-                        <div class="paste-zone mt-2" id="edit-paste-zone" role="button" tabindex="0"
-                             aria-label="Click to paste images from clipboard">
+                        <div class="paste-zone mt-2" id="edit-paste-zone"
+                             contenteditable="true" tabindex="0" spellcheck="false"
+                             aria-label="Paste images from clipboard">
                             <i class="fas fa-clipboard me-2"></i>
                             Click here then <kbd>Ctrl+V</kbd> / <kbd>&#x2318;V</kbd> to paste images
                         </div>
-                        <textarea id="edit-paste-target" tabindex="-1" aria-hidden="true"
-                                  style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;"
-                                  autocomplete="off"></textarea>
                         <small class="text-muted">Keep existing images. Supported: JPG, PNG, WebP (max 5 MB each). Multiple pastes accumulate.</small>
                         <div class="upload-preview-grid" id="edit-preview-grid"></div>
                     </div>
@@ -335,31 +333,33 @@
             weightEl.addEventListener('input', updatePreview);
         })();
         // ── Add Size row ──────────────────────────────────────────────────────
-        // ── Clipboard paste for image upload ─────────────────────────────────
-        // Browsers only fire paste events on editable elements. A hidden off-screen
-        // textarea acts as the actual paste receiver; clicking the visual zone focuses
-        // it so Cmd/Ctrl+V works reliably on all platforms including macOS Safari.
+        // ── Clipboard paste — contenteditable zone fires paste reliably on all browsers
         (function () {
-            var input  = document.getElementById('edit-images-input');
-            var grid   = document.getElementById('edit-preview-grid');
-            var zone   = document.getElementById('edit-paste-zone');
-            var target = document.getElementById('edit-paste-target');
-            if (!input || !zone || !target) return;
+            var input = document.getElementById('edit-images-input');
+            var grid  = document.getElementById('edit-preview-grid');
+            var zone  = document.getElementById('edit-paste-zone');
+            if (!input || !zone) return;
 
-            function activateZone() { target.focus(); zone.classList.add('paste-zone-focused'); }
-            zone.addEventListener('click', activateZone);
+            // Block all keystrokes except the paste shortcut (Ctrl/Cmd+V) so the
+            // user cannot accidentally type into the contenteditable zone.
+            var saved = zone.innerHTML;
             zone.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activateZone(); }
+                var isPaste = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v';
+                if (!isPaste) e.preventDefault();
             });
-            target.addEventListener('blur', function () { zone.classList.remove('paste-zone-focused'); });
+            // Restore label if anything slips through
+            zone.addEventListener('input', function () { zone.innerHTML = saved; });
 
-            target.addEventListener('paste', function (e) {
+            zone.addEventListener('paste', function (e) {
                 e.preventDefault();
                 var items = e.clipboardData && e.clipboardData.items;
                 if (!items) return;
                 var newFiles = [];
                 for (var i = 0; i < items.length; i++) {
-                    if (items[i].type.startsWith('image/')) newFiles.push(items[i].getAsFile());
+                    if (items[i].type.startsWith('image/')) {
+                        var f = items[i].getAsFile();
+                        if (f) newFiles.push(f);
+                    }
                 }
                 if (!newFiles.length) return;
                 var dt = new DataTransfer();
@@ -376,7 +376,8 @@
                     };
                     reader.readAsDataURL(file);
                 });
-                zone.innerHTML = '<i class="fas fa-check-circle me-2 text-success"></i>' + input.files.length + ' image(s) ready';
+                saved = '<i class="fas fa-check-circle me-2 text-success"></i>' + input.files.length + ' image(s) ready';
+                zone.innerHTML = saved;
                 zone.classList.add('paste-zone-active');
             });
         })();

@@ -1277,13 +1277,15 @@ section.in-view > .container > hr,
     cursor:        pointer;
     transition:    border-color .2s, background .2s, color .2s;
     user-select:   none;
+    /* contenteditable: hide the text cursor so it looks like a click target */
+    caret-color:   transparent;
+    outline:       none;
 }
 .paste-zone:hover,
-.paste-zone:focus,
-.paste-zone-focused { border-color:#0d6efd; color:#0d6efd; outline:none;
-                      box-shadow:0 0 0 .2rem rgba(13,110,253,.12); }
-.paste-zone-active  { border-color:#198754 !important; color:#198754 !important;
-                      background:rgba(25,135,84,.06); box-shadow:none !important; }
+.paste-zone:focus  { border-color:#0d6efd; color:#0d6efd;
+                     box-shadow:0 0 0 .2rem rgba(13,110,253,.12); }
+.paste-zone-active { border-color:#198754 !important; color:#198754 !important;
+                     background:rgba(25,135,84,.06); box-shadow:none !important; }
 
 /* ── Custom Cleared badge (product cards + detail page) ─────────────────── */
 .custom-cleared-badge {
