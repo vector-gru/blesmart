@@ -1605,14 +1605,16 @@ section.in-view > .container > hr,
 
 /* ── Custom Cleared badge (product cards + detail page) ─────────────────── */
 .custom-cleared-badge {
-    display: inline-flex;
-    align-items: center;
-    background: linear-gradient(135deg, #198754, #20c997);
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 20px;
-    letter-spacing: 0.3px;
-    white-space: nowrap;
+    position:       absolute;
+    top:            8px;
+    right:          8px;
+    background:     linear-gradient(135deg, #198754, #20c997);
+    color:          #fff;
+    font-size:      10px;
+    font-weight:    700;
+    padding:        2px 7px;
+    border-radius:  3px;
+    pointer-events: none;
+    z-index:        1;
+    white-space:    nowrap;
 }

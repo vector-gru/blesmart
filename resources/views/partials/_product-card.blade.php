@@ -21,6 +21,11 @@ Injected by ViewComposer: $cartItemIds, $wishlistItemIds
             @if(!$product->is_in_stock)
                 <span class="oos-badge">Out of Stock</span>
             @endif
+            @if($product->is_custom_cleared)
+                <span class="custom-cleared-badge" title="Official customs clearance confirmed">
+                    <i class="fas fa-stamp me-1"></i>Custom Cleared
+                </span>
+            @endif
         </div>
 
         {{-- Card body --}}
@@ -28,13 +33,6 @@ Injected by ViewComposer: $cartItemIds, $wishlistItemIds
             <h6 class="product-name" title="{{ $product->item_name }}">
                 {{ $product->item_name }}
             </h6>
-            @if($product->is_custom_cleared)
-                <div class="mb-1">
-                    <span class="custom-cleared-badge" title="Official customs clearance confirmed">
-                        <i class="fas fa-stamp me-1"></i>Custom Cleared
-                    </span>
-                </div>
-            @endif
             <div class="rating text-warning font-size-12">
                 @include('partials._star-rating', [
                     'rating' => $product->rating_average,
