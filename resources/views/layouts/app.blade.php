@@ -542,6 +542,48 @@
             }, {passive: true });
         }());
 
+            /* ── Mobile menu: close on click-away or swipe-up ───────────── */
+            (function () {
+                var nav        = document.getElementById('navbarNav');
+                var toggler    = document.querySelector('.navbar-toggler');
+                var header     = document.getElementById('header');
+                if (!nav || !toggler) return;
+
+                function collapseMenu() {
+                    if (nav.classList.contains('show')) {
+                        // Use Bootstrap's Collapse API if available, otherwise fallback
+                        var bsCollapse = bootstrap.Collapse.getInstance(nav);
+                        if (bsCollapse) {
+                            bsCollapse.hide();
+                        } else {
+                            toggler.click();
+                        }
+                    }
+                }
+
+                // Close when clicking anywhere outside the navbar
+                document.addEventListener('click', function (e) {
+                    if (!nav.classList.contains('show')) return;
+                    if (!header.contains(e.target)) {
+                        collapseMenu();
+                    }
+                });
+
+                // Close on swipe-up gesture on the open menu itself
+                var swipeStartY = 0;
+                nav.addEventListener('touchstart', function (e) {
+                    swipeStartY = e.touches[0].clientY;
+                }, { passive: true });
+
+                nav.addEventListener('touchend', function (e) {
+                    var dy = e.changedTouches[0].clientY - swipeStartY;
+                    // dy < −40 means finger moved upward ≥ 40px
+                    if (dy < -40) {
+                        collapseMenu();
+                    }
+                }, { passive: true });
+            }());
+
             /* ── Scroll reveal (IntersectionObserver) ────────────────────── */
             (function () {
             if (!window.IntersectionObserver) return; // graceful degradation

@@ -194,6 +194,10 @@ class ProductController extends Controller
             // Stock & custom-clearance flags
             'is_out_of_stock'     => ['nullable', 'boolean'],
             'is_custom_cleared'   => ['nullable', 'boolean'],
+            // Per-product policy badge visibility
+            'policy_replacement'  => ['nullable', 'boolean'],
+            'policy_delivery'     => ['nullable', 'boolean'],
+            'policy_quality'      => ['nullable', 'boolean'],
         ]);
     }
 

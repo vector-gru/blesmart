@@ -103,6 +103,47 @@
                                     </small>
                                 </div>
                             </div>
+
+                            {{-- Policy / trust badges per-product ─────────── --}}
+                            <div class="mt-3 pt-3 border-top">
+                                <div class="form-label fw-semibold mb-2">
+                                    <i class="fas fa-shield-alt me-1 text-primary"></i>Trust / Policy Badges
+                                </div>
+                                <small class="text-muted d-block mb-2" style="font-size:11px;">
+                                    Uncheck to hide a badge from this product's page.
+                                </small>
+
+                                <div class="form-check mb-2">
+                                    <input type="hidden" name="policy_replacement" value="0">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="policy_replacement" id="edit_policy_replacement" value="1"
+                                           {{ old('policy_replacement', $product->policy_replacement ?? true) ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="edit_policy_replacement">
+                                        <i class="fas fa-retweet text-secondary me-1"></i>10 Days Replacement
+                                    </label>
+                                </div>
+
+                                <div class="form-check mb-2">
+                                    <input type="hidden" name="policy_delivery" value="0">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="policy_delivery" id="edit_policy_delivery" value="1"
+                                           {{ old('policy_delivery', $product->policy_delivery ?? true) ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="edit_policy_delivery">
+                                        <i class="fas fa-truck text-secondary me-1"></i>Nationwide Delivery
+                                    </label>
+                                </div>
+
+                                <div class="form-check">
+                                    <input type="hidden" name="policy_quality" value="0">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="policy_quality" id="edit_policy_quality" value="1"
+                                           {{ old('policy_quality', $product->policy_quality ?? true) ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="edit_policy_quality">
+                                        <i class="fas fa-check-double text-secondary me-1"></i>Quality Assured
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                         </div>
                     </div>
                 </div>

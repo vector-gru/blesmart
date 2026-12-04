@@ -11,6 +11,34 @@
     <form method="POST" action="{{ route('admin.settings.update') }}">
         @csrf @method('PATCH')
 
+        {{-- ── WhatsApp ────────────────────────────────────────────────── --}}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fab fa-whatsapp me-2 text-success"></i>WhatsApp Contact Number</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="whatsapp_number">
+                        Primary WhatsApp number
+                    </label>
+                    <div class="input-group" style="max-width:280px;">
+                        <span class="input-group-text"><i class="fab fa-whatsapp text-success"></i></span>
+                        <input type="text" class="form-control @error('whatsapp_number') is-invalid @enderror"
+                               id="whatsapp_number" name="whatsapp_number"
+                               value="{{ old('whatsapp_number', $waNumber) }}"
+                               placeholder="+237678509520" maxlength="20">
+                        @error('whatsapp_number')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <small class="text-muted d-block mt-1">
+                        Include country code (e.g. <code>+237678509520</code>).
+                        Used for the floating chat button and "Buy on WhatsApp" on product pages.
+                    </small>
+                </div>
+            </div>
+        </div>
+
         {{-- ── Price Display ──────────────────────────────────────────────── --}}
         <div class="card mb-4">
             <div class="card-header">

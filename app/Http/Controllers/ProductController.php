@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\ProductRating;
 use App\Models\ProductReview;
+use App\Models\Setting;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -44,6 +45,9 @@ class ProductController extends Controller
                            ->first()
             : null;
 
-        return view('products.show', compact('product', 'relatedProducts', 'userRating', 'reviews', 'userReview'));
+        // WhatsApp "Buy on WhatsApp" number — digits only for wa.me URL
+        $waNumber = preg_replace('/\D/', '', Setting::get('whatsapp_number', '+237678509520'));
+
+        return view('products.show', compact('product', 'relatedProducts', 'userRating', 'reviews', 'userReview', 'waNumber'));
     }
 }

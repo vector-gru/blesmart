@@ -96,6 +96,12 @@
                             </a>
                         </li>
                         <li class="nav-item mt-1">
+                            <a class="nav-link {{ request()->routeIs('admin.visitors.*') ? 'active' : '' }}"
+                                href="{{ route('admin.visitors.index') }}">
+                                <i class="fas fa-binoculars me-2"></i> Visitor Logs
+                            </a>
+                        </li>
+                        <li class="nav-item mt-1">
                             <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}"
                                 href="{{ route('admin.settings.index') }}">
                                 <i class="fas fa-sliders-h me-2"></i> Settings

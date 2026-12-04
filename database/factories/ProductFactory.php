@@ -32,6 +32,10 @@ class ProductFactory extends Factory
             'last_purchased_at'   => null,
             'is_out_of_stock'     => false,
             'is_custom_cleared'   => false,
+            // Policy / trust badges — all visible by default
+            'policy_replacement'  => true,
+            'policy_delivery'     => true,
+            'policy_quality'      => true,
         ];
     }
 

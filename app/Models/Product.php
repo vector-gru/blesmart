@@ -43,6 +43,10 @@ class Product extends Model
         'last_purchased_at',
         'is_out_of_stock',
         'is_custom_cleared',
+        // Per-product policy/trust badge visibility
+        'policy_replacement',
+        'policy_delivery',
+        'policy_quality',
     ];
 
     protected function casts(): array
@@ -65,6 +69,10 @@ class Product extends Model
             'last_purchased_at'   => 'datetime',
             'is_out_of_stock'     => 'boolean',
             'is_custom_cleared'   => 'boolean',
+            // Per-product policy badge visibility
+            'policy_replacement'  => 'boolean',
+            'policy_delivery'     => 'boolean',
+            'policy_quality'      => 'boolean',
         ];
     }
 

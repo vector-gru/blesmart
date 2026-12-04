@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\VisitorLogController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -139,4 +140,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     // Site settings
     Route::get('settings',  [\App\Http\Controllers\Admin\SettingController::class, 'index']) ->name('settings.index');
     Route::patch('settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
+
+    // Visitor logs
+    Route::get('visitors',        [VisitorLogController::class, 'index']) ->name('visitors.index');
+    Route::get('visitors/export', [VisitorLogController::class, 'export'])->name('visitors.export');
 });

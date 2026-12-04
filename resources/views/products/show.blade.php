@@ -40,8 +40,8 @@
                         $imageUrls = $allImages->map(fn($i) => $i->url)->values()->toArray();
                     @endphp
 
-                    {{-- Main image — click opens lightbox --}}
-                    <div class="main-image-container mb-3 text-center">
+                    {{-- Main image — click opens lightbox, swipe left/right on mobile --}}
+                    <div class="main-image-container mb-3 text-center" id="main-image-wrap">
                         <img src="{{ $primaryImage?->url ?? asset('assets/products/1.png') }}"
                             alt="{{ $product->item_name }}" class="img-fluid lightbox-trigger" id="main-product-image"
                             style="max-height:320px; object-fit:contain; cursor:zoom-in;" data-index="0">
@@ -59,7 +59,8 @@
                     @endif
 
                     <div class="row pt-4 font-size-16 font-baloo">
-                        <div class="col-md-4 mb-2">
+                        {{-- Row 1: Proceed to Buy + Add to Cart --}}
+                        <div class="col-6 mb-2">
                             @guest
                                 <a href="{{ route('login') }}" class="btn btn-danger w-100">
                                     <i class="fas fa-bolt"></i> Proceed to Buy
@@ -77,7 +78,7 @@
                                 @endif
                             @endguest
                         </div>
-                        <div class="col-md-4 mb-2">
+                        <div class="col-6 mb-2">
                             @guest
                                 <a href="{{ route('login') }}" class="btn btn-warning w-100">
                                     <i class="fas fa-cart-plus"></i> Add to Cart
@@ -99,7 +100,18 @@
                                 @endif
                             @endguest
                         </div>
-                        <div class="col-md-4 mb-2">
+
+                        {{-- Row 2: Wishlist + Buy on WhatsApp --}}
+                        @php
+                            // Build the "Buy on WhatsApp" message.
+                            // Strip WhatsApp markdown chars (* _ ~ `) from product name
+                            // so they can't corrupt bold/italic formatting in the chat.
+                            $productUrl = route('product.show', $product->item_id);
+                            $safeName = preg_replace('/[*_~`]/', '', $product->item_name);
+                            $waMsg = "Hello Blesmart! 👋\n\nI'm interested in purchasing:\n*{$safeName}*\nPrice: {$product->formatted_price}\n\n{$productUrl}\n\nPlease let me know the next steps!";
+                            $waHref = 'https://wa.me/' . $waNumber . '?text=' . rawurlencode($waMsg);
+                        @endphp
+                        <div class="col-6 mb-2">
                             @guest
                                 <a href="{{ route('login') }}" class="btn btn-info w-100">
                                     <i class="far fa-heart"></i> Wishlist
@@ -116,6 +128,14 @@
                                     </button>
                                 @endif
                             @endguest
+                        </div>
+                        <div class="col-6 mb-2">
+                            {{-- Buy on WhatsApp — no login required --}}
+                            <a href="{{ $waHref }}" target="_blank" rel="noopener"
+                                class="btn btn-success w-100 d-flex align-items-center justify-content-center gap-1">
+                                <i class="fab fa-whatsapp" style="font-size:1.1em;"></i>
+                                <span>Buy on WhatsApp</span>
+                            </a>
                         </div>
                     </div>
 
@@ -260,24 +280,30 @@
 
                     <div id="policy">
                         <div class="d-flex gap-4">
-                            <div class="text-center">
-                                <div class="font-size-20 my-2 color-second">
-                                    <span class="fas fa-retweet border p-3 rounded-pill"></span>
+                            @if($product->policy_replacement)
+                                <div class="text-center">
+                                    <div class="font-size-20 my-2 color-second">
+                                        <span class="fas fa-retweet border p-3 rounded-pill"></span>
+                                    </div>
+                                    <small class="font-rale font-size-12">10 Days<br>Replacement</small>
                                 </div>
-                                <small class="font-rale font-size-12">10 Days<br>Replacement</small>
-                            </div>
-                            <div class="text-center">
-                                <div class="font-size-20 my-2 color-second">
-                                    <span class="fas fa-truck border p-3 rounded-pill"></span>
+                            @endif
+                            @if($product->policy_delivery)
+                                <div class="text-center">
+                                    <div class="font-size-20 my-2 color-second">
+                                        <span class="fas fa-truck border p-3 rounded-pill"></span>
+                                    </div>
+                                    <small class="font-rale font-size-12">Nationwide<br>Delivery</small>
                                 </div>
-                                <small class="font-rale font-size-12">Nationwide<br>Delivery</small>
-                            </div>
-                            <div class="text-center">
-                                <div class="font-size-20 my-2 color-second">
-                                    <span class="fas fa-check-double border p-3 rounded-pill"></span>
+                            @endif
+                            @if($product->policy_quality)
+                                <div class="text-center">
+                                    <div class="font-size-20 my-2 color-second">
+                                        <span class="fas fa-check-double border p-3 rounded-pill"></span>
+                                    </div>
+                                    <small class="font-rale font-size-12">Quality<br>Assured</small>
                                 </div>
-                                <small class="font-rale font-size-12">Quality<br>Assured</small>
-                            </div>
+                            @endif
                             @if($product->is_custom_cleared)
                                 <div class="text-center">
                                     <div class="font-size-20 my-2 text-success">
@@ -475,8 +501,8 @@
             }, 1800);
         @endif
 
-                                // ── Instagram share: copy link (Instagram has no web share URL) ───────
-                                var igBtn = document.getElementById('share-ig-btn');
+                                                    // ── Instagram share: copy link (Instagram has no web share URL) ───────
+                                                    var igBtn = document.getElementById('share-ig-btn');
         if (igBtn) {
             igBtn.addEventListener('click', function () {
                 var url = this.dataset.url;
@@ -572,6 +598,53 @@
             document.getElementById('main-product-image').src = src;
             _current = idx;
         }
+
+        // ── Touch swipe on main product image ────────────────────────────────
+        (function () {
+            if (_images.length < 2) return;
+            var wrap = document.getElementById('main-image-wrap');
+            if (!wrap) return;
+
+            var startX = 0, startY = 0, startTime = 0;
+            var SWIPE_THRESHOLD = 40;   // px minimum horizontal travel
+            var RATIO_THRESHOLD = 1.5;  // must be more horizontal than vertical
+            var TIME_LIMIT = 400;       // ms max gesture duration
+
+            wrap.addEventListener('touchstart', function (e) {
+                var t = e.touches[0];
+                startX = t.clientX;
+                startY = t.clientY;
+                startTime = Date.now();
+            }, { passive: true });
+
+            wrap.addEventListener('touchend', function (e) {
+                var t = e.changedTouches[0];
+                var dx = t.clientX - startX;
+                var dy = t.clientY - startY;
+                var dt = Date.now() - startTime;
+
+                if (dt > TIME_LIMIT) return;
+                if (Math.abs(dx) < SWIPE_THRESHOLD) return;
+                if (Math.abs(dy) > 0 && Math.abs(dx) / Math.abs(dy) < RATIO_THRESHOLD) return;
+
+                if (dx < 0) {
+                    // Swipe left → next image
+                    _current = (_current + 1) % _images.length;
+                } else {
+                    // Swipe right → prev image
+                    _current = (_current - 1 + _images.length) % _images.length;
+                }
+
+                var src = _images[_current];
+                document.getElementById('main-product-image').src = src;
+
+                // Sync thumbnail highlight
+                document.querySelectorAll('.product-thumbnail').forEach(function (el, i) {
+                    el.classList.toggle('border-primary', i === _current);
+                    el.classList.toggle('border-2', i === _current);
+                });
+            }, { passive: true });
+        })();
 
         function openLightbox(idx) {
             _current = idx;
