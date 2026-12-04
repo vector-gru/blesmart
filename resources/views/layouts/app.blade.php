@@ -308,12 +308,11 @@
     </a>
 
     {{-- ── Scripts ─────────────────────────────────────────────────────── --}}
-    {{-- jQuery must be a synchronous CDN script so inline
-    <script> blocks
-         can reference $ immediately at HTML parse time.                     --}}
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    {{-- Owl Carousel JS (jQuery plugin) --}}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+    {{-- jQuery: synchronous CDN so inline <script> blocks can use $ immediately --}}
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    {{-- Owl Carousel JS — self-hosted from vendor/ to avoid third-party CDN
+         storage-access blocks (Edge / Firefox Enhanced Tracking Protection) --}}
+    <script src="{{ asset('vendor/owl.carousel.min.js') }}"></script>
 
     {{-- Global JS config --}}
     <script>
@@ -415,19 +414,25 @@
                         }
                         el.textContent = newText;
 
-                        // Desktop hover tooltip shows full price when in K mode
-                        if (showK) {
-                            var full = window.formatPrice(amount, currency, false);
-                            el.setAttribute('title', full);
-                            el.setAttribute('data-bs-toggle', 'tooltip');
-                            if (!bootstrap.Tooltip.getInstance(el)) {
-                                new bootstrap.Tooltip(el, { trigger: 'hover focus' });
+                        // Desktop hover tooltip shows full price when in K mode.
+                        // Guard with window.bootstrap: on initial synchronous execution
+                        // the Vite ES module bundle hasn't run yet so bootstrap is not
+                        // defined. app.js picks up all tooltips on DOMContentLoaded instead.
+                        // For subsequent toggle-button clicks bootstrap IS available.
+                        if (window.bootstrap) {
+                            if (showK) {
+                                var full = window.formatPrice(amount, currency, false);
+                                el.setAttribute('title', full);
+                                el.setAttribute('data-bs-toggle', 'tooltip');
+                                if (!bootstrap.Tooltip.getInstance(el)) {
+                                    new bootstrap.Tooltip(el, { trigger: 'hover focus' });
+                                }
+                            } else {
+                                var tt = bootstrap.Tooltip.getInstance(el);
+                                if (tt) tt.dispose();
+                                el.removeAttribute('data-bs-toggle');
+                                el.removeAttribute('title');
                             }
-                        } else {
-                            var tt = bootstrap.Tooltip.getInstance(el);
-                            if (tt) tt.dispose();
-                            el.removeAttribute('data-bs-toggle');
-                            el.removeAttribute('title');
                         }
                     });
 
