@@ -505,8 +505,8 @@
             }, 1800);
         @endif
 
-                                                        // ── Instagram share: copy link (Instagram has no web share URL) ───────
-                                                        var igBtn = document.getElementById('share-ig-btn');
+                                                            // ── Instagram share: copy link (Instagram has no web share URL) ───────
+                                                            var igBtn = document.getElementById('share-ig-btn');
         if (igBtn) {
             igBtn.addEventListener('click', function () {
                 var url = this.dataset.url;
@@ -684,7 +684,8 @@
         $(document).ready(function () {
             // Related products carousel
             $('#related-carousel').owlCarousel({
-                loop: true, nav: false, dots: true,
+                loop: true, nav: true, dots: false,
+                navText: ['<i class="fas fa-chevron-left"></i>', '<i class="fas fa-chevron-right"></i>'],
                 responsive: { 0: { items: 1 }, 600: { items: 3 }, 1000: { items: 5 } }
             });
 

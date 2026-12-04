@@ -215,7 +215,7 @@
             });
 
             const carouselOptions = {
-                loop: true, nav: true, dots: true,
+                loop: true, nav: true, dots: false,
                 navText: ['<i class="fas fa-chevron-left"></i>', '<i class="fas fa-chevron-right"></i>'],
                 responsive: { 0: { items: 1 }, 600: { items: 3 }, 1000: { items: 5 } }
             };
@@ -226,7 +226,7 @@
             // Fairly Used: stagePadding on mobile creates a peek of the next item
             // so users know they can swipe for more
             $('#fairly-used-carousel').owlCarousel({
-                loop: true, nav: true, dots: true,
+                loop: true, nav: true, dots: false,
                 navText: ['<i class="fas fa-chevron-left"></i>', '<i class="fas fa-chevron-right"></i>'],
                 responsive: {
                     0: { items: 1, stagePadding: 50, margin: 10 },
