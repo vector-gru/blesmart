@@ -325,6 +325,9 @@
             isLoggedIn:             {{ auth()->check() ? 'true' : 'false' }},
             loginUrl:               '{{ route('login') }}',
             whatsappNumber:         '{{ config('services.whatsapp.number', '+237678509520') }}',
+            vapidPublicKey:         '{{ config('services.webpush.vapid_public_key', '') }}',
+            pushSubscribeUrl:       '{{ route('push.subscribe') }}',
+            pushUnsubscribeUrl:     '{{ route('push.unsubscribe') }}',
             priceDecimals:          {{ \App\Services\PriceFormatter::settings()['decimals'] }},
             priceUseK:              {{ \App\Services\PriceFormatter::settings()['useK'] ? 'true' : 'false' }},
             pricePref:              '{{ auth()->check() ? (auth()->user()->price_pref ?? "default") : "default" }}',
@@ -587,6 +590,142 @@
                         collapseMenu();
                     }
                 }, { passive: true });
+            }());
+
+            /* ── Web Push subscription ───────────────────────────────────── */
+            (function () {
+                // Bail if browser doesn't support Push API or VAPID not configured
+                if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+                var VAPID_KEY = window.App.vapidPublicKey || '';
+                if (!VAPID_KEY) return;
+
+                var SUBSCRIBE_URL   = window.App.pushSubscribeUrl;
+                var UNSUBSCRIBE_URL = window.App.pushUnsubscribeUrl;
+                var PROMPT_DELAY    = 4000;  // ms after page load before prompt appears
+                var DISMISS_DAYS    = 7;     // days before prompt reappears after dismissal
+
+                /* Converts VAPID public key (base64url) to Uint8Array for
+                   PushManager.subscribe() */
+                function urlBase64ToUint8Array(b64) {
+                    var padding = '='.repeat((4 - b64.length % 4) % 4);
+                    var base64  = (b64 + padding).replace(/-/g, '+').replace(/_/g, '/');
+                    var raw     = window.atob(base64);
+                    var arr     = new Uint8Array(raw.length);
+                    for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+                    return arr;
+                }
+
+                /* Post the subscription to our server */
+                function saveSubscription(sub) {
+                    var json     = sub.toJSON();
+                    var encoding = (PushManager.supportedContentEncodings
+                                   && PushManager.supportedContentEncodings[0])
+                                   || 'aesgcm';
+                    return fetch(SUBSCRIBE_URL, {
+                        method:  'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': window.App.csrfToken,
+                            'Accept':       'application/json',
+                        },
+                        body: JSON.stringify({
+                            endpoint:         json.endpoint,
+                            public_key:       json.keys && json.keys.p256dh,
+                            auth_token:       json.keys && json.keys.auth,
+                            content_encoding: encoding,
+                        }),
+                    });
+                }
+
+                /* Subscribe in the browser and persist to server */
+                function subscribe(reg) {
+                    return reg.pushManager.subscribe({
+                        userVisibleOnly:      true,
+                        applicationServerKey: urlBase64ToUint8Array(VAPID_KEY),
+                    }).then(saveSubscription);
+                }
+
+                function dismissedRecently() {
+                    var d = localStorage.getItem('push_dismissed_at');
+                    return d ? (Date.now() - parseInt(d)) < DISMISS_DAYS * 86400000 : false;
+                }
+
+                function alreadySubscribed() {
+                    return localStorage.getItem('push_subscribed') === '1';
+                }
+
+                /* Show the soft permission-request banner */
+                function showPrompt(reg) {
+                    if (dismissedRecently() || alreadySubscribed()) return;
+                    if (Notification.permission !== 'default') return;
+
+                    var banner = document.createElement('div');
+                    banner.id = 'push-prompt';
+                    banner.setAttribute('role', 'dialog');
+                    banner.setAttribute('aria-label', 'Enable notifications');
+                    banner.innerHTML =
+                        '<div class="push-prompt-inner">' +
+                            '<span class="push-prompt-icon"><i class="fas fa-bell"></i></span>' +
+                            '<span class="push-prompt-text">' +
+                                'Get notified instantly when new products arrive!' +
+                            '</span>' +
+                            '<div class="push-prompt-actions">' +
+                                '<button id="push-allow-btn"   class="push-btn-allow">Turn on</button>' +
+                                '<button id="push-dismiss-btn" class="push-btn-dismiss">Not now</button>' +
+                            '</div>' +
+                        '</div>';
+                    document.body.appendChild(banner);
+
+                    document.getElementById('push-allow-btn').addEventListener('click', function () {
+                        banner.remove();
+                        subscribe(reg)
+                            .then(function () {
+                                localStorage.setItem('push_subscribed', '1');
+                                window.showToast(
+                                    '<i class="fas fa-bell me-1"></i> You\'ll be notified when new products arrive!',
+                                    'success'
+                                );
+                            })
+                            .catch(function () {
+                                // User denied in browser dialog, or error — stay silent
+                            });
+                    });
+
+                    document.getElementById('push-dismiss-btn').addEventListener('click', function () {
+                        localStorage.setItem('push_dismissed_at', Date.now().toString());
+                        banner.remove();
+                    });
+                }
+
+                /* Register the service worker, then handle permission state */
+                navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                    .then(function (reg) {
+
+                        if (Notification.permission === 'granted') {
+                            /* Already allowed — silently ensure we have a live subscription */
+                            reg.pushManager.getSubscription().then(function (sub) {
+                                if (!sub) {
+                                    subscribe(reg)
+                                        .then(function () {
+                                            localStorage.setItem('push_subscribed', '1');
+                                        })
+                                        .catch(function () {});
+                                } else {
+                                    localStorage.setItem('push_subscribed', '1');
+                                }
+                            });
+                        } else if (Notification.permission === 'default') {
+                            /* Show prompt after a delay so it doesn't interrupt page load */
+                            setTimeout(function () {
+                                showPrompt(reg);
+                            }, PROMPT_DELAY);
+                        }
+                        // 'denied' → never prompt
+
+                    })
+                    .catch(function () {
+                        /* SW registration failed (e.g. private/incognito) — not critical */
+                    });
             }());
 
             /* ── Scroll reveal (IntersectionObserver) ────────────────────── */

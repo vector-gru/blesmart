@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\VisitorLogController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -19,6 +20,13 @@ use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
+
+// ── Web Push subscriptions ───────────────────────────────────────────────────
+// Exempt from CSRF: the SW's pushsubscriptionchange handler sends from a
+// service-worker context where it has no CSRF token available.
+// The endpoint itself is a secret (~500-char random URL) so CSRF is redundant.
+Route::post('/push/subscribe',   [PushSubscriptionController::class, 'store'])  ->name('push.subscribe')   ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+Route::post('/push/unsubscribe', [PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 
 // ── Public ───────────────────────────────────────────────────────────────────
 

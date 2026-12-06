@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendNewProductPushJob;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductSize;
@@ -62,12 +63,24 @@ class ProductController extends Controller
             $this->handleSizes($request, $product->item_id);
         });
 
-        // Notify all active users about the new product.
-        // For large user bases this should be queued (implement ShouldQueue on the notification).
+        // Notify all active users (in-app database notification)
         $users = User::where('is_active', true)->get();
         if ($users->isNotEmpty()) {
             Notification::send($users, new NewProductNotification($product));
         }
+
+        // Fan-out Web Push to all subscribers (registered + anonymous)
+        // Uses the database queue so it doesn't block the admin's save action.
+        $primaryImage = $product->images->where('is_primary', true)->first()
+                     ?? $product->images->first();
+
+        SendNewProductPushJob::dispatch(
+            title:    '🛒 New Arrival on Blesmart!',
+            body:     $product->item_name . ' — ' . $product->formatted_price,
+            url:      route('product.show', $product->item_id),
+            imageUrl: $primaryImage?->url,
+            icon:     asset('assets/blLogo3.png'),
+        );
 
         return redirect()->route('admin.products.index')
                          ->with('message', 'Product added successfully.');
