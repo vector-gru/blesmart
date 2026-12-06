@@ -107,12 +107,16 @@
                             // Strip WhatsApp markdown chars (* _ ~ `) from product name
                             // so they can't corrupt bold/italic formatting in the chat.
                             $productUrl = route('product.show', $product->item_id);
+                            // Strip WhatsApp markdown characters (* _ ~ `) from name and price
+                            // so they can't corrupt the bold/italic formatting in chat.
+                            $productUrl = route('product.show', $product->item_id);
                             $safeName = preg_replace('/[*_~`]/', '', $product->item_name);
+                            $safePrice = preg_replace('/[*_~`]/', '', $product->formatted_price);
                             // Include the direct image URL so the admin can always see
                             // the product image — WhatsApp link-preview only works when
                             // the product URL is publicly reachable (not on localhost).
                             $imageUrl = $primaryImage?->url ?? asset('assets/blLogo3.png');
-                            $waMsg = "Hello Blesmart! 👋\n\nI'm interested in purchasing:\n*{$safeName}*\nPrice: {$product->formatted_price}\n🖼 {$imageUrl}\n\n{$productUrl}\n\nPlease let me know the next steps!";
+                            $waMsg = "Hello Blesmart! 👋\n\nI'm interested in purchasing:\n*{$safeName}*\nPrice: {$safePrice}\n🖼 {$imageUrl}\n\n{$productUrl}\n\nPlease let me know the next steps!";
                             $waHref = 'https://wa.me/' . $waNumber . '?text=' . rawurlencode($waMsg);
                         @endphp
                         <div class="col-6 mb-2">
@@ -505,8 +509,8 @@
             }, 1800);
         @endif
 
-                                                            // ── Instagram share: copy link (Instagram has no web share URL) ───────
-                                                            var igBtn = document.getElementById('share-ig-btn');
+                                                                // ── Instagram share: copy link (Instagram has no web share URL) ───────
+                                                                var igBtn = document.getElementById('share-ig-btn');
         if (igBtn) {
             igBtn.addEventListener('click', function () {
                 var url = this.dataset.url;

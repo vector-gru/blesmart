@@ -170,6 +170,13 @@ class VisitorLogController extends Controller
         $from = Carbon::parse($dateFrom)->startOfDay();
         $to   = Carbon::parse($dateTo)->endOfDay();
 
+        // Hard cap: max 90-day window to prevent multi-GB exports on shared hosting
+        $maxDays = 90;
+        if ($from->diffInDays($to) > $maxDays) {
+            $from     = $to->copy()->subDays($maxDays)->startOfDay();
+            $dateFrom = $from->toDateString();
+        }
+
         $query = VisitorLog::with(['user:id,username,email', 'product:item_id,item_name'])
             ->whereBetween('created_at', [$from, $to]);
 
@@ -192,6 +199,10 @@ class VisitorLogController extends Controller
         }
 
         $query->orderByDesc('created_at');
+
+        // Hard row cap: prevent memory exhaustion on shared hosting
+        // (50,000 rows at ~500 bytes each ≈ 25 MB CSV — safe upper bound)
+        $query->limit(50_000);
 
         $filename = 'visitor-logs-' . $dateFrom . '-to-' . $dateTo . '.csv';
 

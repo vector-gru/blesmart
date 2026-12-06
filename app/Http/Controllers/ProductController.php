@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\ProductRating;
 use App\Models\ProductReview;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -45,8 +46,13 @@ class ProductController extends Controller
                            ->first()
             : null;
 
-        // WhatsApp "Buy on WhatsApp" number — digits only for wa.me URL
-        $waNumber = preg_replace('/\D/', '', Setting::get('whatsapp_number', '+237678509520'));
+        // WhatsApp "Buy on WhatsApp" number — digits only for wa.me URL.
+        // Cached for 1 hour so the settings table isn't queried on every product page load.
+        $waNumber = preg_replace('/\D/', '', Cache::remember(
+            'setting.whatsapp_number',
+            3600,
+            fn () => Setting::get('whatsapp_number', '+237678509520')
+        ));
 
         return view('products.show', compact('product', 'relatedProducts', 'userRating', 'reviews', 'userReview', 'waNumber'));
     }

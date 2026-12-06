@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Services\PriceFormatter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class SettingController extends Controller
@@ -33,6 +34,7 @@ class SettingController extends Controller
 
         if ($request->filled('whatsapp_number')) {
             Setting::set('whatsapp_number', $request->input('whatsapp_number'));
+            Cache::forget('setting.whatsapp_number'); // bust the product-page cache
         }
 
         // Bust the per-request cache so the next page load uses new settings

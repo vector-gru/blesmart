@@ -22,11 +22,19 @@ use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 // ── Web Push subscriptions ───────────────────────────────────────────────────
-// Exempt from CSRF: the SW's pushsubscriptionchange handler sends from a
-// service-worker context where it has no CSRF token available.
-// The endpoint itself is a secret (~500-char random URL) so CSRF is redundant.
-Route::post('/push/subscribe',   [PushSubscriptionController::class, 'store'])  ->name('push.subscribe')   ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
-Route::post('/push/unsubscribe', [PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe')->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+// CSRF-exempt: the SW's pushsubscriptionchange handler runs in a service-worker
+// context where no CSRF token is available. The endpoint URL is a 500-char+
+// random secret so forgery is not a practical concern.
+// Rate-limited to 10 requests/min per IP to prevent table-bloat abuse.
+Route::post('/push/subscribe',   [PushSubscriptionController::class, 'store'])
+    ->name('push.subscribe')
+    ->middleware(['throttle:10,1'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
+
+Route::post('/push/unsubscribe', [PushSubscriptionController::class, 'destroy'])
+    ->name('push.unsubscribe')
+    ->middleware(['throttle:10,1'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class]);
 
 // ── Public ───────────────────────────────────────────────────────────────────
 

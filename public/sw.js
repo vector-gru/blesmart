@@ -9,7 +9,18 @@
  *      browser invalidates the old one (pushsubscriptionchange)
  */
 
-const SW_VERSION = '1.0.0';
+const SW_VERSION = '1.1.0';
+
+// ── Install: take control immediately so push-notification bug fixes
+// reach active subscribers without waiting for all tabs to be closed.
+
+self.addEventListener('install', function (event) {
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', function (event) {
+    event.waitUntil(clients.claim());
+});
 
 // ── Push event ───────────────────────────────────────────────────────────────
 
