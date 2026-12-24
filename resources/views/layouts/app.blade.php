@@ -20,6 +20,11 @@
 
 <body>
 
+    {{-- ── Festive Season Mode decorations (lights, banner, snowflakes) ──── --}}
+    @if($festiveMode ?? false)
+        @include('partials._festive')
+    @endif
+
     {{-- ── Top Strip (desktop ≥ lg only) ──────────────────────────────── --}}
     <header id="header">
         <div class="strip d-none d-lg-flex justify-content-between px-4 py-1 bg-light">

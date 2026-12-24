@@ -32,4 +32,21 @@ class Setting extends Model
     {
         static::updateOrCreate(['key' => $key], ['value' => $value]);
     }
+
+    /**
+     * Whether festive season mode is currently active.
+     * Cached for 1 hour; bust with Cache::forget('setting.festive_mode').
+     */
+    public static function festiveMode(): bool
+    {
+        try {
+            return (bool) \Illuminate\Support\Facades\Cache::remember(
+                'setting.festive_mode',
+                3600,
+                fn () => static::get('festive_mode', '0')
+            );
+        } catch (\Throwable) {
+            return false;
+        }
+    }
 }

@@ -11,6 +11,45 @@
     <form method="POST" action="{{ route('admin.settings.update') }}">
         @csrf @method('PATCH')
 
+        {{-- ── Festive Season Mode ────────────────────────────────────────── --}}
+        <div class="card mb-4 border-0 shadow-sm" id="festive-card"
+             style="{{ $festiveMode ? 'border-left: 4px solid #c0392b !important;' : '' }}">
+            <div class="card-header d-flex align-items-center gap-2">
+                <span style="font-size:1.3rem;">🎄</span>
+                <h6 class="mb-0">Festive Season Mode</h6>
+                @if($festiveMode)
+                    <span class="badge bg-danger ms-1">ACTIVE</span>
+                @endif
+            </div>
+            <div class="card-body">
+                <div class="form-check form-switch mb-2">
+                    <input type="hidden"  name="festive_mode" value="0">
+                    <input class="form-check-input" type="checkbox" role="switch"
+                           name="festive_mode" id="festive_mode" value="1"
+                           {{ $festiveMode ? 'checked' : '' }}>
+                    <label class="form-check-label fw-semibold" for="festive_mode">
+                        Enable Festive Season Mode 🎁
+                    </label>
+                </div>
+                <small class="text-muted d-block">
+                    When enabled, the storefront displays falling snowflakes, Christmas
+                    lights, a festive greeting banner, and product card sparkle effects.
+                    WhatsApp and social share messages also include a seasonal greeting.
+                    Turn it on for Christmas &amp; New Year and off after the season.
+                </small>
+
+                {{-- Live preview badge --}}
+                <div class="mt-3 p-3 rounded" id="festive-preview-box"
+                     style="background: {{ $festiveMode ? 'linear-gradient(135deg,#1a472a 0%,#2d6a4f 100%)' : '#f8f9fa' }}; transition: background 0.4s;">
+                    <span id="festive-preview-text" style="color: {{ $festiveMode ? '#fff' : '#6c757d' }}; font-size:13px;">
+                        {!! $festiveMode
+                            ? '🎄 Festive mode is <strong>ON</strong> — your visitors are seeing the holiday experience right now!'
+                            : 'Festive mode is <strong>OFF</strong> — the storefront looks normal.' !!}
+                    </span>
+                </div>
+            </div>
+        </div>
+
         {{-- ── WhatsApp ────────────────────────────────────────────────── --}}
         <div class="card mb-4">
             <div class="card-header">
@@ -105,6 +144,27 @@
 
 @push('scripts')
     <script>
+        // ── Festive mode live preview ─────────────────────────────────────────
+        (function () {
+            var toggle  = document.getElementById('festive_mode');
+            var box     = document.getElementById('festive-preview-box');
+            var text    = document.getElementById('festive-preview-text');
+            if (!toggle || !box || !text) return;
+
+            toggle.addEventListener('change', function () {
+                if (this.checked) {
+                    box.style.background = 'linear-gradient(135deg,#1a472a 0%,#2d6a4f 100%)';
+                    text.style.color = '#fff';
+                    text.innerHTML = '🎄 Festive mode is <strong>ON</strong> — your visitors are seeing the holiday experience right now!';
+                } else {
+                    box.style.background = '#f8f9fa';
+                    text.style.color = '#6c757d';
+                    text.innerHTML = 'Festive mode is <strong>OFF</strong> — the storefront looks normal.';
+                }
+            });
+        })();
+
+        // ── Price display live preview ────────────────────────────────────────
         (function () {
             function formatPreview(amount, currency, decimals, useK) {
                 var value;

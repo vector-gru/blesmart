@@ -18,6 +18,7 @@ class SettingController extends Controller
             'priceDecimals' => Setting::get('price_decimals', '2'),
             'priceUseK'     => filter_var(Setting::get('price_use_k', '0'), FILTER_VALIDATE_BOOLEAN),
             'waNumber'      => Setting::get('whatsapp_number', '+237678509520'),
+            'festiveMode'   => Setting::festiveMode(),
         ]);
     }
 
@@ -27,6 +28,7 @@ class SettingController extends Controller
             'price_decimals'   => ['required', 'in:0,1,2'],
             'price_use_k'      => ['nullable', 'boolean'],
             'whatsapp_number'  => ['nullable', 'string', 'max:20', 'regex:/^\+?[\d\s\-().]{7,20}$/'],
+            'festive_mode'     => ['nullable', 'boolean'],
         ]);
 
         Setting::set('price_decimals', $request->input('price_decimals'));
@@ -34,10 +36,13 @@ class SettingController extends Controller
 
         if ($request->filled('whatsapp_number')) {
             Setting::set('whatsapp_number', $request->input('whatsapp_number'));
-            Cache::forget('setting.whatsapp_number'); // bust the product-page cache
+            Cache::forget('setting.whatsapp_number');
         }
 
-        // Bust the per-request cache so the next page load uses new settings
+        $newFestive = $request->boolean('festive_mode') ? '1' : '0';
+        Setting::set('festive_mode', $newFestive);
+        Cache::forget('setting.festive_mode');
+
         PriceFormatter::flush();
 
         return back()->with('message', 'Settings saved.');

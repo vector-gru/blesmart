@@ -69,7 +69,18 @@ class AppServiceProvider extends ServiceProvider
                 $unreadNotificationCount = app($notifCacheKey);
             }
 
-            $view->with(array_merge(app($cacheKey), compact('navCategories', 'unreadNotificationCount')));
+            // Festive mode — per-request cached (same pattern as cart/nav data)
+            // so Cache::remember is called only once per request, not once per partial.
+            $festiveCacheKey = '_blesmart.view_festive_mode';
+            if (! app()->bound($festiveCacheKey)) {
+                app()->instance($festiveCacheKey, \App\Models\Setting::festiveMode());
+            }
+
+            $view->with(array_merge(
+                app($cacheKey),
+                compact('navCategories', 'unreadNotificationCount'),
+                ['festiveMode' => app($festiveCacheKey)],
+            ));
         });
     }
 }

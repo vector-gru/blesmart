@@ -104,19 +104,18 @@
                         {{-- Row 2: Wishlist + Buy on WhatsApp --}}
                         @php
                             // Build the "Buy on WhatsApp" message.
-                            // Strip WhatsApp markdown chars (* _ ~ `) from product name
-                            // so they can't corrupt bold/italic formatting in the chat.
-                            $productUrl = route('product.show', $product->item_id);
                             // Strip WhatsApp markdown characters (* _ ~ `) from name and price
                             // so they can't corrupt the bold/italic formatting in chat.
                             $productUrl = route('product.show', $product->item_id);
                             $safeName = preg_replace('/[*_~`]/', '', $product->item_name);
                             $safePrice = preg_replace('/[*_~`]/', '', $product->formatted_price);
-                            // Include the direct image URL so the admin can always see
-                            // the product image — WhatsApp link-preview only works when
-                            // the product URL is publicly reachable (not on localhost).
                             $imageUrl = $primaryImage?->url ?? asset('assets/blLogo3.png');
-                            $waMsg = "Hello Blesmart! 👋\n\nI'm interested in purchasing:\n*{$safeName}*\nPrice: {$safePrice}\n🖼 {$imageUrl}\n\n{$productUrl}\n\nPlease let me know the next steps!";
+
+                            if ($festiveMode ?? false) {
+                                $waMsg = "🎄 Happy Holidays from Blesmart! 🎁\n\nHello Blesmart! 👋\n\nI'm interested in purchasing:\n*{$safeName}*\nPrice: {$safePrice}\n🖼 {$imageUrl}\n\n{$productUrl}\n\nPlease let me know the next steps!\n\n☃️ Merry Christmas & Happy New Year! 🥂";
+                            } else {
+                                $waMsg = "Hello Blesmart! 👋\n\nI'm interested in purchasing:\n*{$safeName}*\nPrice: {$safePrice}\n🖼 {$imageUrl}\n\n{$productUrl}\n\nPlease let me know the next steps!";
+                            }
                             $waHref = 'https://wa.me/' . $waNumber . '?text=' . rawurlencode($waMsg);
                         @endphp
                         <div class="col-6 mb-2">
@@ -150,7 +149,9 @@
                     {{-- Social share buttons --}}
                     @php
                         $shareUrl = route('product.show', $product->item_id);
-                        $shareCaption = $product->item_name . ' — ' . $product->formatted_price;
+                        $shareCaption = ($festiveMode ?? false)
+                            ? '🎄 Festive deal at Blesmart: ' . $product->item_name . ' — ' . $product->formatted_price
+                            : $product->item_name . ' — ' . $product->formatted_price;
                         $waText = urlencode($shareCaption . "\n" . $shareUrl);
                         $fbUrl = urlencode($shareUrl);
                         $xText = urlencode($shareCaption . ' ' . $shareUrl);
@@ -509,8 +510,8 @@
             }, 1800);
         @endif
 
-                                                                // ── Instagram share: copy link (Instagram has no web share URL) ───────
-                                                                var igBtn = document.getElementById('share-ig-btn');
+                                                                            // ── Instagram share: copy link (Instagram has no web share URL) ───────
+                                                                            var igBtn = document.getElementById('share-ig-btn');
         if (igBtn) {
             igBtn.addEventListener('click', function () {
                 var url = this.dataset.url;
