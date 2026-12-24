@@ -69,7 +69,11 @@ class AppServiceProvider extends ServiceProvider
                 $unreadNotificationCount = app($notifCacheKey);
             }
 
-            $view->with(array_merge(app($cacheKey), compact('navCategories', 'unreadNotificationCount')));
+            $view->with(array_merge(
+                app($cacheKey),
+                compact('navCategories', 'unreadNotificationCount'),
+                ['festiveMode' => \App\Models\Setting::festiveMode()],
+            ));
         });
     }
 }
