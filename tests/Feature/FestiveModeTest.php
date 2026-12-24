@@ -156,9 +156,9 @@ class FestiveModeTest extends TestCase
 
         $html = $this->get(route('product.show', $product->item_id))->getContent();
 
-        // The standard (non-festive) message should not contain the Christmas emoji text
-        $this->assertStringNotContainsString('Happy+Holidays', $html);
-        $this->assertStringNotContainsString('Merry+Christmas', $html);
+        // rawurlencode() is used for wa.me href — spaces become %20, not +
+        $this->assertStringNotContainsString('Happy%20Holidays', $html);
+        $this->assertStringNotContainsString('Merry%20Christmas', $html);
     }
 
     public function test_social_share_caption_has_festive_prefix_when_mode_on(): void

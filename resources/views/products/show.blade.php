@@ -510,8 +510,8 @@
             }, 1800);
         @endif
 
-                                                                        // ── Instagram share: copy link (Instagram has no web share URL) ───────
-                                                                        var igBtn = document.getElementById('share-ig-btn');
+                                                                            // ── Instagram share: copy link (Instagram has no web share URL) ───────
+                                                                            var igBtn = document.getElementById('share-ig-btn');
         if (igBtn) {
             igBtn.addEventListener('click', function () {
                 var url = this.dataset.url;

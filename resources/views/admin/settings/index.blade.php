@@ -165,6 +165,8 @@
         })();
 
         // ── Price display live preview ────────────────────────────────────────
+        (function () {
+            function formatPreview(amount, currency, decimals, useK) {
                 var value;
                 if (useK && amount >= 1000) {
                     var k = amount / 1000;
