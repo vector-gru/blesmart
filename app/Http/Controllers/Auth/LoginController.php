@@ -32,6 +32,11 @@ class LoginController extends Controller
 
             $request->session()->regenerate();
 
+            // Partners (non-admin) land in the Back Office, not the shop front.
+            if (auth()->user()->is_partner && ! auth()->user()->is_admin) {
+                return redirect()->intended(route('backoffice.dashboard'));
+            }
+
             return redirect()->intended(route('home'));
         }
 

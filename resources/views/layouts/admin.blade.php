@@ -63,6 +63,12 @@
                             </a>
                         </li>
                         <li class="nav-item mt-4">
+                            <a class="nav-link fw-semibold text-warning {{ request()->routeIs('backoffice.*') ? 'active' : '' }}"
+                                href="{{ route('backoffice.dashboard') }}">
+                                <i class="fas fa-briefcase me-2"></i> Back Office
+                            </a>
+                        </li>
+                        <li class="nav-item mt-1">
                             <a class="nav-link" href="{{ route('home') }}">
                                 <i class="fas fa-external-link-alt me-2"></i> View Store
                             </a>
