@@ -72,8 +72,12 @@
                                     <button type="button" class="biz-thumb-btn" data-bs-toggle="modal"
                                         data-bs-target="#imgViewerModal" data-img-src="{{ Storage::url($product->image_path) }}"
                                         data-img-alt="{{ $product->name }}" title="Click to view image">
-                                        <div class="biz-product-thumb-wrap">
-                                            <img src="{{ Storage::url($product->image_path) }}" alt="{{ $product->name }}">
+                                        {{-- Inline sizing is the hard guarantee; CSS class adds border/radius polish --}}
+                                        <div class="biz-product-thumb-wrap"
+                                             style="width:52px;height:52px;min-width:52px;overflow:hidden;">
+                                            <img src="{{ Storage::url($product->image_path) }}"
+                                                 alt="{{ $product->name }}"
+                                                 style="width:100%;height:100%;object-fit:cover;display:block;">
                                         </div>
                                     </button>
                                 @else
