@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backoffice;
 
 use App\Http\Controllers\Controller;
 use App\Models\Backoffice\BizAkawoEntry;
+use App\Models\Backoffice\BizCapitalEntry;
 use App\Models\Backoffice\BizExpense;
 use App\Models\Backoffice\BizProduct;
 use App\Models\Backoffice\BizSale;
@@ -39,6 +40,9 @@ class DashboardController extends Controller
         // ── Akawo ────────────────────────────────────────────────────────────
         $akawoTotal = BizAkawoEntry::sum('amount');
 
+        // ── Capital ──────────────────────────────────────────────────────────
+        $capitalTotal = BizCapitalEntry::sum('amount');
+
         // ── Recent activity ──────────────────────────────────────────────────
         $recentSales   = BizSale::with(['loggedBy', 'items'])
                                  ->latest('sold_at')
@@ -64,6 +68,7 @@ class DashboardController extends Controller
             'salesMonth',
             'expensesMonth',
             'akawoTotal',
+            'capitalTotal',
             'recentSales',
             'criticalStock',
             'recentAkawo',

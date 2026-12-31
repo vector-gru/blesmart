@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController;
 
 // Back Office controllers
 use App\Http\Controllers\Backoffice\AkawoController;
+use App\Http\Controllers\Backoffice\CapitalController;
 use App\Http\Controllers\Backoffice\DashboardController as BackofficeDashboardController;
 use App\Http\Controllers\Backoffice\ExpenseController;
 use App\Http\Controllers\Backoffice\PartnerController;
@@ -232,4 +233,9 @@ Route::prefix('backoffice')->name('backoffice.')->middleware(['auth', 'backoffic
 
     // Reports
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+
+    // Capital & Investments
+    Route::get('capital',              [CapitalController::class, 'index'])  ->name('capital.index');
+    Route::post('capital',             [CapitalController::class, 'store'])  ->name('capital.store');
+    Route::delete('capital/{entry}',   [CapitalController::class, 'destroy'])->name('capital.destroy');
 });
