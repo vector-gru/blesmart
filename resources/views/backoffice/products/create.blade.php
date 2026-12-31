@@ -66,7 +66,7 @@
                             <input type="file" name="image" id="imageInput"
                                    class="form-control @error('image') is-invalid @enderror"
                                    accept="image/jpg,image/jpeg,image/png,image/webp">
-                            <div class="form-text">JPG, PNG or WebP — max 2 MB.</div>
+                            <div class="form-text">JPG, PNG or WebP — max 5 MB.</div>
                             @error('image')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             <div id="imagePreview" class="mt-2 d-none">
                                 <img id="previewImg" src="#" alt="Preview" class="img-thumbnail" style="max-height:120px">

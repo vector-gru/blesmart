@@ -67,7 +67,7 @@
                                 <div class="mb-2">
                                     <img src="{{ Storage::url($product->image_path) }}"
                                          alt="{{ $product->name }}" class="img-thumbnail" style="max-height:100px">
-                                    <div class="form-text">Upload a new image to replace the current one.</div>
+                                    <div class="form-text">Upload a new image to replace the current one — max 5 MB.</div>
                                 </div>
                             @endif
                             <input type="file" name="image" id="imageInput"

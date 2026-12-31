@@ -14,24 +14,24 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         $query = BizProduct::withCount(['saleItems'])
-                            ->withSum('saleItems', 'quantity');
+            ->withSum('saleItems', 'quantity');
 
         if ($request->filled('q')) {
             $q = $request->q;
             $query->where(function ($sq) use ($q) {
                 $sq->where('name', 'like', "%{$q}%")
-                   ->orWhere('category', 'like', "%{$q}%");
+                    ->orWhere('category', 'like', "%{$q}%");
             });
         }
 
         if ($request->filled('status')) {
             match ($request->status) {
-                'in_stock'    => $query->where('quantity', '>', 0)
-                                       ->whereColumn('quantity', '>', 'low_stock_threshold'),
-                'low_stock'   => $query->where('quantity', '>', 0)
-                                       ->whereColumn('quantity', '<=', 'low_stock_threshold'),
-                'out_of_stock'=> $query->where('quantity', 0),
-                default       => null,
+                'in_stock' => $query->where('quantity', '>', 0)
+                    ->whereColumn('quantity', '>', 'low_stock_threshold'),
+                'low_stock' => $query->where('quantity', '>', 0)
+                    ->whereColumn('quantity', '<=', 'low_stock_threshold'),
+                'out_of_stock' => $query->where('quantity', 0),
+                default => null,
             };
         }
 
@@ -60,7 +60,7 @@ class ProductController extends Controller
         }
 
         return redirect()->route('backoffice.products.index')
-                         ->with('message', "Product \"{$product->name}\" added successfully.");
+            ->with('message', "Product \"{$product->name}\" added successfully.");
     }
 
     public function edit(BizProduct $product): View
@@ -87,7 +87,7 @@ class ProductController extends Controller
         }
 
         return redirect()->route('backoffice.products.index')
-                         ->with('message', "Product \"{$product->name}\" updated.");
+            ->with('message', "Product \"{$product->name}\" updated.");
     }
 
     public function destroy(BizProduct $product): RedirectResponse
@@ -96,8 +96,10 @@ class ProductController extends Controller
 
         // Guard: prevent deletion if the product has purchase or sale history
         if ($product->purchases()->exists() || $product->saleItems()->exists()) {
-            return back()->with('error',
-                'Cannot delete a product that has purchase or sales history. Deactivate it instead.');
+            return back()->with(
+                'error',
+                'Cannot delete a product that has purchase or sales history. Deactivate it instead.'
+            );
         }
 
         if ($product->image_path) {
@@ -107,14 +109,14 @@ class ProductController extends Controller
         $product->delete(); // soft delete
 
         return redirect()->route('backoffice.products.index')
-                         ->with('message', "Product \"{$product->name}\" removed.");
+            ->with('message', "Product \"{$product->name}\" removed.");
     }
 
     // ── Private helpers ──────────────────────────────────────────────────────
 
     private function authorizeAdmin(): void
     {
-        if (! auth()->user()->is_admin) {
+        if (!auth()->user()->is_admin) {
             abort(403);
         }
     }
@@ -122,15 +124,15 @@ class ProductController extends Controller
     private function validateProduct(Request $request, ?int $ignoreId = null): array
     {
         return $request->validate([
-            'name'                => ['required', 'string', 'max:255'],
-            'category'            => ['nullable', 'string', 'max:100'],
-            'buying_price'        => ['required', 'numeric', 'min:0'],
-            'selling_price'       => ['required', 'numeric', 'min:0'],
-            'quantity'            => ['required', 'integer', 'min:0'],
+            'name' => ['required', 'string', 'max:255'],
+            'category' => ['nullable', 'string', 'max:100'],
+            'buying_price' => ['required', 'numeric', 'min:0'],
+            'selling_price' => ['required', 'numeric', 'min:0'],
+            'quantity' => ['required', 'integer', 'min:0'],
             'low_stock_threshold' => ['required', 'integer', 'min:0'],
-            'notes'               => ['nullable', 'string', 'max:1000'],
-            'is_active'           => ['boolean'],
-            'image'               => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'is_active' => ['boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
     }
 }
