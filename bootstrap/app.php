@@ -12,7 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'admin'      => \App\Http\Middleware\AdminMiddleware::class,
+            'backoffice' => \App\Http\Middleware\BackofficeMiddleware::class,
         ]);
 
         // Terminable visitor logger — runs after the response is sent, adds zero latency

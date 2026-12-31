@@ -244,15 +244,15 @@ button:focus {
 }
 
 .oos-badge {
-    display:        inline-flex;
-    align-items:    center;
-    background:     #dc3545;
-    color:          #fff;
-    font-size:      10px;
-    font-weight:    700;
-    padding:        2px 7px;
-    border-radius:  3px;
-    white-space:    nowrap;
+    display: inline-flex;
+    align-items: center;
+    background: #dc3545;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
 }
 
 /* ── Toast notifications ─────────────────────────────────────────────── */
@@ -1603,21 +1603,20 @@ section.in-view > .container > hr,
 
 /* ── Custom Cleared badge (product cards + detail page) ─────────────────── */
 .custom-cleared-text {
-    color:       #198754;
-    font-size:   10px;
+    color: #198754;
+    font-size: 10px;
     font-weight: 700;
     white-space: nowrap;
 }
 /* ── Product badge row (OOS left, Custom Cleared right, below image) ───── */
 .product-badge-row {
-    display:         flex;
+    display: flex;
     justify-content: space-between;
-    align-items:     center;
-    margin-bottom:   4px;
-    padding:         0 2px;
-    min-height:      18px;
+    align-items: center;
+    margin-bottom: 4px;
+    padding: 0 2px;
+    min-height: 18px;
 }
-
 
 /* ── Web Push notification prompt banner ─────────────────────────────── */
 #push-prompt {
@@ -1629,12 +1628,18 @@ section.in-view > .container > hr,
     color: #fff;
     padding: 12px 16px;
     z-index: 10500;
-    box-shadow: 0 -3px 16px rgba(0,0,0,0.25);
+    box-shadow: 0 -3px 16px rgba(0, 0, 0, 0.25);
     animation: pushSlideUp 0.35s ease;
 }
 @keyframes pushSlideUp {
-    from { transform: translateY(100%); opacity: 0; }
-    to   { transform: translateY(0);    opacity: 1; }
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
 }
 .push-prompt-inner {
     max-width: 720px;
@@ -1644,9 +1649,20 @@ section.in-view > .container > hr,
     gap: 12px;
     flex-wrap: wrap;
 }
-.push-prompt-icon { font-size: 1.3rem; flex-shrink: 0; }
-.push-prompt-text { flex: 1; font-size: 14px; min-width: 160px; }
-.push-prompt-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.push-prompt-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+.push-prompt-text {
+    flex: 1;
+    font-size: 14px;
+    min-width: 160px;
+}
+.push-prompt-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
 .push-btn-allow {
     background: #f5a623;
     color: #000;
@@ -1658,7 +1674,9 @@ section.in-view > .container > hr,
     cursor: pointer;
     white-space: nowrap;
 }
-.push-btn-allow:hover { background: #e09518; }
+.push-btn-allow:hover {
+    background: #e09518;
+}
 .push-btn-dismiss {
     background: transparent;
     color: #aaa;
@@ -1669,8 +1687,174 @@ section.in-view > .container > hr,
     cursor: pointer;
     white-space: nowrap;
 }
-.push-btn-dismiss:hover { color: #fff; border-color: #888; }
+.push-btn-dismiss:hover {
+    color: #fff;
+    border-color: #888;
+}
 @media (max-width: 480px) {
-    .push-prompt-inner { gap: 8px; }
-    .push-prompt-text  { font-size: 13px; }
+    .push-prompt-inner {
+        gap: 8px;
+    }
+    .push-prompt-text {
+        font-size: 13px;
+    }
+}
+
+/* ── Back Office sidebar ─────────────────────────────────────────────────── */
+.biz-sidebar {
+    min-height: 100vh;
+    background: #1a3a5c; /* dark navy — visually distinct from the admin gray */
+    color: #fff;
+}
+.biz-sidebar-brand {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.03em;
+}
+.biz-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.75);
+    padding: 6px 10px;
+    border-radius: 4px;
+    transition:
+        background 0.15s,
+        color 0.15s;
+}
+.biz-sidebar .nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+.biz-sidebar .nav-link.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.18);
+    font-weight: 600;
+}
+.biz-sidebar-divider {
+    border-color: rgba(255, 255, 255, 0.2);
+    margin: 8px 0;
+}
+.text-muted-light {
+    color: rgba(255, 255, 255, 0.45) !important;
+    font-size: 11px;
+}
+
+/* ── Back Office stat cards ──────────────────────────────────────────────── */
+.biz-stat-card {
+    border-radius: 10px;
+}
+.biz-stat-label {
+    font-size: 12px;
+    color: #6c757d;
+    margin-bottom: 4px;
+}
+.biz-stat-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.biz-stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+/* ── Product thumbnail in backoffice table ───────────────────────────────── */
+/* Wrapper div is the source of truth for size — the img fills it via object-fit.
+   This is resilient to Bootstrap's img resets and table cell sizing. */
+.biz-product-thumb-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    min-width: 52px; /* prevent table from squeezing it */
+    border-radius: 6px;
+    border: 1px solid #e9ecef;
+    background: #f8f9fa;
+    overflow: hidden; /* hard-clips anything that escapes */
+}
+.biz-product-thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.biz-product-thumb-empty {
+    color: #adb5bd;
+    font-size: 1.1rem;
+}
+.biz-thumb-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: zoom-in;
+    display: inline-block;
+    line-height: 0;
+}
+.biz-thumb-btn:hover .biz-product-thumb-wrap {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
+}
+
+/* ── Rent tracker grid ───────────────────────────────────────────────────── */
+.biz-rent-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 64px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    gap: 4px;
+}
+.biz-rent-cell.paid {
+    background: #d1e7dd;
+    border-color: #198754;
+    color: #198754;
+}
+.biz-rent-cell.current {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #856404;
+}
+.biz-rent-cell.unpaid {
+    background: #f8f9fa;
+    border-color: #dee2e6;
+    color: #adb5bd;
+}
+.biz-rent-cell-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.1;
+}
+.biz-rent-cell-icon {
+    font-size: 14px;
+}
+.biz-rent-cell .btn-link {
+    color: inherit;
+    line-height: 1;
+}
+.biz-rent-legend {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 3px;
+    vertical-align: middle;
+}
+.biz-rent-legend.paid {
+    background: #198754;
+}
+.biz-rent-legend.current {
+    background: #ffc107;
+}
+.biz-rent-legend.unpaid {
+    background: #dee2e6;
 }

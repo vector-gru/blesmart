@@ -1,6 +1,18 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+
+// Back Office controllers
+use App\Http\Controllers\Backoffice\AkawoController;
+use App\Http\Controllers\Backoffice\CapitalController;
+use App\Http\Controllers\Backoffice\DashboardController as BackofficeDashboardController;
+use App\Http\Controllers\Backoffice\ExpenseController;
+use App\Http\Controllers\Backoffice\PartnerController;
+use App\Http\Controllers\Backoffice\ProductController as BackofficeProductController;
+use App\Http\Controllers\Backoffice\PurchaseController;
+use App\Http\Controllers\Backoffice\ReportController;
+use App\Http\Controllers\Backoffice\RentController;
+use App\Http\Controllers\Backoffice\SaleController;
 use App\Http\Controllers\Admin\VisitorLogController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -160,4 +172,70 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     // Visitor logs
     Route::get('visitors',        [VisitorLogController::class, 'index']) ->name('visitors.index');
     Route::get('visitors/export', [VisitorLogController::class, 'export'])->name('visitors.export');
+});
+
+// ── Back Office ────────────────────────────────────────────────────────────
+Route::prefix('backoffice')->name('backoffice.')->middleware(['auth', 'backoffice'])->group(function () {
+
+    // Dashboard
+    Route::get('/', [BackofficeDashboardController::class, 'index'])->name('dashboard');
+
+    // Products & Stock (write actions admin-only, enforced in controller)
+    Route::get('products',           [BackofficeProductController::class, 'index'])  ->name('products.index');
+    Route::get('products/create',    [BackofficeProductController::class, 'create']) ->name('products.create');
+    Route::post('products',          [BackofficeProductController::class, 'store'])  ->name('products.store');
+    Route::get('products/{product}/edit', [BackofficeProductController::class, 'edit'])  ->name('products.edit');
+    Route::put('products/{product}',      [BackofficeProductController::class, 'update'])->name('products.update');
+    Route::delete('products/{product}',   [BackofficeProductController::class, 'destroy'])->name('products.destroy');
+
+    // Restocks / Purchases (admin-only, enforced in controller)
+    Route::get('purchases',        [PurchaseController::class, 'index'])->name('purchases.index');
+    Route::get('purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
+    Route::post('purchases',       [PurchaseController::class, 'store'])->name('purchases.store');
+
+    // Sales
+    Route::get('sales',             [SaleController::class, 'index']) ->name('sales.index');
+    Route::get('sales/create',      [SaleController::class, 'create'])->name('sales.create');
+    Route::post('sales',            [SaleController::class, 'store']) ->name('sales.store');
+    Route::get('sales/{sale}',      [SaleController::class, 'show'])  ->name('sales.show');
+
+    // Expenses
+    Route::get('expenses',           [ExpenseController::class, 'index'])  ->name('expenses.index');
+    Route::get('expenses/create',    [ExpenseController::class, 'create']) ->name('expenses.create');
+    Route::post('expenses',          [ExpenseController::class, 'store'])  ->name('expenses.store');
+
+    // Expense categories (admin-only, enforced in controller) — registered before {expense} wildcard
+    Route::post('expenses/categories',              [ExpenseController::class, 'storeCategory'])  ->name('expenses.categories.store');
+    Route::delete('expenses/categories/{category}', [ExpenseController::class, 'destroyCategory'])->name('expenses.categories.destroy');
+
+    // Wildcard expense routes — must come after all static /expenses/* registrations
+    Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+
+    // Rent Tracker
+    Route::get('rent',                            [RentController::class, 'index'])          ->name('rent.index');
+    Route::post('rent/configure',                 [RentController::class, 'configure'])      ->name('rent.configure');
+    Route::post('rent/payments',                  [RentController::class, 'storePayment'])   ->name('rent.payment.store');
+    Route::delete('rent/payments/{payment}',      [RentController::class, 'destroyPayment'])->name('rent.payment.destroy');
+
+    // Akawo
+    Route::get('akawo',                                              [AkawoController::class, 'index'])             ->name('akawo.index');
+    Route::post('akawo',                                             [AkawoController::class, 'store'])             ->name('akawo.store');
+    Route::delete('akawo/{entry}',                                   [AkawoController::class, 'destroy'])           ->name('akawo.destroy');
+    Route::post('akawo/institutions',                                [AkawoController::class, 'storeInstitution'])  ->name('akawo.institutions.store');
+    Route::patch('akawo/institutions/{institution}',                 [AkawoController::class, 'updateInstitution'])->name('akawo.institutions.update');
+    Route::patch('akawo/institutions/{institution}/toggle',          [AkawoController::class, 'toggleInstitution'])->name('akawo.institutions.toggle');
+
+    // Partners (admin-only controller)
+    Route::get('partners',                           [PartnerController::class, 'index'])            ->name('partners.index');
+    Route::post('partners',                          [PartnerController::class, 'store'])            ->name('partners.store');
+    Route::patch('partners/{partner}/permissions',   [PartnerController::class, 'updatePermissions'])->name('partners.permissions');
+    Route::delete('partners/{partner}',              [PartnerController::class, 'revoke'])           ->name('partners.revoke');
+
+    // Reports
+    Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+
+    // Capital & Investments
+    Route::get('capital',              [CapitalController::class, 'index'])  ->name('capital.index');
+    Route::post('capital',             [CapitalController::class, 'store'])  ->name('capital.store');
+    Route::delete('capital/{entry}',   [CapitalController::class, 'destroy'])->name('capital.destroy');
 });
