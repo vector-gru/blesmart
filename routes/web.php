@@ -202,11 +202,13 @@ Route::prefix('backoffice')->name('backoffice.')->middleware(['auth', 'backoffic
     Route::get('expenses',           [ExpenseController::class, 'index'])  ->name('expenses.index');
     Route::get('expenses/create',    [ExpenseController::class, 'create']) ->name('expenses.create');
     Route::post('expenses',          [ExpenseController::class, 'store'])  ->name('expenses.store');
-    Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
 
-    // Expense categories (admin-only, enforced in controller)
+    // Expense categories (admin-only, enforced in controller) — registered before {expense} wildcard
     Route::post('expenses/categories',              [ExpenseController::class, 'storeCategory'])  ->name('expenses.categories.store');
     Route::delete('expenses/categories/{category}', [ExpenseController::class, 'destroyCategory'])->name('expenses.categories.destroy');
+
+    // Wildcard expense routes — must come after all static /expenses/* registrations
+    Route::delete('expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
 
     // Rent Tracker
     Route::get('rent',                            [RentController::class, 'index'])          ->name('rent.index');

@@ -11,16 +11,10 @@ use Illuminate\View\View;
 
 class PartnerController extends Controller
 {
-    public function __construct()
-    {
-        // Entire controller is admin-only
-        if (auth()->check() && ! auth()->user()->is_admin) {
-            abort(403);
-        }
-    }
-
     public function index(): View
     {
+        $this->authorizeAdmin();
+
         $partners = User::where('is_partner', true)
                         ->where('is_admin', false) // admins have full access; list pure partners only
                         ->orderBy('first_name')
@@ -34,6 +28,7 @@ class PartnerController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $this->authorizeAdmin();
         $validated = $request->validate([
             'first_name'          => ['nullable', 'string', 'max:100'],
             'last_name'           => ['nullable', 'string', 'max:100'],
@@ -70,6 +65,7 @@ class PartnerController extends Controller
      */
     public function updatePermissions(Request $request, User $partner): RedirectResponse
     {
+        $this->authorizeAdmin();
         // Only update users who are actually partners (not admins)
         if (! $partner->is_partner || $partner->is_admin) {
             return back()->with('error', 'Invalid partner.');
@@ -88,6 +84,7 @@ class PartnerController extends Controller
      */
     public function revoke(User $partner): RedirectResponse
     {
+        $this->authorizeAdmin();
         if ($partner->id === auth()->id()) {
             return back()->with('error', 'You cannot revoke your own access.');
         }
@@ -99,5 +96,14 @@ class PartnerController extends Controller
         ])->save();
 
         return back()->with('message', "Back Office access revoked for {$partner->full_name}.");
+    }
+
+    // ── Private helpers ──────────────────────────────────────────────────────
+
+    private function authorizeAdmin(): void
+    {
+        if (! auth()->user()->is_admin) {
+            abort(403);
+        }
     }
 }
